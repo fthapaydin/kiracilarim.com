@@ -1,0 +1,58 @@
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { AuthState, User } from "./types";
+
+const initialState: AuthState = {
+    user: null,
+    token: localStorage.getItem('token'),
+    isAuthenticated: !!localStorage.getItem('token'),
+    loading: false,
+    error: null,
+};
+
+const authSlice = createSlice({
+    name: "auth",
+    initialState,
+    reducers: {
+        setAuthStart: (state) => {
+            state.loading = true;
+            state.error = null;
+        },
+        setAuthSuccess: (state, action: PayloadAction<{ user: User; token: string }>) => {
+            state.loading = false;
+            state.isAuthenticated = true;
+            state.user = action.payload.user;
+            state.token = action.payload.token;
+            state.error = null;
+            localStorage.setItem('token', action.payload.token);
+        },
+        setAuthFailure: (state, action: PayloadAction<string>) => {
+            state.loading = false;
+            state.isAuthenticated = false;
+            state.user = null;
+            state.token = null;
+            state.error = action.payload;
+            localStorage.removeItem('token');
+        },
+        logout: (state) => {
+            state.user = null;
+            state.token = null;
+            state.isAuthenticated = false;
+            state.loading = false;
+            state.error = null;
+            localStorage.removeItem('token');
+        },
+        updateUser: (state, action: PayloadAction<User>) => {
+            state.user = action.payload;
+        }
+    },
+});
+
+export const {
+    setAuthStart,
+    setAuthSuccess,
+    setAuthFailure,
+    logout,
+    updateUser,
+} = authSlice.actions;
+
+export default authSlice.reducer;
