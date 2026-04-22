@@ -61,15 +61,15 @@ export default function RegisterPage() {
         <div className="min-h-screen flex bg-white dark:bg-app-surface-dark transition-colors duration-500 overflow-hidden font-sans">
             {/* Left Side: Artwork & Branding (Consistent with Login) */}
             <div className="hidden lg:flex lg:w-1/3 relative bg-app-surface-dark overflow-hidden">
-                <motion.div 
+                <motion.div
                     initial={{ scale: 1.1, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 1.5, ease: "easeOut" }}
                     className="absolute inset-0 z-0"
                 >
-                    <img 
-                        src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop" 
-                        alt="Background" 
+                    <img
+                        src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop"
+                        alt="Background"
                         className="w-full h-full object-cover opacity-60 grayscale-[0.3]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-tr from-app-surface-dark via-app-surface-dark/40 to-transparent" />
@@ -89,7 +89,7 @@ export default function RegisterPage() {
                     </motion.div>
 
                     <div className="space-y-4">
-                        <motion.h2 
+                        <motion.h2
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.7 }}
@@ -109,7 +109,7 @@ export default function RegisterPage() {
 
             {/* Right Side: Register Form */}
             <div className="w-full lg:w-2/3 flex items-center justify-center p-8 sm:p-12 overflow-y-auto relative">
-                <motion.div 
+                <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
@@ -181,7 +181,7 @@ export default function RegisterPage() {
                                     <input
                                         {...register('email')}
                                         type="email"
-                                        placeholder="ornek@email.com"
+                                        placeholder="fatalsoft.inc@gmail.com"
                                         className={cn(
                                             "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
                                             "bg-app-light-variant dark:bg-app-dark-variant/30",

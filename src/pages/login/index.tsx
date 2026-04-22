@@ -401,7 +401,7 @@ export default function LoginPage() {
                                             "text-xs font-medium uppercase ml-1",
                                             registerForm.formState.errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                         )}>E-posta</label>
-                                        <input {...registerForm.register('email')} type="email" placeholder="ornek@email.com" className={cn(
+                                        <input {...registerForm.register('email')} type="email" placeholder="fatalsoft.inc@gmail.com" className={cn(
                                             "w-full px-5 py-3.5 rounded-2xl border bg-app-light-variant dark:bg-app-dark-variant/50 outline-none transition-all",
                                             registerForm.formState.errors.email ? "border-app-semantic-error" : "border-app-light-border dark:border-app-dark-border focus:border-app-primary"
                                         )} />
