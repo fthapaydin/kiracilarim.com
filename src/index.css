@@ -3,10 +3,68 @@
 
 @theme {
     --font-sans: "Ubuntu", sans-serif;
+
+    /* App Theme Colors */
+    --color-app-primary: #1DA1F2;
+    --color-app-primary-variant: #1991DA;
+    --color-app-primary-muted: #A5D7F9;
+    --color-app-primary-on: #FFFFFF;
+
+    --color-app-semantic-error: #FF4B4B;
+    --color-app-semantic-success: #00BA7C;
+    --color-app-semantic-warning: #FFD43B;
+    --color-app-semantic-info: #1DA1F2;
+
+    --color-app-surface-dark: #0F1117;
+    --color-app-surface-light: #F0F4F7;
+    --color-app-surface-onDark: #E8E8E8;
+    --color-app-surface-onLight: #13161D;
+
+    /* Theme Specific Extensions - Dark */
+    --color-app-dark-variant: #1A1D27;
+    --color-app-dark-elevated: #232735;
+    --color-app-dark-muted: #8B8D97;
+    --color-app-dark-subtle: #5A5C66;
+    --color-app-dark-divider: #2A2D37;
+    --color-app-dark-border: #33363F;
+    --color-app-dark-shimmer-base: #1A1D27;
+    --color-app-dark-shimmer-highlight: #2A2D37;
+
+    /* Theme Specific Extensions - Light */
+    --color-app-light-variant: #EBF0F5;
+    --color-app-light-elevated: #FFFFFF;
+    --color-app-light-muted: #5A6372;
+    --color-app-light-subtle: #8E9AAA;
+    --color-app-light-divider: #E1E8EF;
+    --color-app-light-border: #DDE3E9;
+    --color-app-light-shimmer-base: #E1E9F1;
+    --color-app-light-shimmer-highlight: #F0F5FA;
 }
+
 
 @layer base {
     body {
         font-family: "Ubuntu", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        @apply bg-app-surface-light dark:bg-app-surface-dark text-app-surface-onLight dark:text-app-surface-onDark transition-colors duration-300;
+    }
+
+    /* Global Weight Restriction: No Bold allowed per User Rules */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    b,
+    strong,
+    .font-bold,
+    .font-semibold {
+        font-weight: 500 !important;
+        /* Force to Medium */
     }
 }
+
+/* Ensure Tailwind v4 respects the .dark class from the legacy config */
+@variant dark (&:where(.dark, .dark *));

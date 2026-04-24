@@ -4,8 +4,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User as UserIcon, Mail, Lock, Phone, AlertCircle, Loader2, ArrowLeft, Eye, EyeOff, ChevronRight } from 'lucide-react';
+import { User as UserIcon, Mail, Lock, Phone, AlertCircle, Loader2, ArrowLeft, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,7 @@ export default function RegisterPage() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const { loading, error } = useAppSelector((state) => state.auth);
+    const { theme, toggleTheme } = useTheme();
     const [showPassword, setShowPassword] = useState(false);
 
     const {
@@ -109,6 +111,16 @@ export default function RegisterPage() {
 
             {/* Right Side: Register Form */}
             <div className="w-full lg:w-2/3 flex items-center justify-center p-8 sm:p-12 overflow-y-auto relative">
+                {/* Theme Toggle (Top Right) */}
+                <div className="absolute top-8 right-8 z-50">
+                    <button 
+                        onClick={toggleTheme}
+                        className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
+                    >
+                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </button>
+                </div>
+
                 <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -145,6 +157,7 @@ export default function RegisterPage() {
                                         "bg-app-light-variant dark:bg-app-dark-variant/30",
                                         "border-app-light-border dark:border-app-dark-border",
                                         "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
                                         errors.name && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                     )}
                                 />
@@ -165,6 +178,7 @@ export default function RegisterPage() {
                                         "bg-app-light-variant dark:bg-app-dark-variant/30",
                                         "border-app-light-border dark:border-app-dark-border",
                                         "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
                                         errors.surname && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                     )}
                                 />
@@ -187,6 +201,7 @@ export default function RegisterPage() {
                                             "bg-app-light-variant dark:bg-app-dark-variant/30",
                                             "border-app-light-border dark:border-app-dark-border",
                                             "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
                                             errors.email && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                         )}
                                     />
@@ -209,7 +224,8 @@ export default function RegisterPage() {
                                             "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
                                             "bg-app-light-variant dark:bg-app-dark-variant/30",
                                             "border-app-light-border dark:border-app-dark-border",
-                                            "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5"
+                                            "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted"
                                         )}
                                     />
                                     <Phone className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-app-light-subtle dark:text-app-dark-subtle" />
@@ -232,6 +248,7 @@ export default function RegisterPage() {
                                             "bg-app-light-variant dark:bg-app-dark-variant/30",
                                             "border-app-light-border dark:border-app-dark-border",
                                             "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
                                             errors.password && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                         )}
                                     />
@@ -264,6 +281,7 @@ export default function RegisterPage() {
                                         "bg-app-light-variant dark:bg-app-dark-variant/30",
                                         "border-app-light-border dark:border-app-dark-border",
                                         "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
                                         errors.confirmPassword && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                     )}
                                 />

@@ -4,8 +4,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, User as UserIcon, Phone, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Phone, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn } from '@/lib/utils';
@@ -50,6 +51,7 @@ export default function LoginPage() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const { loading, error } = useAppSelector((state) => state.auth);
+    const { theme, toggleTheme } = useTheme();
     const [isLogin, setIsLogin] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -138,7 +140,7 @@ export default function LoginPage() {
                                 Kiranet
                             </h1>
                             <div className="flex items-center gap-2">
-                                <span className="text-[11px] uppercase  text-white/60 font-medium">
+                                <span className="text-[10px] uppercase text-white/50 font-medium tracking-[0.15em]">
                                     Mülk Yönetimi
                                 </span>
                             </div>
@@ -186,6 +188,16 @@ export default function LoginPage() {
             {/* Right Side: Form Container */}
             <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative overflow-y-auto">
                 <div className="lg:hidden absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-app-primary/5 rounded-full blur-[100px] pointer-events-none" />
+                
+                {/* Theme Toggle (Top Right) */}
+                <div className="absolute top-8 right-8 z-50">
+                    <button 
+                        onClick={toggleTheme}
+                        className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
+                    >
+                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </button>
+                </div>
 
                 <motion.div
                     layout
@@ -234,12 +246,12 @@ export default function LoginPage() {
                             {!isLogin && (
                                 <motion.div
                                     layoutId="active-tab"
-                                    className="absolute inset-0 rounded-xl shadow-lg shadow-[#1DA1F2]/20"
+                                    className="absolute inset-0 rounded-xl"
                                     style={{ backgroundColor: '#1DA1F2' }}
                                     transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                                 />
                             )}
-                            <span className="relative z-10">Kayıt Ol</span>
+                            <span className="relative z-10 font-medium tracking-tight">Kayıt Ol</span>
                         </button>
                     </div>
 
@@ -291,7 +303,7 @@ export default function LoginPage() {
                                                     type="email"
                                                     placeholder="fatalsoft.inc@gmail.com"
                                                     className={cn(
-                                                        "w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
+                                                        "w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 font-normal placeholder:text-app-light-muted/50 dark:placeholder:text-app-dark-muted/30",
                                                         loginForm.formState.errors.email && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
                                                     )}
                                                 />

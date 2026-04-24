@@ -4,8 +4,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight, ArrowLeft, KeySquare } from 'lucide-react';
+import { Mail, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight, ArrowLeft, KeySquare, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 
@@ -29,6 +30,7 @@ export default function ForgotPasswordPage() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const { loading, error } = useAppSelector((state) => state.auth);
+    const { theme, toggleTheme } = useTheme();
     const [step, setStep] = useState<'email' | 'reset'>('email');
     const [userEmail, setUserEmail] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -120,6 +122,16 @@ export default function ForgotPasswordPage() {
             <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative overflow-y-auto">
                 <div className="lg:hidden absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-app-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
+                {/* Theme Toggle (Top Right) */}
+                <div className="absolute top-8 right-8 z-50">
+                    <button 
+                        onClick={toggleTheme}
+                        className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
+                    >
+                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </button>
+                </div>
+
                 <motion.div
                     layout
                     className="w-full max-w-md space-y-10 z-10 py-12"
@@ -184,7 +196,7 @@ export default function ForgotPasswordPage() {
                                                     {...emailForm.register('email')}
                                                     type="email"
                                                     placeholder="fatalsoft.inc@gmail.com"
-                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5"
+                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted"
                                                 />
                                                 <Mail className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-app-light-subtle dark:text-app-dark-subtle group-focus-within:text-app-primary transition-colors" />
                                             </div>
@@ -225,7 +237,7 @@ export default function ForgotPasswordPage() {
                                                 type="text"
                                                 maxLength={5}
                                                 placeholder="00000"
-                                                className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-center tracking-[0.5em] font-bold"
+                                                className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted text-center tracking-[0.5em] font-bold"
                                             />
                                         </div>
 
@@ -237,7 +249,7 @@ export default function ForgotPasswordPage() {
                                                     {...resetForm.register('password')}
                                                     type={showPassword ? 'text' : 'password'}
                                                     placeholder="••••••••"
-                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5"
+                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted"
                                                 />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-5 top-1/2 -translate-y-1/2 text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-colors">
                                                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -253,7 +265,7 @@ export default function ForgotPasswordPage() {
                                                     {...resetForm.register('confirmPassword')}
                                                     type={showPassword ? 'text' : 'password'}
                                                     placeholder="••••••••"
-                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5"
+                                                    className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted"
                                                 />
                                             </div>
                                             {resetForm.formState.errors.confirmPassword && (

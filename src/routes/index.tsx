@@ -5,6 +5,7 @@ import { PATHS } from "./paths";
 
 // Lazy loading pages
 const HomePage = lazy(() => import("@/pages/home"));
+const TenantsPage = lazy(() => import("@/pages/tenants"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
@@ -25,10 +26,18 @@ export const router = createBrowserRouter([
             {
                 element: <PrivateLayout />,
                 children: [
-                    // {
-                    //     path: PATHS.HOME,
-                    //     element: <HomePage />
-                    // }
+                    {
+                        path: PATHS.HOME,
+                        element: <TenantsPage />
+                    },
+                    {
+                        path: PATHS.REPORTS,
+                        element: <HomePage />
+                    },
+                    {
+                        path: PATHS.TENANTS,
+                        element: <TenantsPage />
+                    }
                 ]
             },
             {
@@ -45,10 +54,6 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.FORGOT_PASSWORD,
                         element: <ForgotPasswordPage />
-                    },
-                    {
-                        path: PATHS.HOME,
-                        element: <HomePage />
                     }
                 ]
             },
