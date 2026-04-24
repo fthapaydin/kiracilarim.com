@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { Search, Sun, Moon, Bell, Menu } from "lucide-react";
+import { Sun, Moon, Bell, Menu, ChevronRight } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
 
@@ -15,22 +15,32 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick }) => {
     const location = useLocation();
 
-    // Map paths to titles
-    const getPageTitle = () => {
-        switch (location.pathname) {
-            case PATHS.HOME: return "Kiracılarım";
-            case PATHS.SUBSCRIPTION: return "Abonelik";
-            case PATHS.REPORTS: return "Raporlar";
-            case PATHS.SETTINGS: return "Ayarlar";
-            default: return "Kiranet";
-        }
+    // Breadcrumb / Title Logic
+    const getBreadcrumbs = () => {
+        const pathSegments = location.pathname.split('/').filter(Boolean);
+
+        // Main page mapping
+        const mainPages: Record<string, string> = {
+            [PATHS.HOME]: "Kiracılarım",
+            [PATHS.SUBSCRIPTION]: "Abonelik",
+            [PATHS.REPORTS]: "Raporlar",
+            [PATHS.SETTINGS]: "Ayarlar",
+        };
+
+        if (pathSegments.length === 0) return [{ name: "Kiracılarım", path: "/" }];
+
+        const mainTitle = mainPages[location.pathname] || "Kiracılarım";
+
+        return [{ name: mainTitle, path: location.pathname }];
     };
+
+    const breadcrumbs = getBreadcrumbs();
 
     return (
         <header className={cn(
             "sticky top-0 z-40 w-full h-[64px] flex items-center justify-between px-8 sm:px-10",
-            "bg-white/90 dark:bg-[#0F1117]/90 backdrop-blur-2xl", // Increased opacity
-            "border-b border-black/[0.1] dark:border-white/10", // Sharper border
+            "bg-white/90 dark:bg-[#0F1117]/90 backdrop-blur-2xl",
+            "border-b border-black/[0.1] dark:border-white/10",
             "transition-all duration-300"
         )}>
             <div className="flex items-center gap-6">
@@ -40,18 +50,26 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                 >
                     <Menu className="w-6 h-6" />
                 </button>
-                
-                <h1 className="text-[20px] font-medium tracking-tight text-app-surface-onLight dark:text-white">
-                    {getPageTitle()}
-                </h1>
+
+                {/* Breadcrumbs */}
+                <nav className="flex items-center gap-2">
+                    {breadcrumbs.map((crumb, i) => (
+                        <React.Fragment key={crumb.path}>
+                            {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
+                            <h1 className={cn(
+                                "text-[19px] font-medium tracking-tight",
+                                i === breadcrumbs.length - 1
+                                    ? "text-app-surface-onLight dark:text-white"
+                                    : "text-app-light-muted dark:text-white/40"
+                            )}>
+                                {crumb.name}
+                            </h1>
+                        </React.Fragment>
+                    ))}
+                </nav>
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-6">
-                {/* Search - Icon only */}
-                <button className="p-2.5 text-app-light-muted dark:text-white/40 hover:text-app-primary hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all">
-                    <Search className="w-5 h-5" />
-                </button>
-
+            <div className="flex items-center gap-3 sm:gap-4">
                 <div className="flex items-center gap-1.5 sm:gap-2">
                     <button
                         onClick={toggleTheme}
@@ -66,11 +84,11 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                     </button>
                 </div>
 
-                <div className="h-6 w-[1px] bg-black/[0.08] dark:bg-white/10 mx-1 hidden sm:block" />
+                <div className="h-6 w-[1px] bg-black/[0.08] dark:bg-white/10 mx-2" />
 
                 {/* Profile Trigger */}
-                <div 
-                    className="flex items-center gap-3 group cursor-pointer select-none" 
+                <div
+                    className="flex items-center gap-3 group cursor-pointer select-none"
                     onClick={onProfileClick}
                 >
                     <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[12px] font-medium text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:shadow-app-primary/20">

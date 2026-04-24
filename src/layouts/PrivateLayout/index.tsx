@@ -68,9 +68,9 @@ const PrivateLayout: React.FC = () => {
                     onProfileClick={() => navigate('/settings')}
                 />
 
-                {/* Page Content */}
+                {/* Page Content - Fluid Full Width */}
                 <div className="flex-1 overflow-y-auto bg-transparent relative z-10 scroll-smooth">
-                    <div className="max-w-7xl mx-auto p-8 sm:p-12 lg:p-16">
+                    <div className="w-full px-8 sm:px-10 py-6 sm:py-8 lg:py-10">
                         <Outlet />
                     </div>
                 </div>

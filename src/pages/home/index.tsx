@@ -113,12 +113,6 @@ export default function ReportsPage() {
 
     return (
         <div className="space-y-8 pb-10">
-            {/* Header */}
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight text-app-surface-onLight dark:text-white">Servisler</h1>
-                <p className="text-sm text-app-light-muted dark:text-white/40 mt-1">Raporlar ve mülk yönetim servisleri.</p>
-            </div>
-
             {/* Mobile-Style Summary Cards (ReportSummaryCards.dart) */}
             <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 scrollbar-hide">
                 {summaryItems.map((stat, i) => (

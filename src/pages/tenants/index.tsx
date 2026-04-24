@@ -99,26 +99,13 @@ export default function TenantsPage() {
 
     return (
         <div className="space-y-6 pb-20">
-            {/* Mobile-Style Header */}
-            <div className="flex items-center justify-between px-2">
-                <h1 className="text-xl font-medium text-app-surface-onLight dark:text-white tracking-tight">Kiracılarım</h1>
-                <div className="flex items-center gap-2">
-                    <button className="p-2.5 rounded-xl bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 text-app-primary hover:bg-app-light-border dark:hover:bg-white/10 transition-all">
-                        <Search className="w-5 h-5" />
-                    </button>
-                    <button className="p-2.5 rounded-xl bg-app-primary text-white shadow-lg shadow-app-primary/20 hover:scale-105 transition-all">
-                        <Plus className="w-5 h-5" />
-                    </button>
-                </div>
-            </div>
-
-            {/* Tab Navigation (Matches Mobile StickyTabBar) */}
-            <div className="sticky top-0 z-20 -mx-4 px-4 bg-app-surface-light/80 dark:bg-[#0F1117]/80 backdrop-blur-xl border-b border-app-light-border dark:border-white/5">
+            {/* Tab Navigation & Page Actions */}
+            <div className="sticky top-0 z-20 -mx-8 sm:-mx-10 px-8 sm:px-10 bg-white/80 dark:bg-[#0F1117]/80 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/5 flex items-center justify-between">
                 <div className="flex gap-8">
                     <button
                         onClick={() => setActiveTab('active')}
                         className={cn(
-                            "py-4 text-sm font-medium transition-all relative",
+                            "py-4 text-sm font-medium transition-all relative cursor-pointer",
                             activeTab === 'active' ? "text-[#1DA1F2]" : "text-app-light-muted dark:text-white/40 hover:text-app-surface-onLight dark:hover:text-white"
                         )}
                     >
@@ -130,7 +117,7 @@ export default function TenantsPage() {
                     <button
                         onClick={() => setActiveTab('archived')}
                         className={cn(
-                            "py-4 text-sm font-medium transition-all relative",
+                            "py-4 text-sm font-medium transition-all relative cursor-pointer",
                             activeTab === 'archived' ? "text-[#1DA1F2]" : "text-app-light-muted dark:text-white/40 hover:text-app-surface-onLight dark:hover:text-white"
                         )}
                     >
@@ -140,9 +127,16 @@ export default function TenantsPage() {
                         )}
                     </button>
                 </div>
+
+                <div className="flex items-center gap-3">
+                    <button className="flex items-center gap-2 px-4 py-2.5 cursor-pointer bg-app-primary text-white rounded-xl text-xs font-medium hover:bg-app-primary-muted transition-all active:scale-95 shadow-lg shadow-app-primary/10">
+                        <Plus className="w-4 h-4" />
+                        <span>Kiracı Ekle</span>
+                    </button>
+                </div>
             </div>
 
-            {/* Search Input (Always visible for better UX) */}
+            {/* Search Input (Contextual) */}
             <div className="relative group px-2">
                 <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-4 h-4 text-app-light-muted dark:text-white/20 group-focus-within:text-app-primary transition-colors" />
                 <input
@@ -150,12 +144,12 @@ export default function TenantsPage() {
                     placeholder="Kiracı veya adres ara..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm outline-none focus:border-app-primary/30 transition-all placeholder:text-app-light-muted dark:placeholder:text-white/10 text-app-surface-onLight dark:text-white font-normal"
+                    className="w-full bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 rounded-2xl py-3.5 pl-12 pr-4 text-sm outline-none focus:border-app-primary/30 transition-all placeholder:text-app-light-muted dark:placeholder:text-white/10 text-app-surface-onLight dark:text-white font-normal"
                 />
             </div>
 
-            {/* Tenant Cards Grid (Matches TenantDashboardCard) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-2">
+            {/* Tenant Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 px-2">
                 <AnimatePresence mode="popLayout">
                     {filteredTenants.length === 0 ? (
                         <motion.div

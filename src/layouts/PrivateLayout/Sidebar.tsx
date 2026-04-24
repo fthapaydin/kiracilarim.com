@@ -38,7 +38,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
 
                         {/* The Refined Frame (Çerçeve) */}
                         <div className={cn(
-                            "w-[50px] h-[50px] rounded-[16px] flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-105",
+                            "w-[50px] h-[50px] rounded-2xl flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-105",
                             "bg-gradient-to-br from-white to-[#F8FAFC] dark:from-white/[0.05] dark:to-white/[0.01]",
                             "border border-black/[0.08] dark:border-white/10",
                             "ring-1 ring-black/[0.02] dark:ring-white/[0.02]",
@@ -47,7 +47,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
                             <img
                                 src="/assets/images/app_icon.png"
                                 alt="Logo"
-                                className="w-full h-full rounded-[16px] object-contain drop-shadow-sm"
+                                className="w-full h-full rounded-2xl object-contain drop-shadow-sm"
                             />
                         </div>
                     </div>
