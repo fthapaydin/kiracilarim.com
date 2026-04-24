@@ -1,0 +1,147 @@
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+    name: string;
+    path: string;
+    icon: LucideIcon;
+}
+
+interface SidebarProps {
+    isOpen: boolean;
+    setIsOpen: (open: boolean) => void;
+    navItems: NavItem[];
+    user: any;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
+    const location = useLocation();
+
+    return (
+        <aside
+            className={cn(
+                "hidden lg:flex flex-col relative z-40 transition-all duration-300 h-screen sticky top-0",
+                "bg-white dark:bg-[#0F1117]",
+                "border-r border-black/[0.08] dark:border-white/10",
+                isOpen ? "w-[275px]" : "w-[88px]"
+            )}
+        >
+            {/* Logo Area - Refined Frame */}
+            <div className="h-[96px] flex items-center px-6 mb-2">
+                <Link to="/" className="flex items-center gap-4 group">
+                    <div className="relative flex-shrink-0">
+                        {/* Subtle Background Glow */}
+                        <div className="absolute inset-0 bg-app-primary/5 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+
+                        {/* The Refined Frame (Çerçeve) */}
+                        <div className={cn(
+                            "w-[50px] h-[50px] rounded-[16px] flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-105",
+                            "bg-gradient-to-br from-white to-[#F8FAFC] dark:from-white/[0.05] dark:to-white/[0.01]",
+                            "border border-black/[0.08] dark:border-white/10",
+                            "ring-1 ring-black/[0.02] dark:ring-white/[0.02]",
+                            "shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07),0_1px_4px_-2px_rgba(0,0,0,0.05)] dark:shadow-none"
+                        )}>
+                            <img
+                                src="/assets/images/app_icon.png"
+                                alt="Logo"
+                                className="w-full h-full rounded-[16px] object-contain drop-shadow-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <AnimatePresence>
+                        {isOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, x: -12 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -12 }}
+                                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                                className="flex flex-col select-none"
+                            >
+                                <span className="text-[22px] font-medium tracking-tight text-app-surface-onLight dark:text-white leading-none">
+                                    Kiranet
+                                </span>
+                                <span className="text-[10px] text-app-light-muted dark:text-white/20 mt-1.5 ml-0.5">
+                                    Mülk Yönetim Platformu
+                                </span>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </Link>
+            </div>
+
+            {/* Navigation */}
+            <nav className="flex-1 px-4 mt-2 space-y-2">
+                {navItems.map((item) => {
+                    const isActive = location.pathname === item.path;
+                    return (
+                        <Link
+                            key={item.path}
+                            to={item.path}
+                            className={cn(
+                                "flex items-center gap-4 px-4 py-3.5 rounded-full transition-all duration-200 group relative w-fit max-w-full",
+                                isActive
+                                    ? "bg-app-primary/[0.05] text-app-primary"
+                                    : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
+                            )}
+                        >
+                            <div className="relative flex items-center justify-center">
+                                <item.icon className={cn(
+                                    "w-7 h-7 transition-all duration-200",
+                                    isActive
+                                        ? "text-app-primary"
+                                        : "text-app-surface-onLight dark:text-white"
+                                )} />
+                                {isActive && (
+                                    <motion.div
+                                        layoutId="sidebar-active-dot"
+                                        className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm"
+                                    />
+                                )}
+                            </div>
+
+                            {isOpen && (
+                                <span className={cn(
+                                    "text-[20px] tracking-tight pr-6",
+                                    isActive
+                                        ? "font-medium"
+                                        : "font-normal"
+                                )}>
+                                    {item.name}
+                                </span>
+                            )}
+                        </Link>
+                    );
+                })}
+            </nav>
+
+            {/* Profile Section */}
+            <div className="p-4 mb-6">
+                <div className={cn(
+                    "flex items-center gap-3.5 p-3.5 rounded-full transition-all duration-200 cursor-pointer",
+                    "hover:bg-black/[0.08] dark:hover:bg-white/[0.08] border border-transparent hover:border-black/[0.04] dark:hover:border-white/[0.04]",
+                    !isOpen && "justify-center"
+                )}>
+                    <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[15px] font-medium text-white shadow-md flex-shrink-0">
+                        {user?.name?.[0]}{user?.surname?.[0]}
+                    </div>
+                    {isOpen && (
+                        <div className="flex-1 min-w-0 overflow-hidden">
+                            <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate tracking-tight">
+                                {user?.name} {user?.surname}
+                            </p>
+                            <p className="text-[14px] text-app-light-muted dark:text-white/30 truncate">
+                                @{user?.role?.toLowerCase() || 'admin'}
+                            </p>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </aside>
+    );
+};
+
+export default Sidebar;
