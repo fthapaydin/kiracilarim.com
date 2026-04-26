@@ -12,11 +12,11 @@ interface DetailStatCardProps {
     index?: number;
 }
 
-export const DetailStatCard = ({ 
-    label, 
-    value, 
-    icon: Icon, 
-    iconColor = "text-app-primary", 
+export const DetailStatCard = ({
+    label,
+    value,
+    icon: Icon,
+    iconColor = "text-app-primary",
     iconBg = "bg-app-primary/10",
     progress,
     index = 0
@@ -43,10 +43,10 @@ export const DetailStatCard = ({
 
             {/* Content */}
             <div className="space-y-0.5">
-                <h3 className="text-lg font-medium text-app-surface-onLight dark:text-white tracking-normal">
+                <h3 className="text-lg text-app-surface-onLight dark:text-white">
                     {value}
                 </h3>
-                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase tracking-widest">
+                <p className="text-[10px] text-app-light-muted dark:text-white/40">
                     {label}
                 </p>
             </div>
@@ -54,7 +54,7 @@ export const DetailStatCard = ({
             {/* Progress Bar (Optional) */}
             {progress !== undefined && (
                 <div className="w-20 h-1 bg-app-light-variant dark:bg-white/5 rounded-full overflow-hidden">
-                    <motion.div 
+                    <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${progress * 100}%` }}
                         transition={{ duration: 1, delay: 0.5 }}

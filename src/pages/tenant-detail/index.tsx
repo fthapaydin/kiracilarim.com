@@ -16,12 +16,13 @@ import {
     UploadCloud,
     Archive,
     RefreshCcw,
-    Edit3,
     Check,
     CheckCircle2,
     Clock,
     X
 } from 'lucide-react';
+import { LiaUserEditSolid } from "react-icons/lia";
+
 import { dashboardService } from '@/features/dashboard/service';
 import { useAppDispatch } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader } from '@/features/ui';
@@ -33,6 +34,7 @@ import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { EditTenantModal } from './components/EditTenantModal';
 import { formatCurrency, formatDate } from '@/utils/format';
+import { formatPhoneNumber } from '@/lib/utils';
 import { DetailStatCard } from './components/DetailStatCard';
 
 // Local Components for Mobile Parity
@@ -42,7 +44,7 @@ const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, ico
             <div className="w-8 h-8 rounded-lg bg-app-primary/10 flex items-center justify-center text-app-primary">
                 <Icon className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-medium text-app-surface-onLight dark:text-white tracking-normal">{title}</h3>
+            <h3 className="text-base text-app-surface-onLight dark:text-white">{title}</h3>
         </div>
         <div className="space-y-4">
             {children}
@@ -51,7 +53,7 @@ const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, ico
 );
 
 const MobileInfoRow = ({ label, value }: { label: string, value: string | number }) => (
-    <div className="flex items-center justify-between group py-1 border-b border-app-light-border dark:border-white/5 last:border-0 pb-3 last:pb-0">
+    <div className="flex items-center justify-between group py-1 pb-3 last:pb-0">
         <span className="text-sm text-app-light-muted dark:text-white/40 font-medium tracking-normal">{label}</span>
         <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal text-right">{value}</span>
     </div>
@@ -257,7 +259,7 @@ export default function TenantDetailPage() {
     const handleArchiveTenant = () => {
         if (!tenant) return;
         const newStatus = !tenant.is_archived;
-        const actionName = newStatus ? 'Arşivden Çıkar' : 'Arşivle';
+        const actionName = newStatus ? 'Arşivle' : 'Arşivden Çıkar';
         setConfirmModal({
             isOpen: true,
             title: actionName,
@@ -368,7 +370,7 @@ export default function TenantDetailPage() {
                     >
                         <MobileInfoSection title="Kişisel Bilgiler" icon={User}>
                             <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} />
-                            <MobileInfoRow label="Telefon" value={tenant.tenant_phone || 'N/A'} />
+                            <MobileInfoRow label="Telefon" value={tenant.tenant_phone ? formatPhoneNumber(tenant.tenant_phone) : 'N/A'} />
                             <MobileInfoRow label="Adres" value={tenant.tenant_address || 'N/A'} />
                         </MobileInfoSection>
 
@@ -404,7 +406,7 @@ export default function TenantDetailPage() {
                                             setSelectedIds(new Set());
                                         }}
                                         className={cn(
-                                            "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors",
+                                            "cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors",
                                             isSelectionMode
                                                 ? "text-red-500 hover:bg-red-500/10"
                                                 : "text-app-primary hover:bg-app-primary/10"
@@ -522,7 +524,7 @@ export default function TenantDetailPage() {
                                     <button
                                         onClick={handleBulkUpdateClick}
                                         disabled={bulkUpdateMutation.isPending}
-                                        className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-white text-sm font-medium rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
+                                        className="cursor-pointer w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-white text-sm font-medium rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
                                     >
                                         {bulkUpdateMutation.isPending
                                             ? <Loader2 className="w-5 h-5 animate-spin" />
@@ -672,16 +674,16 @@ export default function TenantDetailPage() {
                         <div className="px-2 mb-4 space-y-1">
                             <button
                                 onClick={handleEditClick}
-                                className="w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-200 text-left"
+                                className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-200 text-left"
                             >
-                                <Edit3 className="w-[22px] h-[22px] flex-shrink-0" />
+                                <LiaUserEditSolid className="w-[22px] h-[22px] flex-shrink-0" />
                                 <span className="font-normal tracking-normal">Düzenle</span>
                             </button>
                             <button
                                 onClick={handleArchiveTenant}
                                 disabled={archiveTenantMutation.isPending}
                                 className={cn(
-                                    "w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left",
+                                    "cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left",
                                     tenant.is_archived
                                         ? "text-emerald-500 hover:bg-emerald-400/[0.06]"
                                         : "text-amber-500 hover:bg-amber-400/[0.06]",
@@ -700,7 +702,7 @@ export default function TenantDetailPage() {
                                 onClick={handleDeleteTenant}
                                 disabled={deleteTenantMutation.isPending}
                                 className={cn(
-                                    "w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left",
+                                    "cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left",
                                     deleteTenantMutation.isPending && "opacity-50 cursor-not-allowed"
                                 )}
                             >
@@ -726,7 +728,7 @@ export default function TenantDetailPage() {
                                         key={tab.id}
                                         onClick={() => setActiveTab(tab.id)}
                                         className={cn(
-                                            'w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left relative',
+                                            'cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left relative',
                                             isActive
                                                 ? 'bg-app-primary/[0.05] text-app-primary'
                                                 : 'text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]'
@@ -776,6 +778,7 @@ export default function TenantDetailPage() {
             {/* Confirm Modal */}
             <ConfirmModal
                 {...confirmModal}
+                isLoading={deleteFileMutation.isPending || archiveTenantMutation.isPending || deleteTenantMutation.isPending || bulkUpdateMutation.isPending}
                 onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
             />
 

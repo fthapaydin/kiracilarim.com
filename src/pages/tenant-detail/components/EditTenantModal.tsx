@@ -4,7 +4,7 @@ import {
     Loader2, X, Home, Briefcase, Calendar,
     User, FileText, MessageSquare
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { Tenant } from '@/types/tenant';
 import { dashboardService } from '@/features/dashboard/service';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -55,7 +55,7 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
     const [type, setType] = useState<TenantType>((tenant.type as TenantType) ?? 1);
     const [name, setName] = useState(tenant.tenant_name);
     const [surname, setSurname] = useState(tenant.tenant_surname);
-    const [phone, setPhone] = useState(tenant.tenant_phone ?? '');
+    const [phone, setPhone] = useState(formatPhoneNumber(tenant.tenant_phone ?? ''));
     const [address, setAddress] = useState(tenant.tenant_address ?? '');
     const [rentAmount, setRentAmount] = useState(String(tenant.rent_amount));
     const [depositAmount, setDepositAmount] = useState(String(tenant.deposit_amount));
@@ -85,7 +85,7 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
             type,
             tenant_name: name.trim(),
             tenant_surname: surname.trim(),
-            tenant_phone: phone.trim() || null,
+            tenant_phone: cleanPhoneNumber(phone) || null,
             tenant_address: address.trim() || null,
             rent_amount: Number(rentAmount),
             deposit_amount: Number(depositAmount),
@@ -181,7 +181,7 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                                 </Field>
                                             </div>
                                             <Field label="Telefon">
-                                                <input className={inputBase} value={phone} onChange={e => setPhone(e.target.value)} placeholder="0(5XX) XXX XX XX" type="tel" />
+                                                <input className={inputBase} value={phone} onChange={e => setPhone(formatPhoneNumber(e.target.value))} placeholder="0(5XX) XXX XX XX" type="tel" maxLength={16} />
                                             </Field>
                                             <Field label="Adres">
                                                 <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="İstanbul, Türkiye" />

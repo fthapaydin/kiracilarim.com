@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
-import { cn } from '@/lib/utils';
+import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 
 import { registerSchema, RegisterFormValues } from '@/types/auth';
 
@@ -22,6 +22,7 @@ export default function RegisterPage() {
     const {
         register,
         handleSubmit,
+        setValue,
         formState: { errors },
     } = useForm<RegisterFormValues>({
         resolver: zodResolver(registerSchema),
@@ -34,7 +35,7 @@ export default function RegisterPage() {
                 name: data.name,
                 surname: data.surname,
                 email: data.email,
-                phone: data.phone,
+                phone: cleanPhoneNumber(data.phone || ''),
                 password: data.password,
                 password_confirmation: data.confirmPassword
             });
@@ -207,7 +208,12 @@ export default function RegisterPage() {
                                 <div className="relative">
                                     <input
                                         {...register('phone')}
-                                        placeholder="5XX XXX XX XX"
+                                        type="tel"
+                                        placeholder="0(5XX) XXX XX XX"
+                                        onChange={(e) => {
+                                            const formatted = formatPhoneNumber(e.target.value);
+                                            setValue('phone', formatted.slice(0, 16));
+                                        }}
                                         className={cn(
                                             "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
                                             "bg-app-light-variant dark:bg-app-dark-variant/30",

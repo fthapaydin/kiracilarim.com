@@ -48,7 +48,7 @@ export function ConfirmModal({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={!isLoading ? onClose : undefined}
-                        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+                        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm m-0"
                     />
 
                     {/* Modal */}
@@ -68,7 +68,7 @@ export function ConfirmModal({
                                     <button
                                         onClick={!isLoading ? onClose : undefined}
                                         disabled={isLoading}
-                                        className="w-8 h-8 rounded-full flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-app-light-variant dark:hover:bg-white/5 transition-colors disabled:opacity-50"
+                                        className="cursor-pointer w-8 h-8 rounded-full flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-app-light-variant dark:hover:bg-white/5 transition-colors disabled:opacity-50"
                                     >
                                         <X className="w-5 h-5" />
                                     </button>
@@ -80,7 +80,7 @@ export function ConfirmModal({
                                     <button
                                         onClick={onClose}
                                         disabled={isLoading}
-                                        className="px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white bg-app-light-variant dark:bg-[#1a1d27] border border-app-light-border dark:border-white/5 hover:bg-app-light-elevated dark:hover:bg-white/5 transition-colors disabled:opacity-50"
+                                        className="cursor-pointer px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white bg-app-light-variant dark:bg-[#1a1d27] border border-app-light-border dark:border-white/5 hover:bg-app-light-elevated dark:hover:bg-white/5 transition-colors disabled:opacity-50"
                                     >
                                         {cancelText}
                                     </button>
@@ -88,7 +88,7 @@ export function ConfirmModal({
                                         onClick={onConfirm}
                                         disabled={isLoading}
                                         className={cn(
-                                            "px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-colors flex items-center gap-2",
+                                            "cursor-pointer px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-colors flex items-center gap-2",
                                             isDanger
                                                 ? "bg-red-500 hover:bg-red-600 disabled:bg-red-500/50"
                                                 : "bg-app-primary hover:bg-app-primary-hover disabled:bg-app-primary/50",

@@ -8,25 +8,9 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
-import { cn } from '@/lib/utils';
+import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 
 import { loginSchema, registerSchema, LoginFormValues, RegisterFormValues } from '@/types/auth';
-
-const formatPhoneNumber = (value: string) => {
-    if (!value) return value;
-    const phoneNumber = value.replace(/[^\d]/g, '');
-    const phoneNumberLength = phoneNumber.length;
-    if (phoneNumberLength < 4) return phoneNumber;
-    if (phoneNumberLength < 7) {
-        return `${phoneNumber.slice(0, 3)} ${phoneNumber.slice(3)}`;
-    }
-    if (phoneNumberLength < 9) {
-        return `${phoneNumber.slice(0, 3)} ${phoneNumber.slice(3, 6)} ${phoneNumber.slice(6)}`;
-    }
-    return `${phoneNumber.slice(0, 3)} ${phoneNumber.slice(3, 6)} ${phoneNumber.slice(6, 8)} ${phoneNumber.slice(8, 10)}`;
-};
-
-const cleanPhoneNumber = (value: string) => value.replace(/\s/g, '');
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -416,10 +400,10 @@ export default function LoginPage() {
                                             <input
                                                 {...registerForm.register('phone')}
                                                 type="tel"
-                                                placeholder="5XX XXX XX XX"
+                                                placeholder="0(5XX) XXX XX XX"
                                                 onChange={(e) => {
                                                     const formatted = formatPhoneNumber(e.target.value);
-                                                    registerForm.setValue('phone', formatted.slice(0, 13));
+                                                    registerForm.setValue('phone', formatted.slice(0, 16));
                                                 }}
                                                 className={cn(
                                                     "w-full px-5 py-3.5 rounded-2xl border bg-app-light-variant dark:bg-app-dark-variant/50 outline-none transition-all",

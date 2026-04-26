@@ -44,19 +44,19 @@ export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: Pa
 
                 <div className="space-y-6">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-medium text-app-light-muted dark:text-white/20 ml-1">Ödeme Durumu</label>
-                        <div className="flex p-1 bg-app-light-variant dark:bg-white/5 rounded-2xl border border-app-light-border dark:border-white/5">
+                        <label className="text-[10px] font-medium uppercase tracking-normal text-app-light-muted dark:text-white/20 ml-1">Ödeme Durumu</label>
+                        <div className="mt-2 flex p-1 bg-app-light-variant dark:bg-white/5 rounded-2xl border border-app-light-border dark:border-white/5">
                             <button
                                 onClick={() => { setIsPaid(true); setPaidAmount(payment.amount.toString()); }}
                                 className={cn(
-                                    "flex-1 py-3 text-xs font-medium rounded-xl transition-all",
+                                    "cursor-pointer flex-1 py-3 text-xs font-medium rounded-xl transition-all",
                                     isPaid ? "bg-emerald-400 text-white shadow-lg shadow-emerald-400/20" : "text-app-light-muted dark:text-white/40"
                                 )}
                             >Ödendi</button>
                             <button
                                 onClick={() => setIsPaid(false)}
                                 className={cn(
-                                    "flex-1 py-3 text-xs font-medium rounded-xl transition-all",
+                                    "cursor-pointer flex-1 py-3 text-xs font-medium rounded-xl transition-all",
                                     !isPaid ? "bg-red-400 text-white shadow-lg shadow-red-400/20" : "text-app-light-muted dark:text-white/40"
                                 )}
                             >Ödenmedi</button>
@@ -65,7 +65,7 @@ export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: Pa
 
                     <div className="space-y-2">
                         <label className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-normal ml-1">Tahsil Edilen Tutar</label>
-                        <div className="relative group">
+                        <div className="mt-2 relative group">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-app-light-muted dark:text-white/20 font-medium">₺</span>
                             <input
                                 type="number"
@@ -79,7 +79,7 @@ export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: Pa
                     <button
                         onClick={() => onUpdate(isPaid, Number(paidAmount))}
                         disabled={isLoading}
-                        className="w-full py-4 bg-app-primary text-white rounded-2xl text-sm font-medium hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-app-primary/20 flex items-center justify-center gap-2"
+                        className="cursor-pointer w-full py-4 bg-app-primary text-white rounded-2xl text-sm font-medium hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-app-primary/20 flex items-center justify-center gap-2"
                     >
                         {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Güncelle'}
                     </button>
