@@ -49,6 +49,61 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const inputBase =
     'w-full bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.07] rounded-xl py-2.5 px-4 text-sm text-app-surface-onLight dark:text-white outline-none focus:border-app-primary/60 dark:focus:border-app-primary/50 focus:bg-white dark:focus:bg-white/[0.06] transition-all placeholder:text-app-light-muted/40 dark:placeholder:text-white/15';
 
+// ─── Drawer Header ─────────────────────────────────────────────────────────────
+
+function DrawerHeader({ isEdit, isPending, onClose }: { isEdit: boolean; isPending: boolean; onClose: () => void }) {
+    return (
+        <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/60 dark:bg-white/[0.02] flex-shrink-0">
+            <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-app-primary/10 flex items-center justify-center text-app-primary">
+                    <User className="w-4 h-4" />
+                </div>
+                <div>
+                    <h2 className="text-base font-medium text-app-surface-onLight dark:text-white leading-none">
+                        {isEdit ? 'Kiracıyı Düzenle' : 'Yeni Kiracı Ekle'}
+                    </h2>
+                    <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5">
+                        Kiracı ve sözleşme detaylarını girin
+                    </p>
+                </div>
+            </div>
+            <button
+                onClick={onClose}
+                disabled={isPending}
+                className="cursor-pointer w-8 h-8 rounded-xl flex items-center justify-center text-app-light-muted dark:text-white/30 hover:bg-app-light-variant dark:hover:bg-white/[0.06] hover:text-app-surface-onLight dark:hover:text-white transition-colors disabled:opacity-40"
+            >
+                <X className="w-4 h-4" />
+            </button>
+        </div>
+    );
+}
+
+// ─── Drawer Footer ─────────────────────────────────────────────────────────────
+
+function DrawerFooter({ isEdit, isPending, onClose }: { isEdit: boolean; isPending: boolean; onClose: () => void }) {
+    return (
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/40 dark:bg-white/[0.01] flex-shrink-0">
+            <button
+                type="button"
+                onClick={onClose}
+                disabled={isPending}
+                className="cursor-pointer px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white/60 bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.07] hover:dark:text-white hover:dark:bg-white/[0.07] transition-colors disabled:opacity-50"
+            >
+                İptal
+            </button>
+            <button
+                type="submit"
+                form="tenant-form"
+                disabled={isPending}
+                className="cursor-pointer px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 transition-colors flex items-center gap-2 shadow-lg shadow-app-primary/20 disabled:opacity-70"
+            >
+                {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isPending ? 'Kaydediliyor...' : (isEdit ? 'Güncelle' : 'Kaydet')}
+            </button>
+        </div>
+    );
+}
+
 // ─── Main Modal ─────────────────────────────────────────────────────────────
 
 export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModalProps) {
@@ -96,8 +151,8 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
     }, [isOpen, initialData]);
 
     const mutation = useMutation({
-        mutationFn: (data: object) => 
-            isEdit 
+        mutationFn: (data: object) =>
+            isEdit
                 ? dashboardService.updateTenant(initialData!.tenant_id, data)
                 : dashboardService.createTenant(data),
         onSuccess: () => {
@@ -106,7 +161,6 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
             if (isEdit) {
                 queryClient.invalidateQueries({ queryKey: ['tenant', String(initialData.tenant_id)] });
             }
-            
             showToast(isEdit ? 'Kiracı başarıyla güncellendi.' : 'Yeni kiracı eklendi.', 'success');
             onClose();
         },
@@ -119,7 +173,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (!name.trim() || !surname.trim()) {
             showToast('Ad ve soyad zorunludur.', 'error');
             return;
@@ -149,170 +203,176 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
         mutation.mutate(payload);
     };
 
+    // ── Shared form body ───────────────────────────────────────────────────────
+    const formBody = (
+        <form id="tenant-form" onSubmit={handleSubmit} className="p-6 space-y-6">
+            {/* Type Toggle */}
+            <div className="flex p-1 bg-app-light-variant dark:bg-white/[0.04] rounded-xl border border-app-light-border dark:border-white/[0.06]">
+                {([
+                    { label: 'Konut', value: 1 as TenantType, icon: Home },
+                    { label: 'İş Yeri', value: 2 as TenantType, icon: Briefcase },
+                ] as { label: string; value: TenantType; icon: React.ElementType }[]).map(opt => (
+                    <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setType(opt.value)}
+                        className={cn(
+                            'cursor-pointer flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all',
+                            type === opt.value
+                                ? 'bg-white dark:bg-white/[0.08] text-app-primary shadow-sm'
+                                : 'text-app-light-muted dark:text-white/30 hover:text-app-surface-onLight dark:hover:text-white/60'
+                        )}
+                    >
+                        <opt.icon className="w-3.5 h-3.5" />
+                        {opt.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* Personal Info */}
+            <div>
+                <SectionTitle icon={User} label="Kişisel Bilgiler" />
+                <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                        <Field label="Ad">
+                            <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="Örn: Ali" />
+                        </Field>
+                        <Field label="Soyad">
+                            <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="Örn: Yılmaz" />
+                        </Field>
+                    </div>
+                    <Field label="Telefon">
+                        <input className={inputBase} value={phone} onChange={e => setPhone(formatPhoneNumber(e.target.value))} placeholder="0(5XX) XXX XX XX" type="tel" maxLength={16} />
+                    </Field>
+                    <Field label="Adres">
+                        <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="Mülk adresi veya kiracı adresi" />
+                    </Field>
+                </div>
+            </div>
+
+            {/* Contract Info */}
+            <div>
+                <SectionTitle icon={FileText} label="Sözleşme Bilgileri" />
+                <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                        <Field label="Aylık Kira (₺)">
+                            <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
+                                <input
+                                    className={cn(inputBase, 'pl-7')}
+                                    value={rentAmount}
+                                    onChange={e => setRentAmount(formatNumericInput(e.target.value))}
+                                    placeholder="10.000"
+                                    type="text"
+                                    required
+                                />
+                            </div>
+                        </Field>
+                        <Field label="Depozito (₺)">
+                            <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
+                                <input
+                                    className={cn(inputBase, 'pl-7')}
+                                    value={depositAmount}
+                                    onChange={e => setDepositAmount(formatNumericInput(e.target.value))}
+                                    placeholder="10.000"
+                                    type="text"
+                                />
+                            </div>
+                        </Field>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <Field label="Süre (Ay)">
+                            <input className={inputBase} value={contractDuration} onChange={e => setContractDuration(e.target.value)} placeholder="12" type="number" min="1" max="120" />
+                        </Field>
+                        <Field label="Başlangıç Tarihi">
+                            <div className="relative">
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-app-light-muted dark:text-white/30 pointer-events-none" />
+                                <input className={cn(inputBase, 'pl-8')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" required />
+                            </div>
+                        </Field>
+                    </div>
+                </div>
+            </div>
+
+            {/* Notes */}
+            <div>
+                <SectionTitle icon={MessageSquare} label="Notlar" />
+                <textarea
+                    className={cn(inputBase, 'resize-none h-20')}
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                    placeholder="İsteğe bağlı not ekle..."
+                />
+            </div>
+        </form>
+    );
+
     return (
         <AnimatePresence>
             {isOpen && (
                 <>
+                    {/* ── Backdrop: below header on desktop ── */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
                         onClick={!mutation.isPending ? onClose : undefined}
-                        className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-md m-0"
+                        className="fixed inset-0 md:top-[64px] z-[200] bg-black/50 backdrop-blur-md m-0"
                     />
 
-                    <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-                            transition={{ type: 'spring', duration: 0.45, bounce: 0.2 }}
-                            className="w-full max-w-lg pointer-events-auto flex flex-col max-h-[80vh] bg-white dark:bg-[#13151e] border border-app-light-border dark:border-white/[0.08] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden"
-                        >
-                            <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/60 dark:bg-white/[0.02] flex-shrink-0">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-xl bg-app-primary/10 flex items-center justify-center text-app-primary">
-                                        <User className="w-4.5 h-4.5" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-base font-medium text-app-surface-onLight dark:text-white leading-none">
-                                            {isEdit ? 'Kiracıyı Düzenle' : 'Yeni Kiracı Ekle'}
-                                        </h2>
-                                        <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5">
-                                            Kiracı ve sözleşme detaylarını girin
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={onClose}
-                                    disabled={mutation.isPending}
-                                    className="cursor-pointer w-8 h-8 rounded-xl flex items-center justify-center text-app-light-muted dark:text-white/30 hover:bg-app-light-variant dark:hover:bg-white/[0.06] hover:text-app-surface-onLight dark:hover:text-white transition-colors"
-                                >
-                                    <X className="w-4.5 h-4.5" />
-                                </button>
-                            </div>
+                    {/* ── Desktop: Right Drawer ── */}
+                    <motion.div
+                        initial={{ x: '100%' }}
+                        animate={{ x: 0 }}
+                        exit={{ x: '100%' }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                        className={cn(
+                            'hidden md:flex flex-col m-0',
+                            'fixed top-[64px] right-0 bottom-0 z-[210]',
+                            'w-[420px]',
+                            'bg-white dark:bg-[#13151e]',
+                            'border-l border-app-light-border dark:border-white/[0.08]',
+                            'shadow-2xl shadow-black/20',
+                            'overflow-hidden'
+                        )}
+                    >
+                        {/* Top accent */}
+                        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-app-primary/0 via-app-primary/60 to-app-primary/0" />
 
-                            <div className="overflow-y-auto flex-1 min-h-0">
-                                <form id="tenant-form" onSubmit={handleSubmit} className="p-6 space-y-6">
-                                    <div className="flex p-1 bg-app-light-variant dark:bg-white/[0.04] rounded-xl border border-app-light-border dark:border-white/[0.06]">
-                                        {([
-                                            { label: 'Konut', value: 1 as TenantType, icon: Home },
-                                            { label: 'İş Yeri', value: 2 as TenantType, icon: Briefcase },
-                                        ] as { label: string; value: TenantType; icon: React.ElementType }[]).map(opt => (
-                                            <button
-                                                key={opt.value}
-                                                type="button"
-                                                onClick={() => setType(opt.value)}
-                                                className={cn(
-                                                    'cursor-pointer flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all',
-                                                    type === opt.value
-                                                        ? 'bg-white dark:bg-white/[0.08] text-app-primary shadow-sm'
-                                                        : 'text-app-light-muted dark:text-white/30 hover:text-app-surface-onLight dark:hover:text-white/60'
-                                                )}
-                                            >
-                                                <opt.icon className="w-3.5 h-3.5" />
-                                                {opt.label}
-                                            </button>
-                                        ))}
-                                    </div>
+                        <DrawerHeader isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                        <div className="overflow-y-auto flex-1 min-h-0">
+                            {formBody}
+                        </div>
+                        <DrawerFooter isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                    </motion.div>
 
-                                    <div>
-                                        <SectionTitle icon={User} label="Kişisel Bilgiler" />
-                                        <div className="space-y-3">
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <Field label="Ad">
-                                                    <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="Örn: Ali" />
-                                                </Field>
-                                                <Field label="Soyad">
-                                                    <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="Örn: Yılmaz" />
-                                                </Field>
-                                            </div>
-                                            <Field label="Telefon">
-                                                <input className={inputBase} value={phone} onChange={e => setPhone(formatPhoneNumber(e.target.value))} placeholder="0(5XX) XXX XX XX" type="tel" maxLength={16} />
-                                            </Field>
-                                            <Field label="Adres">
-                                                <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="Mülk adresi veya kiracı adresi" />
-                                            </Field>
-                                        </div>
-                                    </div>
+                    {/* ── Mobile: Bottom Tray ── */}
+                    <motion.div
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+                        className={cn(
+                            'flex md:hidden flex-col',
+                            'fixed bottom-0 left-0 right-0 z-[210]',
+                            'max-h-[92vh]',
+                            'bg-white dark:bg-[#13151e]',
+                            'border-t border-app-light-border dark:border-white/[0.08]',
+                            'rounded-t-3xl shadow-2xl shadow-black/20',
+                            'overflow-hidden'
+                        )}
+                    >
+                        {/* Drag handle */}
+                        <div className="w-10 h-1 bg-app-light-border dark:bg-white/10 rounded-full mx-auto mt-3 mb-1 flex-shrink-0" />
 
-                                    <div>
-                                        <SectionTitle icon={FileText} label="Sözleşme Bilgileri" />
-                                        <div className="space-y-3">
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <Field label="Aylık Kira (₺)">
-                                                    <div className="relative">
-                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
-                                                        <input 
-                                                            className={cn(inputBase, 'pl-7')} 
-                                                            value={rentAmount} 
-                                                            onChange={e => setRentAmount(formatNumericInput(e.target.value))} 
-                                                            placeholder="10.000" 
-                                                            type="text" 
-                                                            required 
-                                                        />
-                                                    </div>
-                                                </Field>
-                                                <Field label="Depozito (₺)">
-                                                    <div className="relative">
-                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
-                                                        <input 
-                                                            className={cn(inputBase, 'pl-7')} 
-                                                            value={depositAmount} 
-                                                            onChange={e => setDepositAmount(formatNumericInput(e.target.value))} 
-                                                            placeholder="10.000" 
-                                                            type="text" 
-                                                        />
-                                                    </div>
-                                                </Field>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <Field label="Süre (Ay)">
-                                                    <input className={inputBase} value={contractDuration} onChange={e => setContractDuration(e.target.value)} placeholder="12" type="number" min="1" max="120" />
-                                                </Field>
-                                                <Field label="Başlangıç Tarihi">
-                                                    <div className="relative">
-                                                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-app-light-muted dark:text-white/30 pointer-events-none" />
-                                                        <input className={cn(inputBase, 'pl-8')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" required />
-                                                    </div>
-                                                </Field>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <SectionTitle icon={MessageSquare} label="Notlar" />
-                                        <textarea
-                                            className={cn(inputBase, 'resize-none h-20')}
-                                            value={description}
-                                            onChange={e => setDescription(e.target.value)}
-                                            placeholder="İsteğe bağlı not ekle..."
-                                        />
-                                    </div>
-                                </form>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/40 dark:bg-white/[0.01] flex-shrink-0">
-                                <button
-                                    type="button"
-                                    onClick={onClose}
-                                    disabled={mutation.isPending}
-                                    className="cursor-pointer px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white/60 bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.07] hover:dark:text-white hover:dark:bg-white/[0.07] transition-colors disabled:opacity-50"
-                                >
-                                    İptal
-                                </button>
-                                <button
-                                    type="submit"
-                                    form="tenant-form"
-                                    disabled={mutation.isPending}
-                                    className="cursor-pointer px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 transition-colors flex items-center gap-2 shadow-lg shadow-app-primary/20 disabled:opacity-70"
-                                >
-                                    {mutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                                    {mutation.isPending ? 'Kaydediliyor...' : 'Kaydet'}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
+                        <DrawerHeader isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                        <div className="overflow-y-auto flex-1 min-h-0">
+                            {formBody}
+                        </div>
+                        <DrawerFooter isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                    </motion.div>
                 </>
             )}
         </AnimatePresence>

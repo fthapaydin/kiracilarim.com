@@ -663,7 +663,7 @@ export default function TenantDetailPage() {
                 const fileCount = tenant.files?.length ?? 0;
                 return createPortal(
                     <aside className={cn(
-                        "w-[250px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+                        "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
                         "bg-white dark:bg-[#0F1117]",
                         "border-l border-black/[0.08] dark:border-white/[0.08]",
                         "pt-6 px-3"
@@ -763,7 +763,7 @@ export default function TenantDetailPage() {
                 );
             })()}
 
-            {/* Payment Update Modal */}
+            {/* Payment Update Drawer + Mobile Sheet */}
             <AnimatePresence>
                 {selectedPayment && (
                     <PaymentUpdateModal
