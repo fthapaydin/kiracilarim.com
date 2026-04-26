@@ -25,7 +25,7 @@ function SectionTitle({ icon: Icon, label }: { icon: React.ElementType; label: s
             <div className="w-7 h-7 rounded-lg bg-app-primary/10 flex items-center justify-center text-app-primary flex-shrink-0">
                 <Icon className="w-3.5 h-3.5" />
             </div>
-            <span className="text-xs font-medium text-app-light-muted dark:text-white/40 uppercase tracking-widest">
+            <span className="text-xs font-medium text-app-light-muted dark:text-white/40">
                 {label}
             </span>
             <div className="flex-1 h-px bg-app-light-border dark:bg-white/5" />
@@ -99,24 +99,23 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
         <AnimatePresence>
             {isOpen && (
                 <>
-                    {/* Backdrop */}
+                    {/* Backdrop — z-[200] to clear app header */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={!mutation.isPending ? onClose : undefined}
-                        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-md"
+                        className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-md m-0"
                     />
 
                     {/* Centering wrapper */}
-                    <div className="fixed inset-0 z-50 overflow-y-auto pointer-events-none">
-                        <div className="min-h-full flex items-center justify-center p-4 py-8">
+                    <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.96, y: 16 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96, y: 16 }}
                             transition={{ type: 'spring', duration: 0.45, bounce: 0.2 }}
-                            className="w-full max-w-lg pointer-events-auto flex flex-col bg-white dark:bg-[#13151e] border border-app-light-border dark:border-white/[0.08] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden"
+                            className="w-full max-w-lg pointer-events-auto flex flex-col max-h-[80vh] bg-white dark:bg-[#13151e] border border-app-light-border dark:border-white/[0.08] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden"
                         >
                             {/* ── Header ─────────────────────────────── */}
                             <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/60 dark:bg-white/[0.02] flex-shrink-0">
@@ -125,7 +124,7 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                         <User className="w-4.5 h-4.5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-base font-bold text-app-surface-onLight dark:text-white leading-none">
+                                        <h2 className="text-base text-app-surface-onLight dark:text-white leading-none">
                                             Kiracı Düzenle
                                         </h2>
                                         <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5">
@@ -143,8 +142,8 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                             </div>
 
                             {/* ── Scrollable body ─────────────────────── */}
-                            <div className="overflow-y-auto flex-1">
-                                <form id="edit-tenant-form" onSubmit={handleSubmit} className="p-6 space-y-7">
+                            <div className="overflow-y-auto flex-1 min-h-0">
+                                <form id="edit-tenant-form" onSubmit={handleSubmit} className="p-6 space-y-6">
 
                                     {/* Property Type */}
                                     <div className="flex p-1 bg-app-light-variant dark:bg-white/[0.04] rounded-xl border border-app-light-border dark:border-white/[0.06]">
@@ -157,7 +156,7 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                                 type="button"
                                                 onClick={() => setType(opt.value)}
                                                 className={cn(
-                                                    'flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all',
+                                                    'cursor-pointer flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all',
                                                     type === opt.value
                                                         ? 'bg-white dark:bg-white/[0.08] text-app-primary shadow-sm'
                                                         : 'text-app-light-muted dark:text-white/30 hover:text-app-surface-onLight dark:hover:text-white/60'
@@ -175,14 +174,14 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                         <div className="space-y-3">
                                             <div className="grid grid-cols-2 gap-3">
                                                 <Field label="Ad">
-                                                    <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="Ali" />
+                                                    <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="N/A" />
                                                 </Field>
                                                 <Field label="Soyad">
-                                                    <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="Veli" />
+                                                    <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="N/A" />
                                                 </Field>
                                             </div>
                                             <Field label="Telefon">
-                                                <input className={inputBase} value={phone} onChange={e => setPhone(e.target.value)} placeholder="05XX XXX XX XX" type="tel" />
+                                                <input className={inputBase} value={phone} onChange={e => setPhone(e.target.value)} placeholder="0(5XX) XXX XX XX" type="tel" />
                                             </Field>
                                             <Field label="Adres">
                                                 <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="İstanbul, Türkiye" />
@@ -263,7 +262,6 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                 </button>
                             </div>
                         </motion.div>
-                        </div>
                     </div>
                 </>
             )}
