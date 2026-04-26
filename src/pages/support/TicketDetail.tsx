@@ -188,59 +188,80 @@ const TicketDetailPage: React.FC = () => {
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     transition={{ duration: 0.3 }}
                                     className={cn(
-                                        "flex flex-col max-w-[85%] sm:max-w-[70%]",
-                                        isAdmin ? "mr-auto items-start" : "ml-auto items-end",
-                                        isLastInGroup ? "mb-6" : "mb-0.5"
+                                        "flex gap-3 max-w-[85%] sm:max-w-[75%]",
+                                        isAdmin ? "mr-auto flex-row" : "ml-auto flex-row-reverse",
+                                        isLastInGroup ? "mb-6" : "mb-1"
                                     )}
                                 >
-                                    {isFirstInGroup && (
-                                        <div className={cn(
-                                            "flex items-center gap-2 mb-1.5 px-1",
-                                            !isAdmin && "flex-row-reverse"
-                                        )}>
+                                    {/* Avatar Column */}
+                                    <div className="flex flex-col justify-end pb-1">
+                                        {isLastInGroup ? (
                                             <div className={cn(
-                                                "w-6 h-6 rounded-lg flex items-center justify-center border text-[10px]",
+                                                "w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold border transition-transform duration-500 hover:scale-110",
                                                 isAdmin
-                                                    ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-                                                    : "bg-app-primary/10 text-app-primary border-app-primary/20"
+                                                    ? "bg-white dark:bg-[#1A1D27] text-emerald-500 border-black/[0.08] dark:border-white/[0.08] shadow-sm"
+                                                    : "bg-app-primary text-white border-app-primary/20 shadow-lg shadow-app-primary/20"
                                             )}>
-                                                {isAdmin ? <ShieldCheck className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+                                                {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
                                             </div>
+                                        ) : (
+                                            <div className="w-8" />
+                                        )}
+                                    </div>
+
+                                    {/* Bubble Column */}
+                                    <div className={cn(
+                                        "flex flex-col min-w-0",
+                                        isAdmin ? "items-start" : "items-end"
+                                    )}>
+                                        {isFirstInGroup && (
                                             <span className={cn(
-                                                "text-[10px] font-bold uppercase",
-                                                isAdmin ? "text-emerald-500" : "text-app-light-muted/40"
+                                                "text-[10px] font-bold uppercase tracking-[0.15em] mb-1.5 px-2 opacity-40",
+                                                isAdmin ? "text-app-light-muted" : "text-app-primary"
                                             )}>
                                                 {isAdmin ? "Destek Ekibi" : "Siz"}
                                             </span>
+                                        )}
+
+                                        <div className={cn(
+                                            "relative p-4 px-5 text-[15px] leading-relaxed transition-all duration-300",
+                                            isAdmin
+                                                ? "bg-white dark:bg-[#1A1D27] text-app-surface-onLight dark:text-white/90 border border-black/[0.06] dark:border-white/[0.06] shadow-sm"
+                                                : "bg-gradient-to-br from-app-primary to-app-primary/90 text-white shadow-xl shadow-app-primary/10",
+                                            isAdmin
+                                                ? cn(
+                                                    "rounded-[22px]",
+                                                    isFirstInGroup ? "rounded-tl-none" : "rounded-tl-[6px]",
+                                                    !isLastInGroup && "rounded-bl-[6px]"
+                                                )
+                                                : cn(
+                                                    "rounded-[22px]",
+                                                    isFirstInGroup ? "rounded-tr-none" : "rounded-tr-[6px]",
+                                                    !isLastInGroup && "rounded-br-[6px]"
+                                                )
+                                        )}>
+                                            {msg.message}
+
+                                            {/* Conversational Tail - Only for the first in group */}
+                                            {isFirstInGroup && (
+                                                <div className={cn(
+                                                    "absolute top-0 w-3 h-3",
+                                                    isAdmin
+                                                        ? "-left-[1px] bg-white dark:bg-[#1A1D27] border-l border-t border-black/[0.06] dark:border-white/[0.06]"
+                                                        : "-right-[1px] bg-app-primary",
+                                                    isAdmin
+                                                        ? "[clip-path:polygon(0%_0%,100%_0%,100%_100%)]"
+                                                        : "[clip-path:polygon(0%_0%,100%_0%,0%_100%)]"
+                                                )} />
+                                            )}
                                         </div>
-                                    )}
 
-                                    <div className={cn(
-                                        "p-4 px-5 text-[15px] leading-relaxed transition-all duration-300",
-                                        isAdmin
-                                            ? "bg-white dark:bg-[#1A1D27] text-app-surface-onLight dark:text-white/90 border border-black/[0.06] dark:border-white/[0.06] shadow-sm"
-                                            : "bg-gradient-to-br from-app-primary to-app-primary/90 text-white shadow-lg shadow-app-primary/10",
-                                        // Messenger style border radius
-                                        isAdmin
-                                            ? cn(
-                                                "rounded-[20px]",
-                                                isFirstInGroup ? "rounded-tl-none" : "rounded-tl-[4px]",
-                                                !isLastInGroup && "rounded-bl-[4px]"
-                                            )
-                                            : cn(
-                                                "rounded-[20px]",
-                                                isFirstInGroup ? "rounded-tr-none" : "rounded-tr-[4px]",
-                                                !isLastInGroup && "rounded-br-[4px]"
-                                            )
-                                    )}>
-                                        {msg.message}
+                                        {isLastInGroup && (
+                                            <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase tracking-[0.1em]">
+                                                {format(new Date(msg.created_at), 'HH:mm', { locale: tr })}
+                                            </span>
+                                        )}
                                     </div>
-
-                                    {isLastInGroup && (
-                                        <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase">
-                                            {format(new Date(msg.created_at), 'HH:mm', { locale: tr })}
-                                        </span>
-                                    )}
                                 </motion.div>
                             );
                         })}
@@ -280,7 +301,7 @@ const TicketDetailPage: React.FC = () => {
                         </div>
                     ) : (
                         <div className="relative z-10 p-5 text-center bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border border-dashed border-black/[0.1] dark:border-white/[0.1]">
-                            <p className="text-[11px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em]">BU DESTEK TALEBİ ARŞİVE KALDIRILMIŞTIR</p>
+                            <p className="text-[11px] font-bold text-app-light-muted/50 dark:text-white/20">BU DESTEK TALEBİ ARŞİVE KALDIRILMIŞTIR</p>
                         </div>
                     )}
                 </div>
@@ -334,21 +355,22 @@ const TicketDetailPage: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
-
-                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-3">İşlemler</p>
-                    <div className="px-2 space-y-1">
-                        {ticket.status !== 'closed' && (
-                            <button
-                                onClick={() => closeMutation.mutate()}
-                                disabled={closeMutation.isPending}
-                                className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left"
-                            >
-                                {closeMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <XCircle className="w-5 h-5" />}
-                                <span className="font-normal">Talebi Kapat</span>
-                            </button>
-                        )}
-                    </div>
+                    {ticket.status !== 'closed' && (
+                        <>
+                            <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
+                            <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-3">İşlemler</p>
+                            <div className="px-2 space-y-1">
+                                <button
+                                    onClick={() => closeMutation.mutate()}
+                                    disabled={closeMutation.isPending}
+                                    className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left"
+                                >
+                                    {closeMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <XCircle className="w-5 h-5" />}
+                                    <span className="font-normal">Talebi Kapat</span>
+                                </button>
+                            </div>
+                        </>
+                    )}
 
                     <div className="mt-auto p-4">
                         <div className="bg-app-primary/[0.03] rounded-[24px] p-5 border border-app-primary/10">
