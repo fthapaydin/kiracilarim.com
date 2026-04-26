@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import {
     Wallet,
     Loader2,
@@ -14,30 +13,22 @@ import { StatCard } from '@/components/shared/StatCard';
 import { CollectionTrendChart } from './components/CollectionTrendChart';
 import { UpcomingPaymentsList } from './components/UpcomingPaymentsList';
 
+import { useQuery } from '@tanstack/react-query';
 import { StatsResponse } from './types';
 
 export default function HomePage() {
-    const [stats, setStats] = useState<StatsResponse | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const { 
+        data: stats = null, 
+        isLoading: loading, 
+        error: fetchError 
+    } = useQuery<StatsResponse>({
+        queryKey: ['stats'],
+        queryFn: async () => {
+            return dashboardService.getStats();
+        }
+    });
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                setLoading(true);
-                const statsData = await dashboardService.getStats();
-                setStats(statsData);
-                setError(null);
-            } catch (err) {
-                console.error('Fetch stats error:', err);
-                setError('Veriler yüklenirken bir hata oluştu.');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-    }, []);
+    const error = fetchError ? 'Veriler yüklenirken bir hata oluştu.' : null;
 
     if (loading) {
         return (

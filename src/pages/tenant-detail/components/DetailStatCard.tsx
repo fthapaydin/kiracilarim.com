@@ -23,37 +23,37 @@ export const DetailStatCard = ({
 }: DetailStatCardProps) => {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 p-6 rounded-3xl flex flex-col items-center justify-center text-center space-y-4 shadow-sm dark:shadow-none relative overflow-hidden group"
+            transition={{ delay: index * 0.08 }}
+            className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex flex-col items-center justify-center gap-3 text-center shadow-sm dark:shadow-none relative overflow-hidden group hover:border-app-primary/20 transition-colors"
         >
             {/* Icon */}
             <div className={cn(
-                "w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500",
+                "w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500",
                 iconBg,
                 iconColor
             )}>
                 {typeof Icon === 'string' ? (
-                    <span className="text-xl font-bold">{Icon}</span>
+                    <span className="text-lg font-bold">{Icon}</span>
                 ) : (
-                    <Icon className="w-6 h-6" />
+                    <Icon className="w-5 h-5" />
                 )}
             </div>
 
             {/* Content */}
-            <div className="space-y-1">
-                <h3 className="text-xl font-medium text-app-surface-onLight dark:text-white tracking-normal">
+            <div className="space-y-0.5">
+                <h3 className="text-lg font-medium text-app-surface-onLight dark:text-white tracking-normal">
                     {value}
                 </h3>
-                <p className="text-[11px] text-app-light-muted dark:text-white/40 font-medium uppercase tracking-normal">
+                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase tracking-widest">
                     {label}
                 </p>
             </div>
 
             {/* Progress Bar (Optional) */}
             {progress !== undefined && (
-                <div className="w-24 h-1.5 bg-app-light-variant dark:bg-white/5 rounded-full overflow-hidden mt-2">
+                <div className="w-20 h-1 bg-app-light-variant dark:bg-white/5 rounded-full overflow-hidden">
                     <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${progress * 100}%` }}

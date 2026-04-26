@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Wallet,
@@ -8,67 +9,280 @@ import {
     Loader2,
     Info,
     CreditCard,
-    Plus,
     Layout,
-    LucideIcon
+    LucideIcon,
+    Trash2,
+    Eye,
+    UploadCloud,
+    Archive,
+    RefreshCcw,
+    Edit3,
+    Check,
+    CheckCircle2,
+    Clock,
+    X
 } from 'lucide-react';
 import { dashboardService } from '@/features/dashboard/service';
 import { useAppDispatch } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader } from '@/features/ui';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Payment, TenantDetail } from './types';
+import { cn } from '@/lib/utils';
+import { ConfirmModal } from '@/components/ConfirmModal';
+import { PaymentUpdateModal } from './components/PaymentUpdateModal';
+import { EditTenantModal } from './components/EditTenantModal';
 import { formatCurrency, formatDate } from '@/utils/format';
 import { DetailStatCard } from './components/DetailStatCard';
-import { PaymentUpdateModal } from './components/PaymentUpdateModal';
-import { cn } from '@/lib/utils';
 
 // Local Components for Mobile Parity
 const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, icon: LucideIcon, children: React.ReactNode }) => (
-    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-[32px] p-8 shadow-sm dark:shadow-none space-y-8 transition-all hover:border-app-primary/10">
+    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 shadow-sm dark:shadow-none space-y-5 transition-all hover:border-app-primary/10">
         <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-app-primary/10 flex items-center justify-center text-app-primary">
-                <Icon className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-app-primary/10 flex items-center justify-center text-app-primary">
+                <Icon className="w-4 h-4" />
             </div>
-            <h3 className="text-lg font-medium text-app-surface-onLight dark:text-white tracking-normal">{title}</h3>
+            <h3 className="text-base font-medium text-app-surface-onLight dark:text-white tracking-normal">{title}</h3>
         </div>
-        <div className="space-y-5">
+        <div className="space-y-4">
             {children}
         </div>
     </div>
 );
 
 const MobileInfoRow = ({ label, value }: { label: string, value: string | number }) => (
-    <div className="flex items-center justify-between group py-1">
+    <div className="flex items-center justify-between group py-1 border-b border-app-light-border dark:border-white/5 last:border-0 pb-3 last:pb-0">
         <span className="text-sm text-app-light-muted dark:text-white/40 font-medium tracking-normal">{label}</span>
-        <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal">{value}</span>
+        <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal text-right">{value}</span>
     </div>
 );
 
 export default function TenantDetailPage() {
     const { id } = useParams<{ id: string }>();
     const dispatch = useAppDispatch();
-    const [tenant, setTenant] = useState<TenantDetail | null>(null);
-    const [loading, setLoading] = useState(true);
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
+
     const [activeTab, setActiveTab] = useState<'info' | 'payments' | 'files'>('info');
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
-    const [isUpdatingPayment, setIsUpdatingPayment] = useState(false);
+    const [isSelectionMode, setIsSelectionMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
-    const fetchDetails = async () => {
-        if (!id) return;
-        try {
-            setLoading(true);
-            const data = await dashboardService.getTenantDetails(id);
-            setTenant(data);
-        } catch (err) {
-            console.error('Fetch tenant details error:', err);
-        } finally {
-            setLoading(false);
+    // Modal State
+    const [confirmModal, setConfirmModal] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        confirmText?: string;
+        cancelText?: string;
+        isDanger?: boolean;
+        onConfirm: () => void;
+    }>({
+        isOpen: false,
+        title: '',
+        message: '',
+        onConfirm: () => { }
+    });
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const {
+        data: tenant = null,
+        isLoading: loading,
+    } = useQuery<TenantDetail | null>({
+        queryKey: ['tenant', id],
+        queryFn: async () => {
+            if (!id) return null;
+            return dashboardService.getTenantDetails(id);
+        },
+        enabled: !!id,
+    });
+
+    const updatePaymentMutation = useMutation({
+        mutationFn: ({ paymentId, isPaid, paidAmount }: { paymentId: number, isPaid: boolean, paidAmount: number }) =>
+            dashboardService.updatePaymentStatus(paymentId, isPaid, paidAmount),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+            setSelectedPayment(null);
+        }
+    });
+
+    const bulkUpdateMutation = useMutation({
+        mutationFn: ({ ids, isPaid, paidAmount }: { ids: number[], isPaid: boolean, paidAmount?: number }) =>
+            dashboardService.bulkUpdatePayments(ids, isPaid, paidAmount),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+            setIsSelectionMode(false);
+            setSelectedIds(new Set());
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        },
+        onError: () => {
+            setConfirmModal({
+                isOpen: true,
+                title: 'Hata',
+                message: 'Toplu güncelleme sırasında bir hata oluştu.',
+                onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+            });
+        }
+    });
+
+    const handleToggleSelection = (paymentId: number) => {
+        setSelectedIds(prev => {
+            const next = new Set(prev);
+            if (next.has(paymentId)) next.delete(paymentId);
+            else next.add(paymentId);
+            return next;
+        });
+    };
+
+    const handleBulkConfirm = () => {
+        if (selectedIds.size === 0) return;
+        const firstId = Array.from(selectedIds)[0];
+        const firstPayment = tenant?.payments.find(p => p.payment_id === firstId);
+        const paidAmount = firstPayment ? Number(firstPayment.amount) : undefined;
+        bulkUpdateMutation.mutate({ ids: Array.from(selectedIds), isPaid: true, paidAmount });
+    };
+
+    const handleBulkUpdateClick = () => {
+        setConfirmModal({
+            isOpen: true,
+            title: 'Ödemeleri Tahsil Et',
+            message: `Seçtiğiniz ${selectedIds.size} adet ödemeyi "Tahsil Edildi" olarak işaretlemek istediğinize emin misiniz?`,
+            confirmText: 'Onayla',
+            isDanger: false,
+            onConfirm: handleBulkConfirm
+        });
+    };
+
+    const uploadFileMutation = useMutation({
+        mutationFn: (file: File) => {
+            if (!id) throw new Error("Tenant ID is required");
+            return dashboardService.uploadFile(id, file);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+        },
+        onError: (err) => {
+            console.error('File upload failed:', err);
+            // Replace simple alert with our modal (or toast, but modal for now)
+            setConfirmModal({
+                isOpen: true,
+                title: 'Hata',
+                message: 'Dosya yüklenirken bir hata oluştu.',
+                onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+            });
+        }
+    });
+
+    const deleteFileMutation = useMutation({
+        mutationFn: (fileId: number) => dashboardService.deleteFile(fileId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        },
+        onError: (err) => {
+            console.error('File delete failed:', err);
+            setConfirmModal({
+                isOpen: true,
+                title: 'Hata',
+                message: 'Dosya silinirken bir hata oluştu.',
+                onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+            });
+        }
+    });
+
+    const archiveTenantMutation = useMutation({
+        mutationFn: ({ tenantId, isArchived }: { tenantId: number, isArchived: boolean }) =>
+            dashboardService.updateTenant(tenantId, { is_archived: isArchived }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        },
+        onError: (err) => {
+            console.error('Archive failed:', err);
+            setConfirmModal({
+                isOpen: true,
+                title: 'Hata',
+                message: 'İşlem sırasında bir hata oluştu.',
+                onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+            });
+        }
+    });
+
+    const deleteTenantMutation = useMutation({
+        mutationFn: (tenantId: number) => dashboardService.deleteTenant(tenantId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+            navigate('/tenants');
+        },
+        onError: (err) => {
+            console.error('Delete failed:', err);
+            setConfirmModal({
+                isOpen: true,
+                title: 'Hata',
+                message: 'Silme sırasında bir hata oluştu.',
+                onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+            });
+        }
+    });
+
+    const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        uploadFileMutation.mutate(file);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
         }
     };
 
-    useEffect(() => {
-        fetchDetails();
-    }, [id]);
+    const handleDeleteFile = (fileId: number) => {
+        setConfirmModal({
+            isOpen: true,
+            title: 'Dosyayı Sil',
+            message: 'Bu dosyayı silmek istediğinize emin misiniz?',
+            confirmText: 'Sil',
+            isDanger: true,
+            onConfirm: () => deleteFileMutation.mutate(fileId)
+        });
+    };
+
+    const handleArchiveTenant = () => {
+        if (!tenant) return;
+        const newStatus = !tenant.is_archived;
+        const actionName = newStatus ? 'Arşivden Çıkar' : 'Arşivle';
+        setConfirmModal({
+            isOpen: true,
+            title: actionName,
+            message: `Bu kiracıyı ${actionName.toLowerCase()} istediğinize emin misiniz?`,
+            confirmText: actionName,
+            isDanger: false,
+            onConfirm: () => archiveTenantMutation.mutate({ tenantId: tenant.tenant_id, isArchived: newStatus })
+        });
+    };
+
+    const handleDeleteTenant = () => {
+        if (!tenant) return;
+        setConfirmModal({
+            isOpen: true,
+            title: 'Kiracıyı Sil',
+            message: 'Bu kiracıyı ve tüm verilerini silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+            confirmText: 'Sil',
+            isDanger: true,
+            onConfirm: () => deleteTenantMutation.mutate(tenant.tenant_id)
+        });
+    };
+
+    const handleEditClick = () => {
+        setIsEditOpen(true);
+    };
 
     useEffect(() => {
         if (tenant) {
@@ -82,23 +296,16 @@ export default function TenantDetailPage() {
 
     const handleUpdatePayment = async (isPaid: boolean, paidAmount: number) => {
         if (!selectedPayment || !id) return;
-        try {
-            setIsUpdatingPayment(true);
-            await dashboardService.updatePaymentStatus(selectedPayment.id, isPaid, paidAmount);
-            setSelectedPayment(null);
-            await fetchDetails();
-        } catch (err) {
-            console.error('Update payment error:', err);
-        } finally {
-            setIsUpdatingPayment(false);
-        }
+        updatePaymentMutation.mutate({ paymentId: selectedPayment.payment_id, isPaid, paidAmount });
     };
+
+    const isUpdatingPayment = updatePaymentMutation.isPending;
 
     if (loading) {
         return (
             <div className="h-[80vh] flex flex-col items-center justify-center gap-4">
                 <Loader2 className="w-10 h-10 text-app-primary animate-spin" />
-                <p className="text-app-light-muted dark:text-white/40 text-sm font-medium animate-pulse tracking-normal uppercase">Veriler Yükleniyor...</p>
+                <p className="text-app-light-muted dark:text-white/40 text-sm font-medium animate-pulse">Veriler Yükleniyor...</p>
             </div>
         );
     }
@@ -110,9 +317,17 @@ export default function TenantDetailPage() {
     const paymentProgress = totalPaymentsCount > 0 ? paidPayments / totalPaymentsCount : 0;
 
     return (
-        <div className="max-w-5xl mx-auto space-y-8 pb-20 px-4 sm:px-0">
-            {/* Top Stat Cards (Mobile Style) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="w-full space-y-8 pb-20">
+            {/* Top Toolbar */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-app-surface-onLight dark:text-white">Kiracı Detayı</h2>
+                    <p className="text-sm text-app-light-muted dark:text-white/40 mt-1">Kiracı bilgileri, ödemeleri ve dosyaları yönetin</p>
+                </div>
+
+            </div>
+            {/* Top Stat Cards - Compact */}
+            <div className="grid grid-cols-3 gap-4">
                 <DetailStatCard
                     label="Aylık Kira"
                     value={formatCurrency(tenant.rent_amount)}
@@ -140,140 +355,411 @@ export default function TenantDetailPage() {
                 />
             </div>
 
-            {/* Segmented Control Tabs */}
-            <div className="flex p-1.5 bg-app-light-variant dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-[24px] shadow-sm max-w-2xl mx-auto overflow-hidden">
-                {(['info', 'payments', 'files'] as const).map((tab) => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={cn(
-                            "flex-1 flex items-center justify-center gap-2.5 py-3.5 text-sm font-medium rounded-2xl transition-all duration-300 relative cursor-pointer",
-                            activeTab === tab ? "text-white" : "text-app-light-muted dark:text-white/40 hover:text-app-primary"
-                        )}
-                    >
-                        {activeTab === tab && (
-                            <motion.div
-                                layoutId="active-tab-detail"
-                                className="absolute inset-0 rounded-2xl bg-app-primary shadow-xl shadow-app-primary/20"
-                                transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-                            />
-                        )}
-                        <span className="relative z-10 flex items-center gap-2">
-                            {tab === 'info' && <Info className="w-4 h-4" />}
-                            {tab === 'payments' && <CreditCard className="w-4 h-4" />}
-                            {tab === 'files' && <FileText className="w-4 h-4" />}
-                            {tab === 'info' ? 'Bilgiler' : tab === 'payments' ? 'Ödemeler' : 'Dosyalar'}
-                        </span>
-                    </button>
-                ))}
-            </div>
-
             {/* Tab Content */}
-            <div className="min-h-[400px]">
-                <AnimatePresence mode="wait">
-                    {activeTab === 'info' && (
-                        <motion.div
-                            key="info"
-                            initial={{ opacity: 0, scale: 0.98 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 1.02 }}
-                            transition={{ duration: 0.3 }}
-                            className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-                        >
-                            <MobileInfoSection title="Kişisel Bilgiler" icon={User}>
-                                <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} />
-                                <MobileInfoRow label="Telefon" value={tenant.tenant_phone || 'Girilmedi'} />
-                                <MobileInfoRow label="Adres" value={tenant.tenant_address || 'Adres girilmedi'} />
-                                <MobileInfoRow label="E-posta" value={tenant.tenant_email || '-'} />
-                            </MobileInfoSection>
+            <AnimatePresence mode="wait">
+                {activeTab === 'info' && (
+                    <motion.div
+                        key="info"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 1.02 }}
+                        transition={{ duration: 0.3 }}
+                        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                    >
+                        <MobileInfoSection title="Kişisel Bilgiler" icon={User}>
+                            <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} />
+                            <MobileInfoRow label="Telefon" value={tenant.tenant_phone || 'N/A'} />
+                            <MobileInfoRow label="Adres" value={tenant.tenant_address || 'N/A'} />
+                        </MobileInfoSection>
 
-                            <MobileInfoSection title="Sözleşme Bilgileri" icon={FileText}>
-                                <MobileInfoRow label="Başlangıç Tarihi" value={formatDate(tenant.start_date)} />
-                                <MobileInfoRow label="Sözleşme Süresi" value={`${tenant.contract_duration} Ay`} />
-                                <MobileInfoRow label="Depozito" value={formatCurrency(tenant.deposit_amount)} />
-                            </MobileInfoSection>
-                        </motion.div>
-                    )}
+                        <MobileInfoSection title="Sözleşme Bilgileri" icon={FileText}>
+                            <MobileInfoRow label="Başlangıç Tarihi" value={formatDate(tenant.start_date)} />
+                            <MobileInfoRow label="Sözleşme Süresi" value={`${tenant.contract_duration} Ay`} />
+                            <MobileInfoRow label="Depozito" value={formatCurrency(tenant.deposit_amount)} />
+                        </MobileInfoSection>
+                    </motion.div>
+                )}
 
-                    {activeTab === 'payments' && (
-                        <motion.div
-                            key="payments"
-                            initial={{ opacity: 0, scale: 0.98 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 1.02 }}
-                            transition={{ duration: 0.3 }}
-                            className="space-y-4"
-                        >
-                            <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-[32px] overflow-hidden shadow-sm dark:shadow-none">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="border-b border-app-light-border dark:border-white/5 bg-app-light-variant dark:bg-white/[0.01]">
-                                            <th className="px-8 py-6 text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-widest">Dönem</th>
-                                            <th className="px-8 py-6 text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-widest">Tutar</th>
-                                            <th className="px-8 py-6 text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-widest">Durum</th>
-                                            <th className="px-8 py-6"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-app-light-border dark:divide-white/5">
-                                        {tenant.payments.map((payment) => (
-                                            <tr key={payment.id} className="hover:bg-app-light-variant dark:hover:bg-white/[0.01] transition-colors group">
-                                                <td className="px-8 py-6">
-                                                    <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal">{payment.month_name}</span>
-                                                </td>
-                                                <td className="px-8 py-6">
-                                                    <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal">{formatCurrency(payment.amount)}</span>
-                                                </td>
-                                                <td className="px-8 py-6">
-                                                    <div className={cn(
-                                                        "inline-flex items-center px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest",
-                                                        payment.is_paid ? "bg-emerald-400/10 text-emerald-400" : "bg-app-light-variant dark:bg-white/5 text-app-light-muted dark:text-white/40"
-                                                    )}>
-                                                        {payment.is_paid ? 'Ödendi' : 'Bekliyor'}
-                                                    </div>
-                                                </td>
-                                                <td className="px-8 py-6 text-right">
-                                                    <button
-                                                        onClick={() => setSelectedPayment(payment)}
-                                                        className="w-10 h-10 rounded-xl bg-app-light-variant dark:bg-white/5 flex items-center justify-center text-app-light-muted dark:text-white/30 hover:bg-app-primary hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
-                                                    >
-                                                        <CreditCard className="w-4.5 h-4.5" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'files' && (
-                        <motion.div
-                            key="files"
-                            initial={{ opacity: 0, scale: 0.98 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 1.02 }}
-                            transition={{ duration: 0.3 }}
-                        >
-                            <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-[32px] p-12 shadow-sm dark:shadow-none flex flex-col items-center text-center">
-                                <div className="w-full max-w-lg p-8 border-2 border-dashed border-app-light-border dark:border-white/10 rounded-[24px] flex flex-col items-center gap-6 group hover:border-app-primary/30 transition-all cursor-pointer">
-                                    <div className="w-16 h-16 rounded-2xl bg-app-primary/10 flex items-center justify-center text-app-primary shadow-lg shadow-app-primary/10 group-hover:scale-110 transition-transform duration-500">
-                                        <Plus className="w-8 h-8" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h4 className="text-base font-medium text-app-primary">Yeni Dosya Yükle</h4>
-                                        <p className="text-xs text-app-light-muted dark:text-white/30">PDF, resim veya belge seçin</p>
-                                    </div>
+                {activeTab === 'payments' && (
+                    <motion.div
+                        key="payments"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 1.02 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-4 relative"
+                    >
+                        {/* Bulk Action Header */}
+                        {(() => {
+                            const hasUnpaid = tenant.payments.some(p => !p.is_paid);
+                            if (!hasUnpaid && !isSelectionMode) return null;
+                            return (
+                                <div className="flex items-center justify-between px-2">
+                                    <p className="text-sm font-medium text-app-light-muted dark:text-white/40">
+                                        {isSelectionMode ? `${selectedIds.size} Ödeme Seçildi` : 'Toplu İşlem'}
+                                    </p>
+                                    <button
+                                        onClick={() => {
+                                            setIsSelectionMode(prev => !prev);
+                                            setSelectedIds(new Set());
+                                        }}
+                                        className={cn(
+                                            "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors",
+                                            isSelectionMode
+                                                ? "text-red-500 hover:bg-red-500/10"
+                                                : "text-app-primary hover:bg-app-primary/10"
+                                        )}
+                                    >
+                                        {isSelectionMode ? <X className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+                                        {isSelectionMode ? 'İptal' : 'Seç'}
+                                    </button>
                                 </div>
-                                <div className="mt-16 text-app-light-muted dark:text-white/20 flex flex-col items-center gap-4">
+                            );
+                        })()}
+
+                        {/* Payment Cards */}
+                        <div className="space-y-3">
+                            {[...tenant.payments]
+                                .sort((a, b) => {
+                                    if (!!a.is_paid === !!b.is_paid) return a.month - b.month;
+                                    return a.is_paid ? 1 : -1;
+                                })
+                                .map((payment, i) => {
+                                    const isPaid = !!payment.is_paid;
+                                    const canSelect = !isPaid;
+                                    const isSelected = selectedIds.has(payment.payment_id);
+
+                                    return (
+                                        <motion.div
+                                            key={`${payment.payment_id}-${i}`}
+                                            layout
+                                            initial={{ opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            onClick={() => {
+                                                if (isSelectionMode) {
+                                                    if (canSelect) handleToggleSelection(payment.payment_id);
+                                                } else {
+                                                    setSelectedPayment(payment);
+                                                }
+                                            }}
+                                            onContextMenu={(e) => {
+                                                e.preventDefault();
+                                                if (!isSelectionMode && canSelect) {
+                                                    setIsSelectionMode(true);
+                                                    handleToggleSelection(payment.payment_id);
+                                                }
+                                            }}
+                                            className={cn(
+                                                "flex overflow-hidden rounded-2xl border transition-all cursor-pointer select-none",
+                                                isSelected
+                                                    ? "border-app-primary bg-app-primary/5"
+                                                    : "border-app-light-border dark:border-white/5 bg-app-light-elevated dark:bg-[#161922]",
+                                                isSelectionMode && !canSelect && "opacity-50 cursor-not-allowed"
+                                            )}
+                                        >
+                                            {/* Left Status Bar */}
+                                            <div className={cn(
+                                                "w-1.5 flex-shrink-0",
+                                                isPaid ? "bg-emerald-500" : "bg-red-500"
+                                            )} />
+
+                                            <div className="flex-1 flex items-center justify-between p-4 gap-3">
+                                                <div className="flex items-center gap-3">
+                                                    {/* Selection Checkbox (only in selection mode for unpaid) */}
+                                                    {isSelectionMode && canSelect ? (
+                                                        <div className={cn(
+                                                            "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all flex-shrink-0",
+                                                            isSelected
+                                                                ? "bg-app-primary border-app-primary"
+                                                                : "border-app-light-border dark:border-white/20"
+                                                        )}>
+                                                            {isSelected && <Check className="w-3 h-3 text-white" />}
+                                                        </div>
+                                                    ) : (
+                                                        <div className={cn(
+                                                            "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0",
+                                                            isPaid ? "bg-emerald-500/10" : "bg-red-500/10"
+                                                        )}>
+                                                            {isPaid
+                                                                ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                                                : <Clock className="w-5 h-5 text-red-400" />
+                                                            }
+                                                        </div>
+                                                    )}
+
+                                                    <div>
+                                                        <p className="text-sm font-medium text-app-surface-onLight dark:text-white">
+                                                            {payment.month}. Taksit
+                                                        </p>
+                                                        <p className="text-xs text-app-light-muted dark:text-white/40 mt-0.5">
+                                                            {payment.payment_date
+                                                                ? formatDate(payment.payment_date)
+                                                                : (isPaid ? 'Ödendi' : 'Bekleniyor')}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-base font-bold text-app-surface-onLight dark:text-white">
+                                                    {formatCurrency(payment.amount)}
+                                                </p>
+                                            </div>
+                                        </motion.div>
+                                    );
+                                })
+                            }
+                        </div>
+
+                        {/* Sticky Bulk Action Button */}
+                        <AnimatePresence>
+                            {isSelectionMode && selectedIds.size > 0 && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 24 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: 24 }}
+                                    transition={{ type: 'spring', bounce: 0.3, duration: 0.4 }}
+                                    className="sticky bottom-4 z-10 px-2"
+                                >
+                                    <button
+                                        onClick={handleBulkUpdateClick}
+                                        disabled={bulkUpdateMutation.isPending}
+                                        className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-white text-sm font-medium rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
+                                    >
+                                        {bulkUpdateMutation.isPending
+                                            ? <Loader2 className="w-5 h-5 animate-spin" />
+                                            : <CheckCircle2 className="w-5 h-5" />
+                                        }
+                                        Seçili {selectedIds.size} Ödemeyi Tahsil Et
+                                    </button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </motion.div>
+                )}
+
+                {activeTab === 'files' && (
+                    <motion.div
+                        key="files"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 1.02 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-3xl p-6 sm:p-8 md:p-12 shadow-sm dark:shadow-none">
+                            {/* Hidden File Input */}
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                onChange={handleFileUpload}
+                                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                            />
+
+                            <div
+                                onClick={() => !uploadFileMutation.isPending && fileInputRef.current?.click()}
+                                className={cn(
+                                    "w-full max-w-lg mx-auto p-6 sm:p-8 border-2 border-dashed rounded-3xl flex flex-col items-center text-center gap-6 transition-all",
+                                    uploadFileMutation.isPending
+                                        ? "border-app-primary/50 bg-app-primary/5 cursor-not-allowed"
+                                        : "border-app-light-border dark:border-white/10 group hover:border-app-primary/30 cursor-pointer"
+                                )}
+                            >
+                                {uploadFileMutation.isPending ? (
+                                    <>
+                                        <div className="w-16 h-16 rounded-2xl bg-app-primary/10 flex items-center justify-center text-app-primary shadow-lg shadow-app-primary/10">
+                                            <Loader2 className="w-8 h-8 animate-spin" />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <h4 className="text-base font-medium text-app-primary">Dosya Yükleniyor...</h4>
+                                            <p className="text-xs text-app-light-muted dark:text-white/30 animate-pulse">Lütfen bekleyin</p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="w-16 h-16 rounded-2xl bg-app-primary/10 flex items-center justify-center text-app-primary shadow-lg shadow-app-primary/10 group-hover:scale-110 transition-transform duration-500">
+                                            <UploadCloud className="w-8 h-8" />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <h4 className="text-base font-medium text-app-primary">Yeni Dosya Yükle</h4>
+                                            <p className="text-xs text-app-light-muted dark:text-white/30">PDF, resim veya belge seçin</p>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+
+                            {tenant.files && tenant.files.length > 0 ? (
+                                <div className="mt-12 space-y-3 max-w-3xl mx-auto">
+                                    {tenant.files.map((file) => {
+                                        const isDeleting = deleteFileMutation.isPending && deleteFileMutation.variables === file.file_id;
+                                        return (
+                                            <div
+                                                key={file.file_id}
+                                                className="p-4 rounded-2xl border border-app-light-border dark:border-white/5 bg-app-light-variant dark:bg-white/[0.02] flex items-center gap-4 transition-all hover:bg-app-light-elevated dark:hover:bg-white/[0.04]"
+                                            >
+                                                <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-[#3B82F6]/10 flex items-center justify-center text-[#3B82F6]">
+                                                    <FileText className="w-6 h-6" />
+                                                </div>
+
+                                                <div className="flex-1 min-w-0 overflow-hidden">
+                                                    <p className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{file.file_name}</p>
+                                                    <p className="text-xs text-app-light-muted dark:text-white/40 mt-1">
+                                                        {(() => {
+                                                            const bytes = file.file_size;
+                                                            if (bytes === 0) return '0 B';
+                                                            const k = 1024;
+                                                            const sizes = ['B', 'KB', 'MB', 'GB'];
+                                                            const i = Math.floor(Math.log(bytes) / Math.log(k));
+                                                            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+                                                        })()} • {formatDate(file.created_at)}
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex items-center gap-2">
+                                                    <a
+                                                        href={file.accessible_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="w-10 h-10 rounded-xl bg-app-light-elevated dark:bg-white/5 flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-app-primary hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
+                                                        title="Görüntüle"
+                                                    >
+                                                        <Eye className="w-4.5 h-4.5" />
+                                                    </a>
+
+                                                    {isDeleting ? (
+                                                        <div className="w-10 h-10 rounded-xl flex items-center justify-center">
+                                                            <Loader2 className="w-5 h-5 text-red-500 animate-spin" />
+                                                        </div>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() => handleDeleteFile(file.file_id)}
+                                                            className="w-10 h-10 rounded-xl bg-app-light-elevated dark:bg-white/5 flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-red-500 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
+                                                            title="Sil"
+                                                        >
+                                                            <Trash2 className="w-4.5 h-4.5" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="mt-16 text-app-light-muted dark:text-white/20 flex flex-col items-center text-center gap-4">
                                     <FileText className="w-10 h-10 opacity-20" />
                                     <p className="text-sm font-medium italic opacity-50 tracking-normal">Henüz dosya yüklenmemiş</p>
                                 </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+                            )}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Right Sidebar via Portal */}
+            {(() => {
+                const portalTarget = document.getElementById('right-sidebar-portal');
+                if (!portalTarget) return null;
+                const unpaidCount = tenant.payments.filter(p => !p.is_paid).length;
+                const fileCount = tenant.files?.length ?? 0;
+                return createPortal(
+                    <aside className={cn(
+                        "w-[250px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+                        "bg-white dark:bg-[#0F1117]",
+                        "border-l border-black/[0.08] dark:border-white/[0.08]",
+                        "pt-6 px-3"
+                    )}>
+                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">Kiracı Detayı</p>
+
+                        {/* ── Action Buttons ───────────────────────── */}
+                        <div className="px-2 mb-4 space-y-1">
+                            <button
+                                onClick={handleEditClick}
+                                className="w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-200 text-left"
+                            >
+                                <Edit3 className="w-[22px] h-[22px] flex-shrink-0" />
+                                <span className="font-normal tracking-normal">Düzenle</span>
+                            </button>
+                            <button
+                                onClick={handleArchiveTenant}
+                                disabled={archiveTenantMutation.isPending}
+                                className={cn(
+                                    "w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left",
+                                    tenant.is_archived
+                                        ? "text-emerald-500 hover:bg-emerald-400/[0.06]"
+                                        : "text-amber-500 hover:bg-amber-400/[0.06]",
+                                    archiveTenantMutation.isPending && "opacity-50 cursor-not-allowed"
+                                )}
+                            >
+                                {archiveTenantMutation.isPending
+                                    ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" />
+                                    : tenant.is_archived
+                                        ? <RefreshCcw className="w-[22px] h-[22px] flex-shrink-0" />
+                                        : <Archive className="w-[22px] h-[22px] flex-shrink-0" />
+                                }
+                                <span className="font-normal tracking-normal">{tenant.is_archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
+                            </button>
+                            <button
+                                onClick={handleDeleteTenant}
+                                disabled={deleteTenantMutation.isPending}
+                                className={cn(
+                                    "w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left",
+                                    deleteTenantMutation.isPending && "opacity-50 cursor-not-allowed"
+                                )}
+                            >
+                                {deleteTenantMutation.isPending
+                                    ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" />
+                                    : <Trash2 className="w-[22px] h-[22px] flex-shrink-0" />
+                                }
+                                <span className="font-normal tracking-normal">Sil</span>
+                            </button>
+                        </div>
+
+                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
+                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">Görünüm</p>
+                        <nav className="space-y-0.5">
+                            {([
+                                { id: 'info', label: 'Bilgiler', icon: Info, count: undefined },
+                                { id: 'payments', label: 'Ödemeler', icon: CreditCard, count: unpaidCount > 0 ? unpaidCount : undefined },
+                                { id: 'files', label: 'Dosyalar', icon: FileText, count: fileCount > 0 ? fileCount : undefined },
+                            ] as { id: 'info' | 'payments' | 'files', label: string, icon: typeof Info, count?: number }[]).map(tab => {
+                                const isActive = activeTab === tab.id;
+                                return (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={cn(
+                                            'w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left relative',
+                                            isActive
+                                                ? 'bg-app-primary/[0.05] text-app-primary'
+                                                : 'text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]'
+                                        )}
+                                    >
+                                        <div className="relative flex-shrink-0">
+                                            <tab.icon className="w-[22px] h-[22px]" />
+                                            {isActive && (
+                                                <motion.div
+                                                    layoutId="detail-sidebar-dot"
+                                                    className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117]"
+                                                />
+                                            )}
+                                        </div>
+                                        <span className={cn("flex-1 tracking-normal", isActive ? "font-medium" : "font-normal")}>
+                                            {tab.label}
+                                        </span>
+                                        {tab.count !== undefined && (
+                                            <span className={cn(
+                                                "text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center",
+                                                isActive ? "bg-app-primary/10 text-app-primary" : "bg-black/[0.06] dark:bg-white/[0.08] text-app-light-muted dark:text-white/40"
+                                            )}>
+                                                {tab.count}
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    </aside>,
+                    portalTarget
+                );
+            })()}
 
             {/* Payment Update Modal */}
             <AnimatePresence>
@@ -286,6 +772,19 @@ export default function TenantDetailPage() {
                     />
                 )}
             </AnimatePresence>
+
+            {/* Confirm Modal */}
+            <ConfirmModal
+                {...confirmModal}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+            />
+
+            {/* Edit Tenant Modal */}
+            <EditTenantModal
+                isOpen={isEditOpen}
+                onClose={() => setIsEditOpen(false)}
+                tenant={tenant}
+            />
         </div>
     );
 }

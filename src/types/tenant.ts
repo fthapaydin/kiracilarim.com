@@ -1,8 +1,6 @@
 export interface Payment {
-    id: number;
-    tenant_id: number;
+    payment_id: number;
     month: number;
-    month_name: string;
     amount: number | string;
     is_paid: boolean | number;
     paid_amount: number | string;
@@ -11,8 +9,17 @@ export interface Payment {
     updated_at?: string;
 }
 
+export interface TenantFile {
+    file_id: number;
+    accessible_url: string;
+    file_name: string;
+    file_size: number;
+    file_type: string;
+    created_at: string;
+}
+
 export interface Tenant {
-    id: number;
+    tenant_id: number;
     type: number;
     tenant_name: string;
     tenant_surname: string;
@@ -29,7 +36,7 @@ export interface Tenant {
     created_at?: string;
     updated_at?: string;
     payments?: Payment[];
-    files?: unknown[];
+    files?: TenantFile[];
 }
 
 export interface TenantDetail extends Tenant {

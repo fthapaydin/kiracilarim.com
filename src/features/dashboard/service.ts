@@ -30,5 +30,42 @@ export const dashboardService = {
             payment_date: paymentDate
         });
         return response.data;
+    },
+
+    uploadFile: async (tenantId: number | string, file: File) => {
+        const formData = new FormData();
+        formData.append('tenant_id', tenantId.toString());
+        formData.append('files[]', file);
+
+        const response = await apiClient.post('/upload', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response.data;
+    },
+
+    deleteFile: async (fileId: number | string) => {
+        const response = await apiClient.delete(`/upload/${fileId}`);
+        return response.data;
+    },
+
+    updateTenant: async (id: number | string, data: object) => {
+        const response = await apiClient.put(`/tenant/${id}`, data);
+        return response.data;
+    },
+
+    deleteTenant: async (id: number | string) => {
+        const response = await apiClient.delete(`/tenant/${id}`);
+        return response.data;
+    },
+
+    bulkUpdatePayments: async (ids: number[], isPaid: boolean, paidAmount?: number) => {
+        const response = await apiClient.post('/payment/bulk-update', {
+            ids,
+            is_paid: isPaid,
+            paid_amount: paidAmount
+        });
+        return response.data;
     }
 };

@@ -38,12 +38,19 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
             transition={{ delay: (index % 10) * 0.05 }}
             className="group relative"
             onClick={() => {
-                if (tenant.id) navigate(`/tenant/${tenant.id}`);
-                else console.warn('Tenant ID not found:', tenant);
+                if (isLocked) {
+                    // TODO: Implement unlock logic
+                    alert("Kilitli");
+                    return;
+                }
+
+                if (tenant.tenant_id) {
+                    navigate(`/tenant/${tenant.tenant_id}`);
+                }
             }}
         >
             <div className={cn(
-                "bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden hover:border-app-primary/30 dark:hover:border-white/10 transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none",
+                "bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden hover:border-app-primary/30 dark:hover:border-white/10 transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none block",
                 isLocked && "relative"
             )}>
                 {/* Lock Overlay */}

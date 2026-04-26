@@ -49,7 +49,7 @@ const PrivateLayout: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-app-surface-light dark:bg-app-surface-dark text-app-surface-onLight dark:text-app-surface-onDark flex overflow-hidden font-sans transition-colors duration-500">
+        <div className="h-screen bg-app-surface-light dark:bg-app-surface-dark text-app-surface-onLight dark:text-app-surface-onDark flex overflow-hidden font-sans transition-colors duration-500">
             {/* Sidebar - Desktop */}
             <Sidebar
                 isOpen={isSidebarOpen}
@@ -68,11 +68,15 @@ const PrivateLayout: React.FC = () => {
                     onProfileClick={() => navigate('/settings')}
                 />
 
-                {/* Page Content - Fluid Full Width */}
-                <div className="flex-1 overflow-y-auto bg-transparent relative z-10 scroll-smooth">
-                    <div className="w-full p-4">
-                        <Outlet />
+                {/* Page Content + Optional Right Sidebar */}
+                <div className="flex-1 flex overflow-hidden">
+                    <div className="flex-1 overflow-y-auto bg-transparent relative z-10 scroll-smooth">
+                        <div className="w-full px-6 sm:px-8 py-6">
+                            <Outlet />
+                        </div>
                     </div>
+                    {/* Portal target for page-specific right sidebar */}
+                    <div id="right-sidebar-portal" />
                 </div>
 
                 {/* Subtle Background Glows */}

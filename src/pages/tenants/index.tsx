@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Users2,
@@ -10,34 +10,27 @@ import { cn } from '@/lib/utils';
 import { dashboardService } from '@/features/dashboard/service';
 import { Tenant } from './types';
 import { TenantCard } from './components/TenantCard';
+import { useQuery } from '@tanstack/react-query';
 
 export default function TenantsPage() {
-    const [tenants, setTenants] = useState<Tenant[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
 
-    useEffect(() => {
-        const fetchTenants = async () => {
-            try {
-                setLoading(true);
-                const data = await dashboardService.getTenants();
-                const tenantList = Array.isArray(data) ? data : (data.payload || data.data || []);
-                setTenants(tenantList);
-                setError(null);
-            } catch (err) {
-                console.error('Fetch tenants error:', err);
-                setError('Kiracılar yüklenirken bir hata oluştu.');
-            } finally {
-                setLoading(false);
-            }
-        };
+    const { 
+        data: tenants = [], 
+        isLoading: loading, 
+        error: fetchError 
+    } = useQuery({
+        queryKey: ['tenants'],
+        queryFn: async () => {
+            const data = await dashboardService.getTenants();
+            return Array.isArray(data) ? data : (data.payload || data.data || []);
+        }
+    });
 
-        fetchTenants();
-    }, []);
+    const error = fetchError ? 'Kiracılar yüklenirken bir hata oluştu.' : null;
 
-    const filteredTenants = tenants.filter(tenant => {
+    const filteredTenants = (tenants as Tenant[]).filter(tenant => {
         const isArchived = tenant.is_archived === true || tenant.is_archived === 1;
         const matchesTab = activeTab === 'active' ? !isArchived : isArchived;
 
@@ -55,7 +48,7 @@ export default function TenantsPage() {
         return (
             <div className="h-[80vh] flex flex-col items-center justify-center gap-4">
                 <Loader2 className="w-10 h-10 text-app-primary animate-spin" />
-                <p className="text-app-light-muted dark:text-white/40 text-sm animate-pulse ">Kiracı Listesi Hazırlanıyor...</p>
+                <p className="text-app-light-muted dark:text-white/40 text-sm animate-pulse ">Kiracılar Yükleniyor...</p>
             </div>
         );
     }
@@ -131,7 +124,7 @@ export default function TenantsPage() {
                             <p className="text-sm font-medium tracking-normal">Kiracı bulunamadı</p>
                         </motion.div>
                     ) : filteredTenants.map((tenant, i) => (
-                        <TenantCard key={tenant.id} tenant={tenant} index={i} />
+                        <TenantCard key={`${tenant.tenant_id}-${i}`} tenant={tenant} index={i} />
                     ))}
                 </AnimatePresence>
             </div>
