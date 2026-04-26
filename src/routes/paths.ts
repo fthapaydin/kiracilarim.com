@@ -10,6 +10,8 @@ export const PATHS = {
     SUBSCRIPTION: "/subscription",
     CHECKOUT: "/checkout",
     ORDERS: "/orders",
+    SUPPORT: "/support",
+    SUPPORT_DETAIL: "/support/:id",
     SETTINGS: "/settings",
     NOT_FOUND: "*",
 } as const;

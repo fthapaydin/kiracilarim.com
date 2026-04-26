@@ -13,6 +13,8 @@ const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
 const SubscriptionPage = lazy(() => import("@/pages/subscription"));
 const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
+const SupportPage = lazy(() => import("@/pages/support"));
+const TicketDetailPage = lazy(() => import("@/pages/support/TicketDetail"));
 const PrivateLayout = lazy(() => import("@/layouts/PrivateLayout"));
 const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
 
@@ -55,6 +57,14 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.ORDERS,
                         element: <OrdersPage />
+                    },
+                    {
+                        path: PATHS.SUPPORT,
+                        element: <SupportPage />
+                    },
+                    {
+                        path: PATHS.SUPPORT_DETAIL,
+                        element: <TicketDetailPage />
                     }
                 ]
             },
