@@ -4,44 +4,52 @@ import { orderService } from '@/features/order/service';
 import { useAppDispatch } from '@/hooks';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
-import { FileText, ShoppingBag, Receipt, Crown, Calendar, Clock } from 'lucide-react';
+import { FileText, ShoppingBag, Receipt, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Order } from '@/features/order/types';
 import { setHeaderTitle } from '@/features/ui';
 
 const StatusBadge = ({ color, label }: { color: string; label: string }) => {
     let colors = '';
-    let dotColor = '';
+    let Icon = null;
+    let iconColor = '';
+    let isAnimated = false;
 
     switch (color) {
         case 'blue':
-            colors = 'bg-blue-500/10 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 border-blue-500/20';
-            dotColor = 'bg-blue-500';
+            colors = 'bg-blue-500/[0.08] dark:bg-blue-500/[0.08] text-blue-600 dark:text-blue-400 border-blue-500/20';
+            Icon = Loader2;
+            isAnimated = true;
+            iconColor = 'text-blue-600 dark:text-blue-400';
             break;
         case 'green':
-            colors = 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-500/20';
-            dotColor = 'bg-emerald-500';
+            colors = 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+            Icon = CheckCircle2;
+            iconColor = 'text-emerald-600 dark:text-emerald-400';
             break;
         case 'red':
-            colors = 'bg-red-500/10 text-red-600 dark:bg-red-500/10 dark:text-red-400 border-red-500/20';
-            dotColor = 'bg-red-500';
+            colors = 'bg-red-500/[0.08] dark:bg-red-500/[0.08] text-red-600 dark:text-red-400 border-red-500/20';
+            Icon = XCircle;
+            iconColor = 'text-red-600 dark:text-red-400';
             break;
         case 'yellow':
         case 'orange':
-            colors = 'bg-amber-500/10 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 border-amber-500/20';
-            dotColor = 'bg-amber-500';
+            colors = 'bg-amber-500/[0.08] dark:bg-amber-500/[0.08] text-amber-600 dark:text-amber-400 border-amber-500/20';
+            Icon = AlertCircle;
+            iconColor = 'text-amber-600 dark:text-amber-400';
             break;
         default:
             colors = 'bg-black/5 text-app-surface-onLight dark:bg-white/5 dark:text-white border-black/10 dark:border-white/10';
-            dotColor = 'bg-black/40 dark:bg-white/40';
+            Icon = Clock;
+            iconColor = 'text-app-surface-onLight dark:text-white/70';
     }
 
     return (
         <span className={cn(
-            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shadow-sm",
+            "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] border",
             colors
         )}>
-            <span className={cn("w-1.5 h-1.5 rounded-full shadow-sm", dotColor, color === 'blue' && "animate-pulse")} />
+            {Icon && <Icon className={cn("w-3.5 h-3.5", iconColor, isAnimated && "animate-spin")} />}
             {label}
         </span>
     );
