@@ -263,7 +263,7 @@ export default function NotificationsPage() {
 
                             {Object.entries(categoryConfig).filter(([key]) => key !== 'default' && key !== 'celebration').map(([key, config]) => {
                                 const count = notifications.filter(n => n.type === key).length;
-                                if (count === 0 && key !== 'support') return null;
+                                if (count === 0 && key !== 'ticket_reply') return null;
 
                                 const Icon = config.icon;
                                 return (
