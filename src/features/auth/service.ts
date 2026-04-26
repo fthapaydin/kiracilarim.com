@@ -6,6 +6,22 @@ export interface LoginResponse {
     token: string;
 }
 
+export interface RegisterData {
+    name: string;
+    surname: string;
+    email: string;
+    phone?: string;
+    password?: string;
+    password_confirmation?: string;
+}
+
+export interface ResetPasswordData {
+    email: string;
+    verification_code: string;
+    password?: string;
+    password_confirmation?: string;
+}
+
 export const authService = {
     login: async (email: string, password: string) => {
         const response = await apiClient.post<LoginResponse>('/login', {
@@ -15,7 +31,7 @@ export const authService = {
         return response.data;
     },
 
-    register: async (data: any) => {
+    register: async (data: RegisterData) => {
         const response = await apiClient.post<LoginResponse>('/register', data);
         return response.data;
     },
@@ -25,7 +41,7 @@ export const authService = {
         return response.data;
     },
 
-    resetPassword: async (data: any) => {
+    resetPassword: async (data: ResetPasswordData) => {
         const response = await apiClient.post('/reset-password', data);
         return response.data;
     },

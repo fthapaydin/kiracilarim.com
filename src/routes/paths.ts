@@ -5,6 +5,7 @@ export const PATHS = {
     REGISTER: "/register",
     FORGOT_PASSWORD: "/forgot-password",
     TENANTS: "/tenants",
+    TENANT_DETAIL: "/tenant/:id",
     REPORTS: "/reports",
     SUBSCRIPTION: "/subscription",
     SETTINGS: "/settings",

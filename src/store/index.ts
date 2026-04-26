@@ -4,6 +4,7 @@ import { encryptTransform } from 'redux-persist-transform-encrypt';
 import storage from 'redux-persist/lib/storage/session';
 import app from "../features/app";
 import auth from "../features/auth";
+import ui from "../features/ui";
 
 const encryptor = encryptTransform({
     secretKey: import.meta.env.VITE_APP_ENCRYPTION_KEY || 'modify-this-secret-key',
@@ -14,7 +15,8 @@ const encryptor = encryptTransform({
 
 const reducers = combineReducers({
     app,
-    auth
+    auth,
+    ui
 });
 
 export type RootReducerState = ReturnType<typeof reducers>;

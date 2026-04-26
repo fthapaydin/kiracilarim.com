@@ -6,19 +6,18 @@ import { PATHS } from "./paths";
 // Lazy loading pages
 const HomePage = lazy(() => import("@/pages/home"));
 const TenantsPage = lazy(() => import("@/pages/tenants"));
+const TenantDetailPage = lazy(() => import("@/pages/tenant-detail"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
 const PrivateLayout = lazy(() => import("@/layouts/PrivateLayout"));
 const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
 
-import PageLoader from "@/components/PageLoader";
-
 export const router = createBrowserRouter([
     {
         path: PATHS.ROOT,
         element: (
-            <Suspense fallback={<PageLoader />}>
+            <Suspense fallback={null}>
                 <Root />
             </Suspense>
         ),
@@ -37,6 +36,10 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.TENANTS,
                         element: <TenantsPage />
+                    },
+                    {
+                        path: PATHS.TENANT_DETAIL,
+                        element: <TenantDetailPage />
                     }
                 ]
             },

@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight, ArrowLeft, KeySquare, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
@@ -10,21 +9,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 
-const emailSchema = z.object({
-    email: z.string().email('Geçerli bir e-posta adresi girin'),
-});
-
-const resetSchema = z.object({
-    code: z.string().length(5, 'Doğrulama kodu 5 karakter olmalıdır'),
-    password: z.string().min(6, 'Şifre en az 6 karakter olmalıdır'),
-    confirmPassword: z.string()
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "Şifreler eşleşmiyor",
-    path: ["confirmPassword"],
-});
-
-type EmailFormValues = z.infer<typeof emailSchema>;
-type ResetFormValues = z.infer<typeof resetSchema>;
+import { emailSchema, resetSchema, EmailFormValues, ResetFormValues } from './types';
 
 export default function ForgotPasswordPage() {
     const navigate = useNavigate();
@@ -51,8 +36,9 @@ export default function ForgotPasswordPage() {
             dispatch(setAuthFailure('')); // Clear error
             setUserEmail(data.email);
             setStep('reset');
-        } catch (err: any) {
-            const data = err.response?.data;
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { errors?: string[], message?: string } } };
+            const data = error.response?.data;
             const message = data?.errors?.[0] || data?.message || 'Kod gönderilemedi. Lütfen e-postanızı kontrol edin.';
             dispatch(setAuthFailure(message));
         } finally {
@@ -71,8 +57,9 @@ export default function ForgotPasswordPage() {
             });
             dispatch(setAuthSuccess(result));
             navigate('/');
-        } catch (err: any) {
-            const data = err.response?.data;
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { errors?: string[], message?: string } } };
+            const data = error.response?.data;
             const message = data?.errors?.[0] || data?.message || 'Şifre sıfırlanamadı. Lütfen kodu kontrol edin.';
             dispatch(setAuthFailure(message));
         }
@@ -106,9 +93,9 @@ export default function ForgotPasswordPage() {
                             <div className="w-10 h-10 bg-[#1DA1F2] rounded-xl flex items-center justify-center shadow-lg shadow-[#1DA1F2]/20">
                                 <KeySquare className="w-6 h-6 text-white" />
                             </div>
-                            <span className="text-2xl font-medium tracking-tight">Kiranet</span>
+                            <span className="text-2xl font-medium tracking-normal">Kiranet</span>
                         </div>
-                        <h2 className="text-5xl font-medium leading-[1.1] mb-6 tracking-tight">
+                        <h2 className="text-5xl font-medium leading-[1.1] mb-6 tracking-normal">
                             Erişimi <br /> <span className="text-[#1DA1F2]">Yeniden</span> Sağlayın.
                         </h2>
                         <p className="text-lg text-white/50 max-w-md leading-relaxed font-light">
@@ -142,7 +129,7 @@ export default function ForgotPasswordPage() {
                         </Link>
                         <motion.h1
                             layout
-                            className="text-3xl sm:text-4xl font-medium tracking-tight text-app-surface-onLight dark:text-app-surface-onDark"
+                            className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark"
                         >
                             {step === 'email' ? 'Şifremi Unuttum' : 'Yeni Şifre Belirle'}
                         </motion.h1>
@@ -190,7 +177,7 @@ export default function ForgotPasswordPage() {
                                 >
                                     <div className="space-y-6">
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-wider ml-1 text-app-light-subtle dark:text-app-dark-subtle">E-posta</label>
+                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">E-posta</label>
                                             <div className="relative group">
                                                 <input
                                                     {...emailForm.register('email')}
@@ -231,7 +218,7 @@ export default function ForgotPasswordPage() {
                                     <div className="space-y-5">
                                         {/* Verification Code */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-wider ml-1 text-app-light-subtle dark:text-app-dark-subtle">Doğrulama Kodu</label>
+                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Doğrulama Kodu</label>
                                             <input
                                                 {...resetForm.register('code')}
                                                 type="text"
@@ -243,7 +230,7 @@ export default function ForgotPasswordPage() {
 
                                         {/* New Password */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-wider ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre</label>
+                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre</label>
                                             <div className="relative group">
                                                 <input
                                                     {...resetForm.register('password')}
@@ -259,7 +246,7 @@ export default function ForgotPasswordPage() {
 
                                         {/* Confirm New Password */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-wider ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre Tekrar</label>
+                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre Tekrar</label>
                                             <div className="relative group">
                                                 <input
                                                     {...resetForm.register('confirmPassword')}

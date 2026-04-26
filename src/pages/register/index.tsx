@@ -1,29 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User as UserIcon, Mail, Lock, Phone, AlertCircle, Loader2, ArrowLeft, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
+import { Mail, Loader2, Phone, AlertCircle, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn } from '@/lib/utils';
 
-const registerSchema = z.object({
-    name: z.string().min(2, 'Ad en az 2 karakter olmalıdır'),
-    surname: z.string().min(2, 'Soyad en az 2 karakter olmalıdır'),
-    email: z.string().email('Geçerli bir e-posta adresi girin'),
-    phone: z.string().optional(),
-    password: z.string().min(6, 'Şifre en az 6 karakter olmalıdır'),
-    confirmPassword: z.string()
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "Şifreler eşleşmiyor",
-    path: ["confirmPassword"],
-});
-
-type RegisterFormValues = z.infer<typeof registerSchema>;
+import { registerSchema, RegisterFormValues } from '@/types/auth';
 
 export default function RegisterPage() {
     const navigate = useNavigate();
@@ -53,8 +40,9 @@ export default function RegisterPage() {
             });
             dispatch(setAuthSuccess(result));
             navigate('/');
-        } catch (err: any) {
-            const message = err.response?.data?.message || 'Kayıt yapılamadı. Lütfen bilgilerinizi kontrol edin.';
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { message?: string } } };
+            const message = error.response?.data?.message || 'Kayıt yapılamadı. Lütfen bilgilerinizi kontrol edin.';
             dispatch(setAuthFailure(message));
         }
     };
@@ -87,7 +75,7 @@ export default function RegisterPage() {
                         <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center shadow-lg shadow-app-primary/20">
                             <div className="w-4 h-4 bg-white rounded-sm rotate-45" />
                         </div>
-                        <span className="text-lg font-medium tracking-tight">Rent Tracker Pro</span>
+                        <span className="text-lg font-medium tracking-normal">Rent Tracker Pro</span>
                     </motion.div>
 
                     <div className="space-y-4">
@@ -113,7 +101,7 @@ export default function RegisterPage() {
             <div className="w-full lg:w-2/3 flex items-center justify-center p-8 sm:p-12 overflow-y-auto relative">
                 {/* Theme Toggle (Top Right) */}
                 <div className="absolute top-8 right-8 z-50">
-                    <button 
+                    <button
                         onClick={toggleTheme}
                         className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
                     >
@@ -129,7 +117,7 @@ export default function RegisterPage() {
                 >
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div className="space-y-2">
-                            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-app-surface-onLight dark:text-app-surface-onDark">
+                            <h1 className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark">
                                 Yeni Hesap Oluştur.
                             </h1>
                             <p className="text-app-light-muted dark:text-app-dark-muted">
@@ -146,7 +134,7 @@ export default function RegisterPage() {
                             {/* Name */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-wider transition-colors ml-1",
+                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
                                     errors.name ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Ad </label>
                                 <input
@@ -167,7 +155,7 @@ export default function RegisterPage() {
                             {/* Surname */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-wider transition-colors ml-1",
+                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
                                     errors.surname ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Soyad </label>
                                 <input
@@ -188,7 +176,7 @@ export default function RegisterPage() {
                             {/* Email */}
                             <div className="space-y-2 md:col-span-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-wider transition-colors ml-1",
+                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
                                     errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> E-posta Adresi </label>
                                 <div className="relative">
@@ -215,7 +203,7 @@ export default function RegisterPage() {
 
                             {/* Phone */}
                             <div className="space-y-2 md:col-span-2">
-                                <label className="text-xs font-medium uppercase tracking-wider text-app-light-subtle dark:text-app-dark-subtle ml-1"> Telefon (Opsiyonel) </label>
+                                <label className="text-xs font-medium uppercase tracking-normal text-app-light-subtle dark:text-app-dark-subtle ml-1"> Telefon (Opsiyonel) </label>
                                 <div className="relative">
                                     <input
                                         {...register('phone')}
@@ -235,7 +223,7 @@ export default function RegisterPage() {
                             {/* Password */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-wider transition-colors ml-1",
+                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
                                     errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Şifre </label>
                                 <div className="relative">
@@ -269,7 +257,7 @@ export default function RegisterPage() {
                             {/* Confirm Password */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-wider transition-colors ml-1",
+                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
                                     errors.confirmPassword ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Şifre Tekrar </label>
                                 <input

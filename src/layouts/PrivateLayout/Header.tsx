@@ -1,25 +1,29 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
-import { Sun, Moon, Bell, Menu, ChevronRight } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/hooks";
+import { User } from "@/features/auth/types";
 
 interface HeaderProps {
     theme: string;
     toggleTheme: () => void;
-    user: any;
+    user: User | null;
     setIsMobileMenuOpen: (open: boolean) => void;
     onProfileClick: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick }) => {
     const location = useLocation();
+    const navigate = useNavigate();
+    const { headerTitle, showBackButton } = useAppSelector((state) => state.ui);
 
     // Breadcrumb / Title Logic
     const getBreadcrumbs = () => {
-        const pathSegments = location.pathname.split('/').filter(Boolean);
+        if (headerTitle) return [{ name: headerTitle, path: location.pathname }];
 
-        // Main page mapping
+        const pathSegments = location.pathname.split('/').filter(Boolean);
         const mainPages: Record<string, string> = {
             [PATHS.HOME]: "Kiracılarım",
             [PATHS.SUBSCRIPTION]: "Abonelik",
@@ -28,9 +32,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
         };
 
         if (pathSegments.length === 0) return [{ name: "Kiracılarım", path: "/" }];
-
         const mainTitle = mainPages[location.pathname] || "Kiracılarım";
-
         return [{ name: mainTitle, path: location.pathname }];
     };
 
@@ -38,26 +40,37 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
 
     return (
         <header className={cn(
-            "sticky top-0 z-40 w-full h-[64px] flex items-center justify-between px-8 sm:px-10",
+            "sticky top-0 z-40 w-full h-[64px] flex items-center justify-between px-4",
             "bg-white/90 dark:bg-[#0F1117]/90 backdrop-blur-2xl",
             "border-b border-black/[0.1] dark:border-white/10",
             "transition-all duration-300"
         )}>
-            <div className="flex items-center gap-6">
-                <button
-                    className="lg:hidden p-2 text-app-light-muted dark:text-white/60 hover:text-app-primary transition-colors"
-                    onClick={() => setIsMobileMenuOpen(true)}
-                >
-                    <Menu className="w-6 h-6" />
-                </button>
+            <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3">
+                    <button
+                        className="lg:hidden p-2 text-app-light-muted dark:text-white/60 hover:text-app-primary transition-colors"
+                        onClick={() => setIsMobileMenuOpen(true)}
+                    >
+                        <Menu className="w-6 h-6" />
+                    </button>
 
-                {/* Breadcrumbs */}
+                    {showBackButton && (
+                        <button
+                            onClick={() => navigate(-1)}
+                            className="cursor-pointer p-2 -ml-2 rounded-full text-app-light-muted dark:text-white/40 hover:text-app-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all mr-1 group"
+                        >
+                            <ChevronLeft className="w-6 h-6 group-active:scale-90 transition-transform" />
+                        </button>
+                    )}
+                </div>
+
+                {/* Breadcrumbs / Title */}
                 <nav className="flex items-center gap-2">
                     {breadcrumbs.map((crumb, i) => (
-                        <React.Fragment key={crumb.path}>
+                        <React.Fragment key={i}>
                             {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
                             <h1 className={cn(
-                                "text-[19px] font-medium tracking-tight",
+                                "text-[19px] font-medium tracking-normal",
                                 i === breadcrumbs.length - 1
                                     ? "text-app-surface-onLight dark:text-white"
                                     : "text-app-light-muted dark:text-white/40"

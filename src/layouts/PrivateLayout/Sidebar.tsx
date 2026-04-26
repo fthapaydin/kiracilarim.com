@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { User } from "@/features/auth/types";
 
 interface NavItem {
     name: string;
@@ -14,7 +15,7 @@ interface SidebarProps {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     navItems: NavItem[];
-    user: any;
+    user: User | null;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
@@ -61,7 +62,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
                                 transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                                 className="flex flex-col select-none"
                             >
-                                <span className="text-[22px] font-medium tracking-tight text-app-surface-onLight dark:text-white leading-none">
+                                <span className="text-[22px] font-medium tracking-normal text-app-surface-onLight dark:text-white leading-none">
                                     Kiranet
                                 </span>
                                 <span className="text-[10px] text-app-light-muted dark:text-white/20 mt-1.5 ml-0.5">
@@ -105,7 +106,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
 
                             {isOpen && (
                                 <span className={cn(
-                                    "text-[20px] tracking-tight pr-6",
+                                    "text-[20px] tracking-normal pr-6",
                                     isActive
                                         ? "font-medium"
                                         : "font-normal"
@@ -130,11 +131,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
                     </div>
                     {isOpen && (
                         <div className="flex-1 min-w-0 overflow-hidden">
-                            <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate tracking-tight">
+                            <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate tracking-normal">
                                 {user?.name} {user?.surname}
-                            </p>
-                            <p className="text-[14px] text-app-light-muted dark:text-white/30 truncate">
-                                @{user?.role?.toLowerCase() || 'admin'}
                             </p>
                         </div>
                     )}

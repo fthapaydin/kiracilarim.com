@@ -1,35 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, User as UserIcon, Phone, AlertCircle, Loader2, MessageCircleQuestion, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
+import { Mail, AlertCircle, Loader2, Eye, EyeOff, ChevronRight, Sun, Moon, Phone, MessageCircleQuestion } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn } from '@/lib/utils';
 
-const loginSchema = z.object({
-    email: z.string().email('Geçerli bir e-posta adresi girin'),
-    password: z.string().min(6, 'Şifre en az 6 karakter olmalıdır'),
-});
-
-const registerSchema = z.object({
-    name: z.string().min(2, 'Ad en az 2 karakter olmalıdır'),
-    surname: z.string().min(2, 'Soyad en az 2 karakter olmalıdır'),
-    email: z.string().email('Geçerli bir e-posta adresi girin'),
-    phone: z.string().optional(),
-    password: z.string().min(6, 'Şifre en az 6 karakter olmalıdır'),
-    confirmPassword: z.string()
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "Şifreler eşleşmiyor",
-    path: ["confirmPassword"],
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
-type RegisterFormValues = z.infer<typeof registerSchema>;
+import { loginSchema, registerSchema, LoginFormValues, RegisterFormValues } from '@/types/auth';
 
 const formatPhoneNumber = (value: string) => {
     if (!value) return value;
@@ -69,8 +50,9 @@ export default function LoginPage() {
             const result = await authService.login(data.email, data.password);
             dispatch(setAuthSuccess(result));
             navigate('/');
-        } catch (err: any) {
-            const data = err.response?.data;
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { errors?: string[], message?: string } } };
+            const data = error.response?.data;
             const message = data?.errors?.[0] || data?.message || 'Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.';
             dispatch(setAuthFailure(message));
         }
@@ -89,8 +71,9 @@ export default function LoginPage() {
             });
             dispatch(setAuthSuccess(result));
             navigate('/');
-        } catch (err: any) {
-            const data = err.response?.data;
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { errors?: string[], message?: string } } };
+            const data = error.response?.data;
             const message = data?.errors?.[0] || data?.message || 'Kayıt yapılamadı. Lütfen bilgilerinizi kontrol edin.';
             dispatch(setAuthFailure(message));
         }
@@ -136,11 +119,11 @@ export default function LoginPage() {
 
                         {/* Branding Text - High Contrast White */}
                         <div className="flex flex-col justify-center">
-                            <h1 className="text-4xl font-medium tracking-tight text-white mb-0.5">
+                            <h1 className="text-4xl font-medium tracking-normal text-white mb-0.5">
                                 Kiranet
                             </h1>
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] uppercase text-white/50 font-medium tracking-[0.15em]">
+                                <span className="text-[10px] uppercase text-white/50 font-medium tracking-normal">
                                     Mülk Yönetimi
                                 </span>
                             </div>
@@ -188,10 +171,10 @@ export default function LoginPage() {
             {/* Right Side: Form Container */}
             <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative overflow-y-auto">
                 <div className="lg:hidden absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-app-primary/5 rounded-full blur-[100px] pointer-events-none" />
-                
+
                 {/* Theme Toggle (Top Right) */}
                 <div className="absolute top-8 right-8 z-50">
-                    <button 
+                    <button
                         onClick={toggleTheme}
                         className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
                     >
@@ -206,7 +189,7 @@ export default function LoginPage() {
                     <div className="space-y-3">
                         <motion.h1
                             layout
-                            className="text-3xl sm:text-4xl font-medium tracking-tight text-app-surface-onLight dark:text-app-surface-onDark"
+                            className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark"
                         >
                             {isLogin ? 'Tekrar Merhaba.' : 'Yeni Hesap Oluştur.'}
                         </motion.h1>
@@ -251,7 +234,7 @@ export default function LoginPage() {
                                     transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                                 />
                             )}
-                            <span className="relative z-10 font-medium tracking-tight">Kayıt Ol</span>
+                            <span className="relative z-10 font-medium tracking-normal">Kayıt Ol</span>
                         </button>
                     </div>
 
@@ -294,7 +277,7 @@ export default function LoginPage() {
                                         {/* Email */}
                                         <div className="space-y-2.5">
                                             <label className={cn(
-                                                "text-xs font-medium uppercase tracking-wider ml-1 transition-colors",
+                                                "text-xs font-medium uppercase tracking-normal ml-1 transition-colors",
                                                 loginForm.formState.errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                             )}>E-posta</label>
                                             <div className="relative group">
@@ -324,7 +307,7 @@ export default function LoginPage() {
                                         <div className="space-y-2.5">
                                             <div className="flex items-center justify-between ml-1">
                                                 <label className={cn(
-                                                    "text-xs font-medium uppercase tracking-wider transition-colors",
+                                                    "text-xs font-medium uppercase tracking-normal transition-colors",
                                                     loginForm.formState.errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                                 )}>Şifre</label>
                                                 <Link to="/forgot-password" className="text-xs text-app-primary hover:underline font-medium">Şifremi Unuttum?</Link>

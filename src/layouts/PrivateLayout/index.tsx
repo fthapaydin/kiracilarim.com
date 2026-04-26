@@ -16,7 +16,7 @@ const PrivateLayout: React.FC = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
-    
+
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -51,26 +51,26 @@ const PrivateLayout: React.FC = () => {
     return (
         <div className="min-h-screen bg-app-surface-light dark:bg-app-surface-dark text-app-surface-onLight dark:text-app-surface-onDark flex overflow-hidden font-sans transition-colors duration-500">
             {/* Sidebar - Desktop */}
-            <Sidebar 
-                isOpen={isSidebarOpen} 
-                setIsOpen={setIsSidebarOpen} 
-                navItems={navItems} 
-                user={user} 
+            <Sidebar
+                isOpen={isSidebarOpen}
+                setIsOpen={setIsSidebarOpen}
+                navItems={navItems}
+                user={user}
             />
 
             {/* Main Content Area */}
             <main className="flex-1 flex flex-col relative overflow-hidden bg-white dark:bg-[#0F1117]">
-                <Header 
-                    theme={theme || 'light'} 
-                    toggleTheme={toggleTheme} 
-                    user={user} 
+                <Header
+                    theme={theme || 'light'}
+                    toggleTheme={toggleTheme}
+                    user={user}
                     setIsMobileMenuOpen={setIsMobileMenuOpen}
                     onProfileClick={() => navigate('/settings')}
                 />
 
                 {/* Page Content - Fluid Full Width */}
                 <div className="flex-1 overflow-y-auto bg-transparent relative z-10 scroll-smooth">
-                    <div className="w-full px-8 sm:px-10 py-6 sm:py-8 lg:py-10">
+                    <div className="w-full p-4">
                         <Outlet />
                     </div>
                 </div>
@@ -80,11 +80,11 @@ const PrivateLayout: React.FC = () => {
             </main>
 
             {/* Mobile Sidebar */}
-            <MobileMenu 
-                isOpen={isMobileMenuOpen} 
-                setIsOpen={setIsMobileMenuOpen} 
-                navItems={navItems} 
-                handleLogout={handleLogout} 
+            <MobileMenu
+                isOpen={isMobileMenuOpen}
+                setIsOpen={setIsMobileMenuOpen}
+                navItems={navItems}
+                handleLogout={handleLogout}
             />
         </div>
     );
