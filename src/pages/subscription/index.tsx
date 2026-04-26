@@ -79,7 +79,7 @@ function FeatureRow({ label, included }: { label: string; included: boolean }) {
 function PricingCard({ plan, isCurrent, onPurchase }: {
     plan: SubscriptionPlan; isCurrent: boolean; onPurchase: () => void;
 }) {
-    const isPopular = plan.name.toLowerCase().includes('pro') && plan.duration_unit === 'month';
+    const isPopular = plan.name.toLowerCase().includes('pro') && plan.duration_unit === 'year';
     const price = typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price;
     const intPart = Math.floor(price);
     const decPart = price.toFixed(2).split('.')[1];
