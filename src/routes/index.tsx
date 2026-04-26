@@ -10,6 +10,7 @@ const TenantDetailPage = lazy(() => import("@/pages/tenant-detail"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
+const SubscriptionPage = lazy(() => import("@/pages/subscription"));
 const PrivateLayout = lazy(() => import("@/layouts/PrivateLayout"));
 const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
 
@@ -40,6 +41,10 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.TENANT_DETAIL,
                         element: <TenantDetailPage />
+                    },
+                    {
+                        path: PATHS.SUBSCRIPTION,
+                        element: <SubscriptionPage />
                     }
                 ]
             },
