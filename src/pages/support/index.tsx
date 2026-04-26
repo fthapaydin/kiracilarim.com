@@ -74,7 +74,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 
     return (
         <div className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-all duration-300",
+            "flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-bold uppercase transition-all duration-300",
             colors
         )}>
             {Icon && <Icon className="w-3.5 h-3.5" />}
@@ -148,7 +148,7 @@ const SupportPage: React.FC = () => {
                                 <div className="absolute inset-0 bg-app-primary/10 blur-2xl rounded-full animate-pulse" />
                                 <LifeBuoy className="w-10 h-10 relative z-10" />
                             </div>
-                            <h2 className="text-2xl font-bold text-app-surface-onLight dark:text-white mb-3 tracking-tight">Destek Talebi Bulunmuyor</h2>
+                            <h2 className="text-2xl font-bold text-app-surface-onLight dark:text-white mb-3">Destek Talebi Bulunmuyor</h2>
                             <p className="text-[15px] text-app-light-muted dark:text-white/40 text-center max-w-sm leading-relaxed px-6">
                                 {searchTerm ? 'Arama kriterlerinize uygun talep bulunamadı.' : 'Yaşadığınız sorunlar veya merak ettikleriniz için yeni bir talep oluşturarak ekibimize ulaşabilirsiniz.'}
                             </p>
@@ -158,74 +158,81 @@ const SupportPage: React.FC = () => {
                             {filteredTickets.map((ticket: Ticket, idx: number) => (
                                 <motion.div
                                     key={ticket.id}
-                                    initial={{ opacity: 0, y: 20 }}
+                                    initial={{ opacity: 0, y: 15 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: idx * 0.05 }}
+                                    transition={{ delay: idx * 0.04 }}
                                     onClick={() => navigate(PATHS.SUPPORT_DETAIL.replace(':id', ticket.id.toString()))}
                                     className={cn(
-                                        "group relative bg-white dark:bg-[#1A1D27] border border-black/[0.06] dark:border-white/[0.04] rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-none hover:-translate-y-1",
+                                        "group relative bg-white dark:bg-[#1A1D27] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] dark:hover:shadow-none hover:-translate-y-1",
                                     )}
                                 >
-                                    <div 
-                                        className="absolute left-0 top-0 bottom-0 w-1 transition-all duration-500 group-hover:w-1.5"
+                                    {/* Status Indicator Bar */}
+                                    <div
+                                        className="absolute left-0 top-0 bottom-0 w-1.5 transition-all duration-500 group-hover:w-2"
                                         style={{ backgroundColor: ticket.status_color }}
                                     />
 
-                                    <div className="flex items-center gap-6 p-6 pl-7">
-                                        <div className="relative w-12 h-12 shrink-0 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center text-app-light-muted dark:text-white/20 transition-all duration-500 group-hover:bg-app-primary/10 group-hover:text-app-primary group-hover:scale-105">
-                                            <MessageSquare className="w-6 h-6" />
+                                    <div className="flex items-center gap-5 p-5 pl-7">
+                                        {/* Icon Section */}
+                                        <div className="relative w-12 h-12 shrink-0 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] flex items-center justify-center transition-all duration-500 group-hover:bg-app-primary/10 group-hover:border-app-primary/20 group-hover:scale-105">
+                                            <MessageSquare className="w-5.5 h-5.5 text-app-light-muted/80 dark:text-white/50 group-hover:text-app-primary transition-colors" />
+                                            {/* Pulse effect for active tickets */}
                                             {(ticket.status !== 'closed') && (
-                                                <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-app-primary rounded-full border-2 border-white dark:border-[#1A1D27] shadow-sm shadow-app-primary/50" />
+                                                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-app-primary rounded-full border-2 border-white dark:border-[#1A1D27] shadow-sm shadow-app-primary/40" />
                                             )}
                                         </div>
-                                        
-                                        <div className="flex-1 min-w-0 py-0.5">
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <h3 className="text-[16px] font-medium text-app-surface-onLight dark:text-white/90 tracking-tight truncate transition-colors group-hover:text-app-primary">
+
+                                        {/* Content Section */}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-3 mb-1.5">
+                                                <h3 className="text-[16px] font-medium text-app-surface-onLight dark:text-white truncate transition-colors group-hover:text-app-primary">
                                                     {ticket.subject}
                                                 </h3>
-                                                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.04]">
-                                                    <span className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase tracking-widest">
+                                                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-black/[0.05] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.05]">
+                                                    <span className="text-[9px] font-bold text-app-light-muted/70 dark:text-white/40 uppercase">
                                                         {CATEGORY_MAP[ticket.category] || ticket.category}
                                                     </span>
                                                 </div>
                                             </div>
-                                            
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-app-light-muted/60 dark:text-white/30">
-                                                <div className="flex items-center gap-1.5 opacity-80">
-                                                    <span className="font-mono text-[11px] uppercase tracking-wider">#{ticket.ticket_number}</span>
-                                                </div>
+
+                                            <div className="flex items-center gap-4 text-[13px] text-app-light-muted/70 dark:text-white/40">
+                                                <span className="font-mono text-[11px] opacity-90 group-hover:text-app-primary transition-colors">#{ticket.ticket_number}</span>
+                                                <div className="w-1 h-1 rounded-full bg-current opacity-30" />
                                                 <div className="flex items-center gap-1.5">
-                                                    <Clock className="w-3.5 h-3.5 opacity-40" />
-                                                    <span className="font-medium text-xs">{format(new Date(ticket.updated_at), 'd MMM yyyy, HH:mm', { locale: tr })}</span>
+                                                    <Clock className="w-3.5 h-3.5 opacity-60" />
+                                                    <span>{format(new Date(ticket.updated_at), 'd MMM yyyy, HH:mm', { locale: tr })}</span>
                                                 </div>
                                                 {ticket.priority && (
-                                                    <div className="flex items-center gap-1.5">
-                                                        <div className={cn(
-                                                            "w-1 h-1 rounded-full",
-                                                            ticket.priority === 'high' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' :
-                                                                ticket.priority === 'normal' ? 'bg-app-primary' : 'bg-emerald-500'
-                                                        )} />
-                                                        <span className="text-[11px] font-medium uppercase tracking-wider opacity-60">
-                                                            {PRIORITY_MAP[ticket.priority] || ticket.priority}
-                                                        </span>
-                                                    </div>
+                                                    <>
+                                                        <div className="w-1 h-1 rounded-full bg-current opacity-30" />
+                                                        <div className="flex items-center gap-1.5">
+                                                            <div className={cn(
+                                                                "w-1.5 h-1.5 rounded-full",
+                                                                ticket.priority === 'high' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
+                                                                    ticket.priority === 'normal' ? 'bg-app-primary shadow-[0_0_8px_rgba(var(--app-primary-rgb),0.4)]' : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]'
+                                                            )} />
+                                                            <span className="text-[10px]  opacity-100">
+                                                                {PRIORITY_MAP[ticket.priority] || ticket.priority}
+                                                            </span>
+                                                        </div>
+                                                    </>
                                                 )}
                                             </div>
                                         </div>
 
                                         {/* Status & Action */}
-                                        <div className="flex items-center gap-5">
-                                            <div className="hidden sm:block">
+                                        <div className="flex items-center gap-6">
+                                            <div className="hidden sm:block scale-[0.95] origin-right">
                                                 <StatusBadge status={ticket.status} />
                                             </div>
-                                            <div className="w-10 h-10 rounded-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.05] flex items-center justify-center transition-all duration-500 group-hover:bg-app-primary group-hover:border-app-primary group-hover:text-white">
+                                            <div className="w-10 h-10 rounded-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center transition-all duration-500 group-hover:bg-app-primary group-hover:border-app-primary group-hover:text-white group-hover:shadow-lg group-hover:shadow-app-primary/20">
                                                 <ChevronRight className="w-5 h-5 transition-transform duration-500 group-hover:translate-x-0.5" />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.03] dark:via-white/[0.01] to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+                                    {/* Subtle Gradient Overlay */}
+                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-app-primary/[0.02] to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] pointer-events-none" />
                                 </motion.div>
                             ))}
                         </div>
@@ -298,7 +305,7 @@ const SupportPage: React.FC = () => {
                         <div className="bg-app-primary/5 rounded-2xl p-4 border border-app-primary/10">
                             <div className="flex items-center gap-2 mb-2">
                                 <Info className="w-3.5 h-3.5 text-app-primary" />
-                                <span className="text-[11px] font-bold text-app-primary uppercase tracking-wider">Bilgi</span>
+                                <span className="text-[11px] font-bold text-app-primary uppercase">Bilgi</span>
                             </div>
                             <p className="text-[11px] leading-relaxed text-app-light-muted/70 dark:text-white/40">
                                 Ekibimiz taleplerinize ortalama <span className="text-app-primary font-bold">2 saat</span> içerisinde dönüş yapmaktadır.
