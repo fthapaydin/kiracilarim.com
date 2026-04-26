@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationService } from '@/features/notifications/service';
 import { Notification } from '@/features/notifications/types';
 import {
@@ -12,7 +12,8 @@ import {
     FileText,
     Gift,
     ChevronRight,
-    Circle
+    Circle,
+    Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parseISO, formatDistanceToNow } from 'date-fns';
@@ -20,6 +21,7 @@ import { tr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
+import { useInView } from 'react-intersection-observer';
 
 const categoryConfig: Record<string, { icon: any; color: string; bg: string; label: string }> = {
     payment_reminder: { icon: CreditCard, color: "text-emerald-500", bg: "bg-emerald-500/10", label: "Ödemeler" },
@@ -36,16 +38,35 @@ export default function NotificationsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState<string>('all');
     const [portalTarget, setPortalTarget] = useState<Element | null>(null);
+    const { ref: loadMoreRef, inView } = useInView();
 
     useEffect(() => {
         setPortalTarget(document.getElementById('right-sidebar-portal'));
     }, []);
 
-    const { data: notifications = [], isLoading } = useQuery({
+    const { 
+        data, 
+        fetchNextPage, 
+        hasNextPage, 
+        isFetchingNextPage, 
+        isLoading
+    } = useInfiniteQuery({
         queryKey: ['notifications', 'full'],
-        queryFn: () => notificationService.getNotifications(),
+        queryFn: ({ pageParam = 1 }) => notificationService.getNotifications(pageParam as number),
+        getNextPageParam: (lastPage, allPages) => {
+            return lastPage.length === 15 ? allPages.length + 1 : undefined;
+        },
+        initialPageParam: 1,
         refetchInterval: 30000
     });
+
+    useEffect(() => {
+        if (inView && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+    const notifications = data?.pages.flat() ?? [];
 
     const markReadMutation = useMutation({
         mutationFn: (id: number) => notificationService.markAsRead(id),
@@ -130,6 +151,7 @@ export default function NotificationsPage() {
                     <div className="grid gap-3">
                         {filteredNotifications.map((notif, i) => {
                             let config = categoryConfig[notif.type] || categoryConfig.default;
+                            console.log(notif);
                             if (notif.title.includes('🎉')) config = categoryConfig.celebration;
                             const Icon = config.icon;
 
@@ -190,6 +212,13 @@ export default function NotificationsPage() {
                                 </motion.div>
                             );
                         })}
+                    </div>
+                )}
+
+                {/* Infinite Scroll Trigger */}
+                {hasNextPage && (
+                    <div ref={loadMoreRef} className="py-10 flex justify-center">
+                        <Loader2 className="w-6 h-6 text-app-primary animate-spin opacity-40" />
                     </div>
                 )}
             </div>
