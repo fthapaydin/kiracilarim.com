@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft } from "lucide-react";
+import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
@@ -17,7 +17,7 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick }) => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { headerTitle, showBackButton } = useAppSelector((state) => state.ui);
+    const { headerTitle, showBackButton, isHeaderLoading } = useAppSelector((state) => state.ui);
 
     // Breadcrumb / Title Logic
     const getBreadcrumbs = () => {
@@ -65,21 +65,27 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                 </div>
 
                 {/* Breadcrumbs / Title */}
-                <nav className="flex items-center gap-2">
-                    {breadcrumbs.map((crumb, i) => (
-                        <React.Fragment key={i}>
-                            {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
-                            <h1 className={cn(
-                                "text-[19px] font-medium tracking-normal",
-                                i === breadcrumbs.length - 1
-                                    ? "text-app-surface-onLight dark:text-white"
-                                    : "text-app-light-muted dark:text-white/40"
-                            )}>
-                                {crumb.name}
-                            </h1>
-                        </React.Fragment>
-                    ))}
-                </nav>
+                {isHeaderLoading ? (
+                    <div className="flex items-center gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin text-app-light-muted dark:text-white/30" />
+                    </div>
+                ) : (
+                    <nav className="flex items-center gap-2">
+                        {breadcrumbs.map((crumb, i) => (
+                            <React.Fragment key={i}>
+                                {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
+                                <h1 className={cn(
+                                    "text-[19px] font-medium tracking-normal",
+                                    i === breadcrumbs.length - 1
+                                        ? "text-app-surface-onLight dark:text-white"
+                                        : "text-app-light-muted dark:text-white/40"
+                                )}>
+                                    {crumb.name}
+                                </h1>
+                            </React.Fragment>
+                        ))}
+                    </nav>
+                )}
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4">

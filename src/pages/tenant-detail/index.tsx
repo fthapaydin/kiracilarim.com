@@ -25,7 +25,7 @@ import { LiaUserEditSolid } from "react-icons/lia";
 
 import { dashboardService } from '@/features/dashboard/service';
 import { useAppDispatch } from '@/hooks';
-import { setHeaderTitle, setShowBackButton, resetHeader } from '@/features/ui';
+import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from '@/features/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Payment, TenantDetail } from './types';
@@ -287,13 +287,19 @@ export default function TenantDetailPage() {
     };
 
     useEffect(() => {
-        if (tenant) {
-            dispatch(setHeaderTitle(`${tenant.tenant_name} ${tenant.tenant_surname}`));
-            dispatch(setShowBackButton(true));
-        }
+        // Show back button and spinner immediately on mount
+        dispatch(setShowBackButton(true));
+        dispatch(setHeaderLoading(true));
         return () => {
             dispatch(resetHeader());
         };
+    }, [dispatch]);
+
+    useEffect(() => {
+        if (tenant) {
+            dispatch(setHeaderTitle(`${tenant.tenant_name} ${tenant.tenant_surname}`));
+            dispatch(setHeaderLoading(false));
+        }
     }, [tenant, dispatch]);
 
     const handleUpdatePayment = async (isPaid: boolean, paidAmount: number) => {
@@ -307,7 +313,7 @@ export default function TenantDetailPage() {
         return (
             <div className="h-[80vh] flex flex-col items-center justify-center gap-4">
                 <Loader2 className="w-10 h-10 text-app-primary animate-spin" />
-                <p className="text-app-light-muted dark:text-white/40 text-sm font-medium animate-pulse">Veriler Yükleniyor...</p>
+                <p className="text-app-light-muted dark:text-white/40 text-sm animate-pulse">Yükleniyor...</p>
             </div>
         );
     }

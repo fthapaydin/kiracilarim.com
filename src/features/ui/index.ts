@@ -4,6 +4,7 @@ import { UIState } from "./types";
 const initialState: UIState & { toasts: { id: string; message: string; type: 'success' | 'error' }[] } = {
     headerTitle: "",
     showBackButton: false,
+    isHeaderLoading: false,
     toasts: [],
 };
 
@@ -20,6 +21,10 @@ const uiSlice = createSlice({
         resetHeader: (state) => {
             state.headerTitle = "";
             state.showBackButton = false;
+            state.isHeaderLoading = false;
+        },
+        setHeaderLoading: (state, action: PayloadAction<boolean>) => {
+            state.isHeaderLoading = action.payload;
         },
         addToast: (state, action: PayloadAction<{ id: string; message: string; type: 'success' | 'error' }>) => {
             state.toasts.push(action.payload);
@@ -30,5 +35,5 @@ const uiSlice = createSlice({
     },
 });
 
-export const { setHeaderTitle, setShowBackButton, resetHeader, addToast, removeToast } = uiSlice.actions;
+export const { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading, addToast, removeToast } = uiSlice.actions;
 export default uiSlice.reducer;

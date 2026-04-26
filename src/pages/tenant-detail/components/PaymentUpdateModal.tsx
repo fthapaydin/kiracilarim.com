@@ -1,7 +1,6 @@
 import { useState } from 'react';
+import { Loader2, X } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
-import { IoCloseOutline } from 'react-icons/io5';
 
 import { cn } from '@/lib/utils';
 import { Payment } from '../types';
@@ -29,7 +28,7 @@ const PanelHeader = ({ month, onClose }: { month: number; onClose: () => void })
             onClick={onClose}
             className="p-2 mt-1 rounded-xl text-app-light-muted hover:text-app-primary hover:bg-app-light-variant dark:hover:bg-white/5 transition-all cursor-pointer"
         >
-            <IoCloseOutline className="w-5 h-5" />
+            <X className="w-5 h-5" />
         </button>
     </div>
 );
