@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, ShoppingBag } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, setAuthSuccess } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -44,6 +44,7 @@ const PrivateLayout: React.FC = () => {
     const navItems = [
         { name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
         { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
+        { name: "Siparişlerim", path: PATHS.ORDERS, icon: ShoppingBag },
         { name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
         { name: "Ayarlar", path: PATHS.SETTINGS, icon: Settings },
     ];

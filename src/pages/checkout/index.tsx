@@ -37,9 +37,9 @@ export default function CheckoutPage() {
             if (!plan || !file) throw new Error('Plan and receipt are required');
             return orderService.createOrder(plan.id, file, notes);
         },
-        onSuccess: () => {
-            showToast('Siparişiniz alındı! Onay bekleniyor.', 'success');
-            navigate(PATHS.SUBSCRIPTION);
+        onSuccess: (data) => {
+            showToast(data.message || 'Siparişiniz alındı! Onay bekleniyor.', 'success');
+            navigate(PATHS.ORDERS);
         },
         onError: (error: any) => {
             showToast(error.message, 'error');
@@ -262,8 +262,8 @@ function CheckoutSidebar({
     hasFile: boolean;
 }) {
     const features = [
-        { label: `${plan.max_tenants} Kiracı`, included: true },
-        { label: `${plan.max_files} Dosya`, included: true },
+        { label: Number(plan.max_tenants) === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
+        { label: Number(plan.max_files) === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya`, included: true },
         { label: 'Gelişmiş Raporlar', included: plan.can_generate_reports },
         { label: 'Öncelikli Destek', included: plan.can_receive_notifications },
         { label: 'Reklamsız Deneyim', included: !plan.show_ads },
@@ -295,27 +295,27 @@ function CheckoutSidebar({
                     Plan Özellikleri
                 </p>
 
-                <div className="px-1 space-y-1">
+                <div className="px-1 space-y-2">
                     {features.map((f, i) => (
                         <div key={i} className={cn(
-                            "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors",
+                            "group flex items-center gap-3.5 px-3.5 py-3 rounded-[14px] border transition-all duration-200",
                             f.included
-                                ? "bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
-                                : "opacity-60 grayscale"
+                                ? "bg-gradient-to-br from-white to-black/[0.01] dark:from-white/[0.02] dark:to-white/[0.01] border-black/[0.04] dark:border-white/[0.04] hover:border-app-primary/20 hover:shadow-sm"
+                                : "bg-transparent border-transparent opacity-50 hover:opacity-70"
                         )}>
                             <div className={cn(
-                                "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm",
+                                "w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110",
                                 f.included
-                                    ? "bg-white dark:bg-white/10 text-app-primary border border-black/5 dark:border-white/10"
-                                    : "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/20"
+                                    ? "bg-app-primary/10 text-app-primary"
+                                    : "bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/40 grayscale"
                             )}>
-                                {f.included ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
+                                {f.included ? <Check className="w-4 h-4 stroke-[2.5]" /> : <X className="w-4 h-4" />}
                             </div>
                             <span className={cn(
-                                "text-sm font-medium",
+                                "text-[13px] tracking-wide",
                                 f.included
-                                    ? "text-app-surface-onLight dark:text-white"
-                                    : "text-app-light-muted dark:text-white/20 line-through"
+                                    ? "text-app-surface-onLight dark:text-white/90"
+                                    : "text-app-light-muted dark:text-white/40 line-through grayscale"
                             )}>
                                 {f.label}
                             </span>

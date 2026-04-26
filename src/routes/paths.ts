@@ -9,6 +9,7 @@ export const PATHS = {
     REPORTS: "/reports",
     SUBSCRIPTION: "/subscription",
     CHECKOUT: "/checkout",
+    ORDERS: "/orders",
     SETTINGS: "/settings",
     NOT_FOUND: "*",
 } as const;

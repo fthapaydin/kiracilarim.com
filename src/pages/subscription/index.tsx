@@ -85,8 +85,8 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
     const decPart = price.toFixed(2).split('.')[1];
 
     const features = [
-        { label: plan.max_tenants === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
-        { label: plan.max_files === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
+        { label: Number(plan.max_tenants) === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
+        { label: Number(plan.max_files) === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
         { label: 'Gelişmiş Raporlama', included: plan.can_generate_reports },
         { label: 'Bildirim Sistemi', included: plan.can_receive_notifications },
         { label: 'Reklamsız Deneyim', included: !plan.show_ads },
