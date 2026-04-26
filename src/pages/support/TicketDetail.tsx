@@ -216,7 +216,7 @@ const TicketDetailPage: React.FC = () => {
                                     )}>
                                         {isFirstInGroup && (
                                             <span className={cn(
-                                                "text-[10px] font-bold uppercase tracking-[0.15em] mb-1.5 px-2 opacity-40",
+                                                "text-[10px] font-bold uppercase mb-1.5 px-2 opacity-40",
                                                 isAdmin ? "text-app-light-muted" : "text-app-primary"
                                             )}>
                                                 {isAdmin ? "Destek Ekibi" : "Siz"}
@@ -257,7 +257,7 @@ const TicketDetailPage: React.FC = () => {
                                         </div>
 
                                         {isLastInGroup && (
-                                            <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase tracking-[0.1em]">
+                                            <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase">
                                                 {format(new Date(msg.created_at), 'HH:mm', { locale: tr })}
                                             </span>
                                         )}
@@ -315,7 +315,7 @@ const TicketDetailPage: React.FC = () => {
                     "border-l border-black/[0.08] dark:border-white/[0.08]",
                     "pt-6 px-3"
                 )}>
-                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-4">Talep Bilgileri</p>
+                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase px-3 mb-4">Talep Bilgileri</p>
 
                     <div className="px-2 mb-6 space-y-0.5">
                         <div className="px-4 py-3.5 rounded-[20px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] mb-4">
@@ -358,7 +358,7 @@ const TicketDetailPage: React.FC = () => {
                     {ticket.status !== 'closed' && (
                         <>
                             <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
-                            <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-3">İşlemler</p>
+                            <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase px-3 mb-3">İşlemler</p>
                             <div className="px-2 space-y-1">
                                 <button
                                     onClick={() => closeMutation.mutate()}
@@ -376,7 +376,7 @@ const TicketDetailPage: React.FC = () => {
                         <div className="bg-app-primary/[0.03] rounded-[24px] p-5 border border-app-primary/10">
                             <div className="flex items-center gap-2 mb-2">
                                 <Info className="w-4 h-4 text-app-primary/60" />
-                                <span className="text-[11px] font-bold text-app-primary/80 uppercase tracking-widest">Bilgilendirme</span>
+                                <span className="text-[11px] font-bold text-app-primary/80 uppercase">Bilgilendirme</span>
                             </div>
                             <p className="text-[11px] leading-relaxed text-app-light-muted/60 dark:text-white/30 font-medium">
                                 Ekibimizle bu ekran üzerinden iletişime geçebilirsiniz. Talebiniz sonuçlandığında sistem üzerinden bildirim alacaksınız.

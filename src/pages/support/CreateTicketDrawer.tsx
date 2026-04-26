@@ -96,7 +96,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                                 <div className="w-8 h-8 rounded-lg bg-app-primary/10 text-app-primary flex items-center justify-center">
                                     <LifeBuoy className="w-4 h-4" />
                                 </div>
-                                <h2 className="text-base font-bold text-app-surface-onLight dark:text-white tracking-tight">
+                                <h2 className="text-base font-bold text-app-surface-onLight dark:text-white">
                                     Yeni Destek Talebi
                                 </h2>
                             </div>
@@ -112,7 +112,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                         <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                             <form id="create-ticket-form" onSubmit={handleSubmit} className="space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-[12px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-widest ml-1">
+                                    <label className="text-[12px] font-bold text-app-light-muted dark:text-white/20 uppercase ml-1">
                                         Konu
                                     </label>
                                     <input
@@ -183,7 +183,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="text-[11px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-[0.15em] ml-1">
+                                    <label className="text-[11px] font-bold text-app-light-muted dark:text-white/20 uppercase ml-1">
                                         Öncelik Seviyesi
                                     </label>
                                     <div className="flex gap-2 bg-black/[0.03] dark:bg-white/[0.02] p-1.5 rounded-[20px] border border-black/[0.05] dark:border-white/[0.05]">
@@ -195,7 +195,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                                                     type="button"
                                                     onClick={() => setPriority(p.value)}
                                                     className={cn(
-                                                        "flex-1 py-3 rounded-2xl text-[11px] font-bold uppercase tracking-wider transition-all duration-300 relative z-10",
+                                                        "flex-1 py-3 rounded-2xl text-[11px] font-bold uppercase transition-all duration-300 relative z-10",
                                                         isActive
                                                             ? "text-app-primary"
                                                             : "text-app-light-muted dark:text-white/30 hover:text-app-surface-onLight dark:hover:text-white/60"
@@ -216,7 +216,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="text-[11px] font-bold text-app-light-muted dark:text-white/20 uppercase tracking-[0.15em] ml-1">
+                                    <label className="text-[11px] font-bold text-app-light-muted dark:text-white/20 uppercase ml-1">
                                         Mesajınız
                                     </label>
                                     <div className="relative group">

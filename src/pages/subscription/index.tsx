@@ -307,7 +307,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                                 <div className="flex flex-col items-end">
                                     <span className="text-sm text-app-surface-onLight dark:text-white">{expiresDate}</span>
                                     {daysLeft !== null && daysLeft >= 0 && (
-                                        <span className="text-[11px] text-app-primary font-medium mt-0.5 tracking-wide">({daysLeft} gün kaldı)</span>
+                                        <span className="text-[11px] text-app-primary font-medium mt-0.5">({daysLeft} gün kaldı)</span>
                                     )}
                                 </div>
                             </div>

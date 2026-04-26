@@ -5,6 +5,7 @@ import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
 import { User } from "@/features/auth/types";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
 
 interface HeaderProps {
     theme: string;
@@ -18,6 +19,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
     const location = useLocation();
     const navigate = useNavigate();
     const { headerTitle, showBackButton, isHeaderLoading } = useAppSelector((state) => state.ui);
+    const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
 
     // Breadcrumb / Title Logic
     const getBreadcrumbs = () => {
@@ -97,10 +99,23 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                         {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                     </button>
 
-                    <button className="relative p-2.5 text-app-light-muted dark:text-white/40 hover:text-app-primary dark:hover:text-white transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5">
-                        <Bell className="w-5 h-5" />
-                        <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
-                    </button>
+                    <div className="relative">
+                        <button 
+                            onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                            className={cn(
+                                "relative p-2.5 transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5",
+                                isNotificationsOpen ? "text-app-primary bg-black/5 dark:bg-white/5" : "text-app-light-muted dark:text-white/40 hover:text-app-primary dark:hover:text-white"
+                            )}
+                        >
+                            <Bell className="w-5 h-5" />
+                            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
+                        </button>
+                        
+                        <NotificationsPanel 
+                            isOpen={isNotificationsOpen} 
+                            onClose={() => setIsNotificationsOpen(false)} 
+                        />
+                    </div>
                 </div>
 
                 <div className="h-6 w-[1px] bg-black/[0.08] dark:bg-white/10 mx-2" />

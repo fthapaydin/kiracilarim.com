@@ -224,7 +224,7 @@ export default function ForgotPasswordPage() {
                                                 type="text"
                                                 maxLength={5}
                                                 placeholder="00000"
-                                                className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted text-center tracking-[0.5em] font-bold"
+                                                className="w-full px-5 py-4 rounded-2xl border transition-all duration-300 outline-none text-[15px] bg-app-light-variant dark:bg-app-dark-variant/50 border-app-light-border dark:border-app-dark-border focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted text-center font-bold"
                                             />
                                         </div>
 

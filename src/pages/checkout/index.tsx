@@ -277,21 +277,21 @@ function CheckoutSidebar({
             "pt-6 px-3 pb-8"
         )}>
             <div className="flex flex-col flex-1">
-                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-3 tracking-wide">Seçili Plan</p>
+                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-3">Seçili Plan</p>
 
                 <div className="px-4 py-4 mb-2 bg-gradient-to-br from-app-primary/5 to-app-primary/10 rounded-2xl border border-app-primary/20">
                     <h2 className="text-base font-semibold text-app-surface-onLight dark:text-white leading-snug">
                         {plan.name}
                     </h2>
                     <div className="flex items-baseline gap-1 mt-2">
-                        <span className="text-2xl font-bold text-app-primary tracking-tight">₺{plan.price}</span>
+                        <span className="text-2xl font-bold text-app-primary">₺{plan.price}</span>
                         <span className="text-xs text-app-light-muted dark:text-white/60 font-medium">/{plan.duration_formatted}</span>
                     </div>
                 </div>
 
                 <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 my-5" />
 
-                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-4 tracking-wide">
+                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-4">
                     Plan Özellikleri
                 </p>
 
@@ -312,7 +312,7 @@ function CheckoutSidebar({
                                 {f.included ? <Check className="w-4 h-4 stroke-[2.5]" /> : <X className="w-4 h-4" />}
                             </div>
                             <span className={cn(
-                                "text-[13px] tracking-wide",
+                                "text-[13px]",
                                 f.included
                                     ? "text-app-surface-onLight dark:text-white/90"
                                     : "text-app-light-muted dark:text-white/40 line-through grayscale"
