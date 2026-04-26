@@ -8,6 +8,7 @@ export const PATHS = {
     TENANT_DETAIL: "/tenant/:id",
     REPORTS: "/reports",
     SUBSCRIPTION: "/subscription",
+    CHECKOUT: "/checkout",
     SETTINGS: "/settings",
     NOT_FOUND: "*",
 } as const;

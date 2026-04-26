@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     Crown,
@@ -20,6 +21,7 @@ import { SubscriptionPlan, CurrentSubscription } from '@/features/subscription/t
 import { cn } from '@/lib/utils';
 import { useAppDispatch } from '@/hooks';
 import { setHeaderTitle, setHeaderLoading, resetHeader } from '@/features/ui';
+import { PATHS } from '@/routes/paths';
 
 // ─── Quota Bar ────────────────────────────────────────────────────────────────
 function QuotaBar({ label, used, limit, unlimited }: {
@@ -366,6 +368,7 @@ function SidebarSkeleton() {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function SubscriptionPage() {
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('month');
     const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
@@ -436,7 +439,7 @@ export default function SubscriptionPage() {
                                 key={plan.id}
                                 plan={plan}
                                 isCurrent={currentSub?.plan_id === plan.id}
-                                onPurchase={() => console.log('Purchase plan:', plan.id)}
+                                onPurchase={() => navigate(PATHS.CHECKOUT, { state: { plan } })}
                             />
                         ))}
                     </motion.div>
