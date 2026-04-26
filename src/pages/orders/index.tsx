@@ -4,7 +4,7 @@ import { orderService } from '@/features/order/service';
 import { useAppDispatch } from '@/hooks';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
-import { FileText, ShoppingBag, Receipt } from 'lucide-react';
+import { FileText, ShoppingBag, Receipt, Crown, Calendar, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Order } from '@/features/order/types';
 import { setHeaderTitle } from '@/features/ui';
@@ -47,6 +47,37 @@ const StatusBadge = ({ color, label }: { color: string; label: string }) => {
     );
 };
 
+const OrderSkeleton = () => (
+    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden animate-pulse flex flex-col">
+        {/* Header Skeleton */}
+        <div className="px-5 py-3.5 border-b border-app-light-border dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
+            <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex-shrink-0" />
+                <div className="flex flex-col gap-1.5">
+                    <div className="h-2 w-20 bg-black/5 dark:bg-white/5 rounded" />
+                    <div className="h-3 w-32 bg-black/5 dark:bg-white/5 rounded" />
+                </div>
+            </div>
+            <div className="w-20 h-5 rounded-full bg-black/5 dark:bg-white/5" />
+        </div>
+
+        {/* Body Skeleton */}
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/5 flex-shrink-0" />
+                <div className="flex flex-col gap-2 pt-1">
+                    <div className="h-4 w-32 bg-black/5 dark:bg-white/5 rounded" />
+                    <div className="h-3 w-48 bg-black/5 dark:bg-white/5 rounded" />
+                </div>
+            </div>
+            <div className="flex flex-col gap-2 items-start sm:items-end mt-2 sm:mt-0">
+                <div className="h-6 w-20 bg-black/5 dark:bg-white/5 rounded" />
+                <div className="h-4 w-24 bg-black/5 dark:bg-white/5 rounded mt-2 sm:mt-1" />
+            </div>
+        </div>
+    </div>
+);
+
 const OrdersPage: React.FC = () => {
     const dispatch = useAppDispatch();
 
@@ -63,7 +94,7 @@ const OrdersPage: React.FC = () => {
         return (
             <div className="max-w-5xl space-y-4">
                 {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-[104px] bg-black/[0.02] dark:bg-white/[0.02] rounded-2xl animate-pulse" />
+                    <OrderSkeleton key={i} />
                 ))}
             </div>
         );
@@ -72,7 +103,7 @@ const OrdersPage: React.FC = () => {
     if (error) {
         return (
             <div className="max-w-5xl flex flex-col items-center justify-center py-24">
-                <div className="w-16 h-16 rounded-3xl bg-red-500/10 text-red-500 flex items-center justify-center mb-5 ring-4 ring-red-500/5">
+                <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mb-5 ring-4 ring-red-500/5">
                     <ShoppingBag className="w-8 h-8" />
                 </div>
                 <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2 tracking-tight">Siparişler Yüklenemedi</h2>
@@ -86,7 +117,7 @@ const OrdersPage: React.FC = () => {
     if (orders.length === 0) {
         return (
             <div className="max-w-5xl flex flex-col items-center justify-center py-24">
-                <div className="w-16 h-16 rounded-3xl bg-app-primary/10 text-app-primary flex items-center justify-center mb-5 ring-4 ring-app-primary/5">
+                <div className="w-16 h-16 rounded-2xl bg-app-primary/10 text-app-primary flex items-center justify-center mb-5 ring-4 ring-app-primary/5">
                     <ShoppingBag className="w-8 h-8" />
                 </div>
                 <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2 tracking-tight">Siparişiniz Bulunmuyor</h2>
@@ -102,40 +133,60 @@ const OrdersPage: React.FC = () => {
             {orders.map((order: Order) => (
                 <div
                     key={order.id}
-                    className="group relative overflow-hidden bg-white dark:bg-[#161922] border border-black/[0.04] dark:border-white/[0.04] rounded-[20px] p-5 sm:p-6 transition-all duration-300 hover:shadow-xl hover:shadow-black/[0.03] dark:hover:shadow-black/20 hover:-translate-y-0.5 hover:border-black/[0.08] dark:hover:border-white/[0.08]"
+                    className="group bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden transition-all hover:border-app-primary/30 dark:hover:border-white/10 shadow-sm dark:shadow-none flex flex-col"
                 >
-                    {/* Subtle gradient glow on hover */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-app-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                    {/* Header */}
+                    <div className="px-5 py-3.5 border-b border-app-light-border dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
+                        <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center flex-shrink-0">
+                                <Receipt className="w-4 h-4 text-app-light-muted dark:text-white/60" />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="text-[10px] text-app-light-muted dark:text-white/40 mb-1 leading-none">
+                                    Sipariş Numarası
+                                </span>
+                                <span className="text-sm font-mono text-app-surface-onLight dark:text-white/90 leading-none">
+                                    #{order.order_number}
+                                </span>
+                            </div>
+                        </div>
+                        <StatusBadge color={order.status_color} label={order.status_label} />
+                    </div>
 
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
-                        <div className="flex items-start gap-4 sm:gap-5">
-                            {/* Icon Container */}
-                            <div className="w-14 h-14 rounded-[16px] bg-gradient-to-br from-black/[0.02] to-black/[0.04] dark:from-white/[0.02] dark:to-white/[0.04] border border-black/[0.04] dark:border-white/[0.04] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 shadow-sm">
-                                <Receipt className="w-6 h-6 text-app-surface-onLight dark:text-white/70" />
+                    {/* Body */}
+                    <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                        <div className="flex items-start gap-4">
+                            {/* Plan Icon */}
+                            <div className="w-12 h-12 rounded-xl bg-app-primary/10 text-app-primary flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                                <Crown className="w-5 h-5" />
                             </div>
 
                             <div className="flex flex-col pt-0.5">
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1.5">
-                                    <h3 className="text-base font-semibold text-app-surface-onLight dark:text-white tracking-tight">
-                                        {order.subscription_plan?.name || 'Abonelik Planı'}
-                                    </h3>
-                                    <StatusBadge color={order.status_color} label={order.status_label} />
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
-                                    <span className="font-mono text-app-light-muted dark:text-white/40 tracking-wider">
-                                        #{order.order_number.split('-')[1] || order.order_number}
+                                <h3 className="text-[15px] font-semibold text-app-surface-onLight dark:text-white mb-2">
+                                    {order.subscription_plan?.name || 'Abonelik Planı'}
+                                </h3>
+                                <div className="flex flex-wrap items-center gap-3 text-xs text-app-light-muted dark:text-white/50">
+                                    <span className="flex items-center gap-1.5">
+                                        <Calendar className="w-3.5 h-3.5 opacity-70" />
+                                        {format(new Date(order.created_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
                                     </span>
-                                    <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
-                                    <span className="text-app-light-muted dark:text-white/40 font-medium">
-                                        {format(new Date(order.created_at), 'd MMM yyyy, HH:mm', { locale: tr })}
-                                    </span>
+                                    {order.subscription_plan?.duration_formatted && (
+                                        <>
+                                            <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
+                                            <span className="flex items-center gap-1.5">
+                                                <Clock className="w-3.5 h-3.5 opacity-70" />
+                                                {order.subscription_plan.duration_formatted}
+                                            </span>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-1 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-black/[0.04] dark:border-white/[0.04]">
+                        {/* Price & Action */}
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5">
                             <div className="flex items-baseline gap-1">
-                                <span className="text-[13px] font-medium text-app-light-muted dark:text-white/40">₺</span>
+                                <span className="text-sm font-medium text-app-light-muted dark:text-white/40">₺</span>
                                 <span className="text-xl font-bold text-app-surface-onLight dark:text-white tracking-tight">
                                     {order.subscription_plan?.price}
                                 </span>
@@ -146,13 +197,13 @@ const OrdersPage: React.FC = () => {
                                     href={order.receipt_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 mt-0 sm:mt-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-black/[0.03] dark:bg-white/[0.03] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.06] dark:hover:bg-white/[0.06] hover:text-app-primary transition-colors active:scale-[0.98]"
+                                    className="inline-flex items-center gap-1.5 mt-0 sm:mt-2 text-xs font-medium text-app-primary hover:text-app-primary/80 transition-colors"
                                 >
                                     <FileText className="w-3.5 h-3.5" />
-                                    Dekont
+                                    Dekontu Görüntüle
                                 </a>
                             ) : (
-                                <div className="mt-0 sm:mt-2 px-3 py-1.5 h-[28px]" />
+                                <div className="mt-0 sm:mt-2 h-[20px]" />
                             )}
                         </div>
                     </div>
