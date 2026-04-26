@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { differenceInDays } from 'date-fns';
 import {
     Crown,
     Calendar,
@@ -112,7 +113,7 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
                 </div>
             )}
             {isCurrent && (
-                <div className="absolute top-4 right-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-medium uppercase px-2.5 py-1 rounded-full">
+                <div className="absolute top-4 right-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 text-[10px] px-2.5 py-1 font-medium uppercase rounded-full">
                     <Check className="w-2.5 h-2.5" />
                     Aktif
                 </div>
@@ -181,12 +182,10 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
                     onClick={onPurchase}
                     disabled={isCurrent}
                     className={cn(
-                        "w-full py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2",
+                        "cursor-pointer w-full py-3 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2",
                         isCurrent
                             ? "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/25 cursor-default"
-                            : isPopular
-                                ? "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.98] shadow-md shadow-app-primary/20"
-                                : "bg-black/[0.04] dark:bg-white/[0.06] text-app-surface-onLight dark:text-white hover:bg-black/[0.07] dark:hover:bg-white/[0.09] active:scale-[0.98]"
+                            : "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.98] shadow-md shadow-app-primary/20"
                     )}
                 >
                     {isCurrent ? 'Mevcut Plan' : <>Planı Seç <ArrowRight className="w-3.5 h-3.5" /></>}
@@ -241,6 +240,13 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
     const isActive = sub?.status === 'active';
     const startsDate = sub?.starts_at ? new Date(sub.starts_at).toLocaleDateString('tr-TR') : null;
     const expiresDate = sub?.expires_at ? new Date(sub.expires_at).toLocaleDateString('tr-TR') : null;
+    const daysLeft = sub?.expires_at ? differenceInDays(new Date(sub.expires_at), new Date()) : null;
+    const totalDays = (sub?.starts_at && sub?.expires_at)
+        ? differenceInDays(new Date(sub.expires_at), new Date(sub.starts_at))
+        : null;
+    const progress = (totalDays !== null && daysLeft !== null && totalDays > 0)
+        ? Math.min(Math.max((daysLeft / totalDays) * 100, 0), 100)
+        : null;
     const tenantsQuota = sub?.quotas?.tenants;
     const filesQuota = sub?.quotas?.files;
 
@@ -293,12 +299,35 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                             </div>
                         )}
                         {expiresDate && (
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-start justify-between">
                                 <span className="text-sm text-app-light-muted dark:text-white/40 flex items-center gap-1.5">
                                     <Calendar className="w-3.5 h-3.5" />
                                     Bitiş Tarihi
                                 </span>
-                                <span className="text-sm text-app-surface-onLight dark:text-white">{expiresDate}</span>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-sm text-app-surface-onLight dark:text-white">{expiresDate}</span>
+                                    {daysLeft !== null && daysLeft >= 0 && (
+                                        <span className="text-[11px] text-app-primary font-medium mt-0.5 tracking-wide">({daysLeft} gün kaldı)</span>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {progress !== null && (
+                            <div className="pt-3 space-y-1.5">
+                                <div className="flex items-center justify-between text-[10px]">
+                                    <span className="text-app-light-muted dark:text-white/30 uppercase">Kalan Süre</span>
+                                    <span className="text-app-primary">%{Math.round(progress)}</span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.06] overflow-hidden">
+                                    <div
+                                        className={cn(
+                                            "h-full rounded-full transition-all duration-1000",
+                                            progress < 15 ? "bg-red-500" : progress < 35 ? "bg-amber-500" : "bg-app-primary"
+                                        )}
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                </div>
                             </div>
                         )}
                     </div>
@@ -369,7 +398,7 @@ function SidebarSkeleton() {
 export default function SubscriptionPage() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('month');
+    const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');
     const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const { data: currentSub, isLoading: isLoadingCurrent } = useQuery({

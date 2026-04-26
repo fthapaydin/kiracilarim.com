@@ -84,7 +84,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ plan, isCurrent, onPur
                 onClick={onPurchase}
                 disabled={isCurrent}
                 className={cn(
-                    "w-full py-3.5 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2",
+                    "cursor-pointer w-full py-3.5 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2",
                     isCurrent
                         ? "bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/40 cursor-default"
                         : isPremium
