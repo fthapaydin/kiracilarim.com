@@ -13,5 +13,6 @@ export const PATHS = {
     SUPPORT: "/support",
     SUPPORT_DETAIL: "/support/:id",
     SETTINGS: "/settings",
+    NOTIFICATIONS: "/notifications",
     NOT_FOUND: "*",
 } as const;

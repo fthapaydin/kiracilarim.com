@@ -15,6 +15,7 @@ const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
 const SupportPage = lazy(() => import("@/pages/support"));
 const TicketDetailPage = lazy(() => import("@/pages/support/TicketDetail"));
+const NotificationsPage = lazy(() => import("@/pages/notifications"));
 const PrivateLayout = lazy(() => import("@/layouts/PrivateLayout"));
 const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
 
@@ -65,6 +66,10 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.SUPPORT_DETAIL,
                         element: <TicketDetailPage />
+                    },
+                    {
+                        path: PATHS.NOTIFICATIONS,
+                        element: <NotificationsPage />
                     }
                 ]
             },

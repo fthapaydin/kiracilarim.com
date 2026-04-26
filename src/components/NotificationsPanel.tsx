@@ -178,7 +178,13 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
 
                         {/* Footer */}
                         <div className="p-3 bg-black/[0.01] dark:bg-white/[0.01] border-t border-black/[0.04] dark:border-white/[0.04]">
-                            <button className="w-full py-2.5 rounded-xl text-[11px] font-bold text-app-primary/60 hover:text-app-primary uppercase transition-all hover:bg-app-primary/5">
+                            <button 
+                                onClick={() => {
+                                    navigate('/notifications');
+                                    onClose();
+                                }}
+                                className="cursor-pointer w-full py-2.5 rounded-xl text-[11px] font-bold text-app-primary/60 hover:text-app-primary uppercase transition-all hover:bg-app-primary/5 text-center"
+                            >
                                 Tümünü Gör
                             </button>
                         </div>
