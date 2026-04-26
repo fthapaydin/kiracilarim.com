@@ -76,7 +76,7 @@ export default function RegisterPage() {
                         <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center shadow-lg shadow-app-primary/20">
                             <div className="w-4 h-4 bg-white rounded-sm rotate-45" />
                         </div>
-                        <span className="text-lg font-medium tracking-normal">Rent Tracker Pro</span>
+                        <span className="text-lg font-medium">Rent Tracker Pro</span>
                     </motion.div>
 
                     <div className="space-y-4">
@@ -118,7 +118,7 @@ export default function RegisterPage() {
                 >
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div className="space-y-2">
-                            <h1 className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark">
+                            <h1 className="text-3xl sm:text-4xl font-medium text-app-surface-onLight dark:text-app-surface-onDark">
                                 Yeni Hesap Oluştur.
                             </h1>
                             <p className="text-app-light-muted dark:text-app-dark-muted">
@@ -135,7 +135,7 @@ export default function RegisterPage() {
                             {/* Name */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
+                                    "text-xs font-medium uppercase transition-colors ml-1",
                                     errors.name ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Ad </label>
                                 <input
@@ -156,7 +156,7 @@ export default function RegisterPage() {
                             {/* Surname */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
+                                    "text-xs font-medium uppercase transition-colors ml-1",
                                     errors.surname ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Soyad </label>
                                 <input
@@ -177,7 +177,7 @@ export default function RegisterPage() {
                             {/* Email */}
                             <div className="space-y-2 md:col-span-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
+                                    "text-xs font-medium uppercase transition-colors ml-1",
                                     errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> E-posta Adresi </label>
                                 <div className="relative">
@@ -204,7 +204,7 @@ export default function RegisterPage() {
 
                             {/* Phone */}
                             <div className="space-y-2 md:col-span-2">
-                                <label className="text-xs font-medium uppercase tracking-normal text-app-light-subtle dark:text-app-dark-subtle ml-1"> Telefon (Opsiyonel) </label>
+                                <label className="text-xs font-medium uppercase text-app-light-subtle dark:text-app-dark-subtle ml-1"> Telefon (Opsiyonel) </label>
                                 <div className="relative">
                                     <input
                                         {...register('phone')}
@@ -229,7 +229,7 @@ export default function RegisterPage() {
                             {/* Password */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
+                                    "text-xs font-medium uppercase transition-colors ml-1",
                                     errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Şifre </label>
                                 <div className="relative">
@@ -263,7 +263,7 @@ export default function RegisterPage() {
                             {/* Confirm Password */}
                             <div className="space-y-2">
                                 <label className={cn(
-                                    "text-xs font-medium uppercase tracking-normal transition-colors ml-1",
+                                    "text-xs font-medium uppercase transition-colors ml-1",
                                     errors.confirmPassword ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                 )}> Şifre Tekrar </label>
                                 <input

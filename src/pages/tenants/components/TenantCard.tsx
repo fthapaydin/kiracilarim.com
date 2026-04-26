@@ -86,7 +86,7 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                         {/* Rent */}
                         <div className="flex-1">
                             <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Aylık Kira</p>
-                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 tracking-normal">{formatCurrency(rentAmount)}</p>
+                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5">{formatCurrency(rentAmount)}</p>
                         </div>
 
                         <div className="w-[1px] h-8 bg-app-light-border dark:bg-white/5 mx-3" />
@@ -95,7 +95,7 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                         <div className="flex-[1.2] flex items-center gap-2">
                             <div className="flex-1 min-w-0">
                                 <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Ödeme Dönemi</p>
-                                <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate tracking-normal">
+                                <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate">
                                     {paidMonths}/{totalMonths} Ay
                                 </p>
                             </div>
@@ -122,7 +122,7 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                         {/* Property Type */}
                         <div className="flex-1">
                             <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Mülk Tipi</p>
-                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate tracking-normal">{isBusiness ? 'İşyeri' : 'Konut'}</p>
+                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate">{isBusiness ? 'İşyeri' : 'Konut'}</p>
                         </div>
                     </div>
                 </div>

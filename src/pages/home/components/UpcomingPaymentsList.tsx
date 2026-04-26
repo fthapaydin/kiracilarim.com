@@ -61,7 +61,7 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                             <div className="text-right">
                                 <p className="text-sm font-medium text-app-surface-onLight dark:text-white">{formatCurrency(payment.amount)}</p>
                                 <div className={cn(
-                                    "mt-1 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-normal",
+                                    "mt-1 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase",
                                     isUrgent ? "bg-red-400/10 text-red-400" : "bg-app-light-variant dark:bg-white/5 text-app-light-muted dark:text-white/40"
                                 )}>
                                     {payment.days_until_due} GÜN KALDI
@@ -72,7 +72,7 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                 })}
             </div>
             <div className="p-4 pt-0 mt-auto">
-                <button className="w-full py-3 rounded-xl bg-app-light-variant dark:bg-white/5 text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase tracking-normal hover:bg-app-light-border dark:hover:bg-white/10 hover:text-app-surface-onLight dark:hover:text-white transition-all flex items-center justify-center gap-2 group">
+                <button className="w-full py-3 rounded-xl bg-app-light-variant dark:bg-white/5 text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase hover:bg-app-light-border dark:hover:bg-white/10 hover:text-app-surface-onLight dark:hover:text-white transition-all flex items-center justify-center gap-2 group">
                     Tümünü Gör <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
             </div>

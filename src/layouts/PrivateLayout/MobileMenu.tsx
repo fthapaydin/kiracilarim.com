@@ -48,8 +48,8 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, ha
                                     />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-xl font-medium tracking-normal text-app-surface-onLight dark:text-white">Kiranet</span>
-                                    <span className="text-[10px] text-app-light-muted dark:text-white/30 font-medium uppercase tracking-normal">Mülk Yönetimi</span>
+                                    <span className="text-xl font-medium text-app-surface-onLight dark:text-white">Kiranet</span>
+                                    <span className="text-[10px] text-app-light-muted dark:text-white/30 font-medium uppercase">Mülk Yönetimi</span>
                                 </div>
                             </div>
                             <button 

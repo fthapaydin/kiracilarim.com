@@ -54,7 +54,7 @@ export const SubscriptionHeader: React.FC<SubscriptionHeaderProps> = ({ subscrip
                                     {subscription.plan_name}
                                 </h2>
                                 <span className={cn(
-                                    "text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-full",
+                                    "text-[10px] uppercase font-bold px-2 py-0.5 rounded-full",
                                     isActive
                                         ? "bg-emerald-500/10 text-emerald-500"
                                         : "bg-red-500/10 text-red-500"
@@ -87,7 +87,7 @@ const QuotaItem = ({ label, value, max }: { label: string; value: number; max: n
 
     return (
         <div className="bg-white/50 dark:bg-[#0F1117]/50 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-2xl px-4 py-3 min-w-[140px]">
-            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase tracking-widest mb-1">
+            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase mb-1">
                 {label} Limitİ
             </p>
             <div className="flex items-end justify-between gap-4 mb-2">

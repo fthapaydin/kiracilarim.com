@@ -31,7 +31,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ plan, isCurrent, onPur
         )}>
             {/* Popular Badge */}
             {isPremium && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-app-primary to-app-primary-muted text-white text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full flex items-center gap-1 shadow-md">
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-app-primary to-app-primary-muted text-white text-[10px] font-bold uppercase py-1 px-3 rounded-full flex items-center gap-1 shadow-md">
                     <Star className="w-3 h-3 fill-white/80" />
                     En Çok Tercih Edilen
                 </div>

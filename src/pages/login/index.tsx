@@ -103,11 +103,11 @@ export default function LoginPage() {
 
                         {/* Branding Text - High Contrast White */}
                         <div className="flex flex-col justify-center">
-                            <h1 className="text-4xl font-medium tracking-normal text-white mb-0.5">
+                            <h1 className="text-4xl font-medium text-white mb-0.5">
                                 Kiranet
                             </h1>
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] uppercase text-white/50 font-medium tracking-normal">
+                                <span className="text-[10px] uppercase text-white/50 font-medium">
                                     Mülk Yönetimi
                                 </span>
                             </div>
@@ -173,7 +173,7 @@ export default function LoginPage() {
                     <div className="space-y-3">
                         <motion.h1
                             layout
-                            className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark"
+                            className="text-3xl sm:text-4xl font-medium text-app-surface-onLight dark:text-app-surface-onDark"
                         >
                             {isLogin ? 'Tekrar Merhaba.' : 'Yeni Hesap Oluştur.'}
                         </motion.h1>
@@ -218,7 +218,7 @@ export default function LoginPage() {
                                     transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                                 />
                             )}
-                            <span className="relative z-10 font-medium tracking-normal">Kayıt Ol</span>
+                            <span className="relative z-10 font-medium">Kayıt Ol</span>
                         </button>
                     </div>
 
@@ -261,7 +261,7 @@ export default function LoginPage() {
                                         {/* Email */}
                                         <div className="space-y-2.5">
                                             <label className={cn(
-                                                "text-xs font-medium uppercase tracking-normal ml-1 transition-colors",
+                                                "text-xs font-medium uppercase ml-1 transition-colors",
                                                 loginForm.formState.errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                             )}>E-posta</label>
                                             <div className="relative group">
@@ -291,7 +291,7 @@ export default function LoginPage() {
                                         <div className="space-y-2.5">
                                             <div className="flex items-center justify-between ml-1">
                                                 <label className={cn(
-                                                    "text-xs font-medium uppercase tracking-normal transition-colors",
+                                                    "text-xs font-medium uppercase transition-colors",
                                                     loginForm.formState.errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
                                                 )}>Şifre</label>
                                                 <Link to="/forgot-password" className="text-xs text-app-primary hover:underline font-medium">Şifremi Unuttum?</Link>

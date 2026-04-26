@@ -93,9 +93,9 @@ export default function ForgotPasswordPage() {
                             <div className="w-10 h-10 bg-[#1DA1F2] rounded-xl flex items-center justify-center shadow-lg shadow-[#1DA1F2]/20">
                                 <KeySquare className="w-6 h-6 text-white" />
                             </div>
-                            <span className="text-2xl font-medium tracking-normal">Kiranet</span>
+                            <span className="text-2xl font-medium">Kiranet</span>
                         </div>
-                        <h2 className="text-5xl font-medium leading-[1.1] mb-6 tracking-normal">
+                        <h2 className="text-5xl font-medium leading-[1.1] mb-6">
                             Erişimi <br /> <span className="text-[#1DA1F2]">Yeniden</span> Sağlayın.
                         </h2>
                         <p className="text-lg text-white/50 max-w-md leading-relaxed font-light">
@@ -129,7 +129,7 @@ export default function ForgotPasswordPage() {
                         </Link>
                         <motion.h1
                             layout
-                            className="text-3xl sm:text-4xl font-medium tracking-normal text-app-surface-onLight dark:text-app-surface-onDark"
+                            className="text-3xl sm:text-4xl font-medium text-app-surface-onLight dark:text-app-surface-onDark"
                         >
                             {step === 'email' ? 'Şifremi Unuttum' : 'Yeni Şifre Belirle'}
                         </motion.h1>
@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
                                 >
                                     <div className="space-y-6">
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">E-posta</label>
+                                            <label className="text-xs font-medium uppercase ml-1 text-app-light-subtle dark:text-app-dark-subtle">E-posta</label>
                                             <div className="relative group">
                                                 <input
                                                     {...emailForm.register('email')}
@@ -218,7 +218,7 @@ export default function ForgotPasswordPage() {
                                     <div className="space-y-5">
                                         {/* Verification Code */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Doğrulama Kodu</label>
+                                            <label className="text-xs font-medium uppercase ml-1 text-app-light-subtle dark:text-app-dark-subtle">Doğrulama Kodu</label>
                                             <input
                                                 {...resetForm.register('code')}
                                                 type="text"
@@ -230,7 +230,7 @@ export default function ForgotPasswordPage() {
 
                                         {/* New Password */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre</label>
+                                            <label className="text-xs font-medium uppercase ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre</label>
                                             <div className="relative group">
                                                 <input
                                                     {...resetForm.register('password')}
@@ -246,7 +246,7 @@ export default function ForgotPasswordPage() {
 
                                         {/* Confirm New Password */}
                                         <div className="space-y-2.5">
-                                            <label className="text-xs font-medium uppercase tracking-normal ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre Tekrar</label>
+                                            <label className="text-xs font-medium uppercase ml-1 text-app-light-subtle dark:text-app-dark-subtle">Yeni Şifre Tekrar</label>
                                             <div className="relative group">
                                                 <input
                                                     {...resetForm.register('confirmPassword')}

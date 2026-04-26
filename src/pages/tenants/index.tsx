@@ -79,7 +79,7 @@ export default function TenantsPage() {
                                     transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                                 />
                             )}
-                            <span className="relative z-10 tracking-normal">{tab === 'active' ? 'Aktif' : 'Arşiv'}</span>
+                            <span className="relative z-10">{tab === 'active' ? 'Aktif' : 'Arşiv'}</span>
                         </button>
                     ))}
                 </div>
@@ -126,7 +126,7 @@ export default function TenantsPage() {
                             className="col-span-full py-20 text-center flex flex-col items-center gap-4 text-app-light-muted dark:text-white/20"
                         >
                             <Users2 className="w-12 h-12 opacity-50" />
-                            <p className="text-sm font-medium tracking-normal">Kiracı bulunamadı</p>
+                            <p className="text-sm font-medium">Kiracı bulunamadı</p>
                         </motion.div>
                     ) : filteredTenants.map((tenant, i) => (
                         <TenantCard key={`${tenant.tenant_id}-${i}`} tenant={tenant} index={i} />

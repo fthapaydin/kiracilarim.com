@@ -44,7 +44,7 @@ export const CollectionTrendChart = ({ monthlyIncomeReport }: CollectionTrendCha
                                     className="w-4 bg-[#1DA1F2] rounded-t-lg relative z-10"
                                 />
                             </div>
-                            <span className="text-[10px] text-app-light-muted dark:text-white/20 font-bold uppercase tracking-normal">
+                            <span className="text-[10px] text-app-light-muted dark:text-white/20 font-bold uppercase">
                                 {report.month_name.substring(0, 3)}
                             </span>
                         </div>

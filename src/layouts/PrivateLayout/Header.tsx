@@ -75,7 +75,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                             <React.Fragment key={i}>
                                 {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
                                 <h1 className={cn(
-                                    "text-[19px] font-medium tracking-normal",
+                                    "text-[19px] font-medium",
                                     i === breadcrumbs.length - 1
                                         ? "text-app-surface-onLight dark:text-white"
                                         : "text-app-light-muted dark:text-white/40"

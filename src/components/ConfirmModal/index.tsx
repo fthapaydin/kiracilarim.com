@@ -62,7 +62,7 @@ export function ConfirmModal({
                         >
                             <div className="p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h3 className="text-xl font-bold text-app-surface-onLight dark:text-white tracking-tight">
+                                    <h3 className="text-xl font-bold text-app-surface-onLight dark:text-white">
                                         {title}
                                     </h3>
                                     <button

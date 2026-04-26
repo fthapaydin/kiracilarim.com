@@ -83,78 +83,113 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
     const decPart = price.toFixed(2).split('.')[1];
 
     const features = [
-        { label: plan.max_tenants === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true, Icon: Users },
-        { label: plan.max_files === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true, Icon: FolderOpen },
-        { label: 'Gelişmiş Raporlama', included: plan.can_generate_reports, Icon: BarChart3 },
-        { label: 'Bildirim Sistemi', included: plan.can_receive_notifications, Icon: Bell },
-        { label: 'Reklamsız Deneyim', included: !plan.show_ads, Icon: Shield },
+        { label: plan.max_tenants === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
+        { label: plan.max_files === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
+        { label: 'Gelişmiş Raporlama', included: plan.can_generate_reports },
+        { label: 'Bildirim Sistemi', included: plan.can_receive_notifications },
+        { label: 'Reklamsız Deneyim', included: !plan.show_ads },
     ];
 
     return (
         <div className={cn(
-            "relative flex flex-col bg-white dark:bg-[#161922] border rounded-2xl p-5 transition-all duration-200",
-            isCurrent
-                ? "border-app-primary/25 dark:border-app-primary/20"
-                : "border-app-light-border dark:border-white/[0.06] hover:border-black/15 dark:hover:border-white/10"
+            "relative flex flex-col rounded-2xl border transition-all duration-200 overflow-hidden",
+            isPopular
+                ? "bg-white dark:bg-[#161922] border-app-primary/30 dark:border-app-primary/25 shadow-lg shadow-app-primary/5"
+                : isCurrent
+                    ? "bg-white dark:bg-[#161922] border-app-primary/25 dark:border-app-primary/20"
+                    : "bg-white dark:bg-[#161922] border-app-light-border dark:border-white/[0.06] hover:border-black/15 dark:hover:border-white/10"
         )}>
-            {/* Badge */}
-            {(isPopular && !isCurrent) && (
-                <div className="absolute -top-px left-5 right-5 h-px bg-app-primary/60 rounded-full" />
-            )}
+            {/* Top accent line for popular */}
+            {isPopular && <div className="h-0.5 w-full bg-app-primary" />}
+
+            {/* Badge — inside card, top-right corner */}
             {isPopular && !isCurrent && (
-                <div className="absolute -top-3 left-4 flex items-center gap-1 bg-app-primary text-white text-[10px] font-medium tracking-widest uppercase px-2.5 py-0.5 rounded-full">
+                <div className="absolute top-4 right-4 flex items-center gap-1 bg-app-primary/10 text-app-primary text-[10px] font-medium uppercase px-2.5 py-1 rounded-full border border-app-primary/20">
                     <Sparkles className="w-2.5 h-2.5" />
                     Popüler
                 </div>
             )}
             {isCurrent && (
-                <div className="absolute -top-3 left-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-medium tracking-widest uppercase px-2.5 py-0.5 rounded-full">
+                <div className="absolute top-4 right-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-medium uppercase px-2.5 py-1 rounded-full">
                     <Check className="w-2.5 h-2.5" />
-                    Aktif Plan
+                    Aktif
                 </div>
             )}
 
-            {/* Name + Price */}
-            <div className="mb-4 pt-1">
-                <p className="text-xs font-medium text-app-light-muted dark:text-white/30 uppercase tracking-widest mb-3">
+            {/* Header */}
+            <div className="px-6 pt-6 pb-5">
+                <p className="text-[11px] font-medium text-app-light-muted dark:text-white/30 uppercase mb-4">
                     {plan.name}
                 </p>
-                <div className="flex items-baseline gap-0.5">
-                    <span className="text-3xl font-semibold text-app-surface-onLight dark:text-white tracking-tight leading-none">
-                        ₺{intPart}
+                {/* Price — large, anchored left */}
+                <div className="flex items-start gap-1">
+                    <span className="text-sm font-medium text-app-light-muted dark:text-white/40 mt-2.5">₺</span>
+                    <span className={cn(
+                        "text-5xl font-semibold leading-none",
+                        isPopular ? "text-app-primary" : "text-app-surface-onLight dark:text-white"
+                    )}>
+                        {intPart}
                     </span>
-                    <span className="text-base text-app-light-muted dark:text-white/40 leading-none mb-0.5">
-                        .{decPart}
-                    </span>
-                    <span className="text-sm text-app-light-muted dark:text-white/30 ml-1">
-                        / {plan.duration_unit === 'month' ? 'ay' : 'yıl'}
-                    </span>
+                    <div className="flex flex-col mt-2">
+                        <span className="text-base text-app-light-muted dark:text-white/40 leading-none">.{decPart}</span>
+                        <span className="text-xs text-app-light-muted dark:text-white/30 leading-none mt-1.5">
+                            / {plan.duration_unit === 'month' ? 'ay' : 'yıl'}
+                        </span>
+                    </div>
                 </div>
+                {plan.duration_unit === 'year' && (
+                    <p className="text-xs text-app-light-muted dark:text-white/30 mt-2">
+                        ≈ ₺{(price / 12).toFixed(2)} / ay
+                    </p>
+                )}
             </div>
 
             {/* Divider */}
-            <div className="h-px bg-app-light-border dark:bg-white/[0.04] mb-4" />
+            <div className="h-px bg-app-light-border dark:bg-white/[0.04] mx-6" />
 
             {/* Features */}
-            <div className="flex-1 space-y-3 mb-5">
+            <div className="flex-1 px-6 py-5 space-y-3">
                 {features.map((f, i) => (
-                    <FeatureRow key={i} label={f.label} included={f.included} />
+                    <div key={i} className="flex items-center gap-3">
+                        <div className={cn(
+                            "w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0",
+                            f.included
+                                ? isPopular
+                                    ? "bg-app-primary/10 text-app-primary"
+                                    : "bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
+                                : "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/20"
+                        )}>
+                            {f.included ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+                        </div>
+                        <span className={cn(
+                            "text-sm",
+                            f.included
+                                ? "text-app-surface-onLight dark:text-white/80"
+                                : "text-app-light-muted dark:text-white/20 line-through"
+                        )}>
+                            {f.label}
+                        </span>
+                    </div>
                 ))}
             </div>
 
             {/* CTA */}
-            <button
-                onClick={onPurchase}
-                disabled={isCurrent}
-                className={cn(
-                    "w-full py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2",
-                    isCurrent
-                        ? "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/25 cursor-default"
-                        : "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.98]"
-                )}
-            >
-                {isCurrent ? 'Mevcut Plan' : <>Planı Seç <ArrowRight className="w-3.5 h-3.5" /></>}
-            </button>
+            <div className="px-6 pb-6">
+                <button
+                    onClick={onPurchase}
+                    disabled={isCurrent}
+                    className={cn(
+                        "w-full py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2",
+                        isCurrent
+                            ? "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/25 cursor-default"
+                            : isPopular
+                                ? "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.98] shadow-md shadow-app-primary/20"
+                                : "bg-black/[0.04] dark:bg-white/[0.06] text-app-surface-onLight dark:text-white hover:bg-black/[0.07] dark:hover:bg-white/[0.09] active:scale-[0.98]"
+                    )}
+                >
+                    {isCurrent ? 'Mevcut Plan' : <>Planı Seç <ArrowRight className="w-3.5 h-3.5" /></>}
+                </button>
+            </div>
         </div>
     );
 }
@@ -214,7 +249,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
             "border-l border-black/[0.08] dark:border-white/[0.08]",
             "pt-6 px-3"
         )}>
-            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">
+            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">
                 Aboneliğim
             </p>
 
@@ -232,7 +267,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                                 {sub.plan_name}
                             </p>
                             <span className={cn(
-                                "mt-0.5 text-[10px] font-medium uppercase tracking-widest px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0",
+                                "mt-0.5 text-[10px] font-medium uppercase px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0",
                                 isActive
                                     ? "bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
                                     : "bg-red-500/10 text-red-500"
@@ -245,7 +280,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                     <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
 
                     {/* Dates */}
-                    <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-2">
+                    <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-2">
                         Süre
                     </p>
                     <div className="px-4 space-y-3 mb-4">
@@ -269,7 +304,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                     {(tenantsQuota || filesQuota) && (
                         <>
                             <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
-                            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">
+                            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">
                                 Kullanım
                             </p>
                             <div className="px-4 space-y-4">

@@ -102,8 +102,8 @@ export default function HomePage() {
                                 <PieChart className="w-6 h-6" />
                             </div>
                             <div>
-                                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase tracking-normal">Doluluk Oranı</p>
-                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white tracking-normal">%{Math.round((stats?.tenant_overview.active || 0) / (stats?.tenant_overview.total || 1) * 100)}</h4>
+                                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase">Doluluk Oranı</p>
+                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">%{Math.round((stats?.tenant_overview.active || 0) / (stats?.tenant_overview.total || 1) * 100)}</h4>
                             </div>
                         </div>
                         <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none">
@@ -111,8 +111,8 @@ export default function HomePage() {
                                 <Activity className="w-6 h-6" />
                             </div>
                             <div>
-                                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase tracking-normal">Bekleyen Bakiye</p>
-                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white tracking-normal">{formatCurrency(stats?.financial_metrics.outstanding_balance || 0)}</h4>
+                                <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase">Bekleyen Bakiye</p>
+                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats?.financial_metrics.outstanding_balance || 0)}</h4>
                             </div>
                         </div>
                     </div>

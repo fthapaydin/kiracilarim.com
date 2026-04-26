@@ -54,8 +54,8 @@ const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, ico
 
 const MobileInfoRow = ({ label, value }: { label: string, value: string | number }) => (
     <div className="flex items-center justify-between group py-1 pb-3 last:pb-0">
-        <span className="text-sm text-app-light-muted dark:text-white/40 font-medium tracking-normal">{label}</span>
-        <span className="text-sm font-medium text-app-surface-onLight dark:text-white tracking-normal text-right">{value}</span>
+        <span className="text-sm text-app-light-muted dark:text-white/40 font-medium">{label}</span>
+        <span className="text-sm font-medium text-app-surface-onLight dark:text-white text-right">{value}</span>
     </div>
 );
 
@@ -653,7 +653,7 @@ export default function TenantDetailPage() {
                             ) : (
                                 <div className="mt-16 text-app-light-muted dark:text-white/20 flex flex-col items-center text-center gap-4">
                                     <FileText className="w-10 h-10 opacity-20" />
-                                    <p className="text-sm opacity-50 tracking-normal">Henüz dosya yüklenmemiş</p>
+                                    <p className="text-sm opacity-50">Henüz dosya yüklenmemiş</p>
                                 </div>
                             )}
                         </div>
@@ -674,7 +674,7 @@ export default function TenantDetailPage() {
                         "border-l border-black/[0.08] dark:border-white/[0.08]",
                         "pt-6 px-3"
                     )}>
-                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">Kiracı Detayı</p>
+                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Kiracı Detayı</p>
 
                         {/* ── Action Buttons ───────────────────────── */}
                         <div className="px-2 mb-4 space-y-1">
@@ -683,7 +683,7 @@ export default function TenantDetailPage() {
                                 className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-200 text-left"
                             >
                                 <LiaUserEditSolid className="w-[22px] h-[22px] flex-shrink-0" />
-                                <span className="font-normal tracking-normal">Düzenle</span>
+                                <span className="font-normal">Düzenle</span>
                             </button>
                             <button
                                 onClick={handleArchiveTenant}
@@ -702,7 +702,7 @@ export default function TenantDetailPage() {
                                         ? <RefreshCcw className="w-[22px] h-[22px] flex-shrink-0" />
                                         : <Archive className="w-[22px] h-[22px] flex-shrink-0" />
                                 }
-                                <span className="font-normal tracking-normal">{tenant.is_archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
+                                <span className="font-normal">{tenant.is_archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
                             </button>
                             <button
                                 onClick={handleDeleteTenant}
@@ -716,12 +716,12 @@ export default function TenantDetailPage() {
                                     ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" />
                                     : <Trash2 className="w-[22px] h-[22px] flex-shrink-0" />
                                 }
-                                <span className="font-normal tracking-normal">Sil</span>
+                                <span className="font-normal">Sil</span>
                             </button>
                         </div>
 
                         <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
-                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest px-3 mb-3">Görünüm</p>
+                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Görünüm</p>
                         <nav className="space-y-0.5">
                             {([
                                 { id: 'info', label: 'Bilgiler', icon: Info, count: undefined },
@@ -749,7 +749,7 @@ export default function TenantDetailPage() {
                                                 />
                                             )}
                                         </div>
-                                        <span className={cn("flex-1 tracking-normal", isActive ? "font-medium" : "font-normal")}>
+                                        <span className={cn("flex-1", isActive ? "font-medium" : "font-normal")}>
                                             {tab.label}
                                         </span>
                                         {tab.count !== undefined && (

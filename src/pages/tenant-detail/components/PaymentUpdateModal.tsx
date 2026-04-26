@@ -17,7 +17,7 @@ interface PaymentUpdateModalProps {
 const PanelHeader = ({ month, onClose }: { month: number; onClose: () => void }) => (
     <div className="flex items-start justify-between mb-8">
         <div>
-            <p className="text-[10px] font-medium uppercase tracking-widest text-app-light-muted dark:text-white/30 mb-1">
+            <p className="text-[10px] font-medium uppercase text-app-light-muted dark:text-white/30 mb-1">
                 Ödeme Güncelleme
             </p>
             <h3 className="text-xl font-medium text-app-surface-onLight dark:text-white">
@@ -42,7 +42,7 @@ interface StatusToggleProps {
 
 const StatusToggle = ({ isPaid, onSetPaid, onSetUnpaid }: StatusToggleProps) => (
     <div className="space-y-2">
-        <label className="text-[10px] font-medium uppercase tracking-widest text-app-light-muted dark:text-white/20 ml-1">
+        <label className="text-[10px] font-medium uppercase text-app-light-muted dark:text-white/20 ml-1">
             Ödeme Durumu
         </label>
         <div className="mt-2 flex p-1 bg-app-light-variant dark:bg-white/5 rounded-2xl border border-app-light-border dark:border-white/5">
@@ -80,7 +80,7 @@ interface AmountInputProps {
 
 const AmountInput = ({ value, onChange }: AmountInputProps) => (
     <div className="space-y-2">
-        <label className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase tracking-widest ml-1">
+        <label className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase ml-1">
             Tahsil Edilen Tutar
         </label>
         <div className="mt-2 relative">
