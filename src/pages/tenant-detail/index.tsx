@@ -647,7 +647,7 @@ export default function TenantDetailPage() {
                             ) : (
                                 <div className="mt-16 text-app-light-muted dark:text-white/20 flex flex-col items-center text-center gap-4">
                                     <FileText className="w-10 h-10 opacity-20" />
-                                    <p className="text-sm font-medium italic opacity-50 tracking-normal">Henüz dosya yüklenmemiş</p>
+                                    <p className="text-sm opacity-50 tracking-normal">Henüz dosya yüklenmemiş</p>
                                 </div>
                             )}
                         </div>
