@@ -36,6 +36,7 @@ import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { formatCurrency, formatDate } from '@/utils/format';
 import { formatPhoneNumber } from '@/lib/utils';
 import { DetailStatCard, DetailStatCardSkeleton } from './components/DetailStatCard';
+import { getPropertyType } from '@/utils/property';
 
 // Local Components for Mobile Parity
 const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, icon: LucideIcon, children: React.ReactNode }) => (
@@ -357,10 +358,10 @@ export default function TenantDetailPage() {
                         />
                         <DetailStatCard
                             label="Mülk Tipi"
-                            value="Daire"
-                            icon={Layout}
-                            iconColor="text-sky-400"
-                            iconBg="bg-sky-400/10"
+                            value={getPropertyType(tenant.type).label}
+                            icon={getPropertyType(tenant.type).icon}
+                            iconColor={getPropertyType(tenant.type).color}
+                            iconBg={getPropertyType(tenant.type).bg}
                             index={2}
                         />
                     </>
