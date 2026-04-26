@@ -12,6 +12,7 @@ import { Tenant } from './types';
 import { TenantCard } from './components/TenantCard';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { useQuery } from '@tanstack/react-query';
+import { TenantCardSkeleton } from './components/TenantCardSkeleton';
 
 export default function TenantsPage() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -46,14 +47,6 @@ export default function TenantsPage() {
         return matchesTab && matchesSearch;
     });
 
-    if (loading) {
-        return (
-            <div className="h-[80vh] flex flex-col items-center justify-center gap-4">
-                <Loader2 className="w-10 h-10 text-app-primary animate-spin" />
-                <p className="text-app-light-muted dark:text-white/40 text-sm animate-pulse ">Kiracılar Yükleniyor...</p>
-            </div>
-        );
-    }
 
     return (
         <div className="space-y-6 pb-20">
@@ -118,20 +111,24 @@ export default function TenantsPage() {
 
             {/* Tenants Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-2 relative">
-                <AnimatePresence mode="popLayout">
-                    {filteredTenants.length === 0 ? (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="col-span-full py-20 text-center flex flex-col items-center gap-4 text-app-light-muted dark:text-white/20"
-                        >
-                            <Users2 className="w-12 h-12 opacity-50" />
-                            <p className="text-sm font-medium">Kiracı bulunamadı</p>
-                        </motion.div>
-                    ) : filteredTenants.map((tenant, i) => (
-                        <TenantCard key={`${tenant.tenant_id}-${i}`} tenant={tenant} index={i} />
-                    ))}
-                </AnimatePresence>
+                {loading ? (
+                    [...Array(6)].map((_, i) => <TenantCardSkeleton key={i} />)
+                ) : (
+                    <AnimatePresence mode="popLayout">
+                        {filteredTenants.length === 0 ? (
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="col-span-full py-20 text-center flex flex-col items-center gap-4 text-app-light-muted dark:text-white/20"
+                            >
+                                <Users2 className="w-12 h-12 opacity-50" />
+                                <p className="text-sm font-medium">Kiracı bulunamadı</p>
+                            </motion.div>
+                        ) : filteredTenants.map((tenant, i) => (
+                            <TenantCard key={`${tenant.tenant_id}-${i}`} tenant={tenant} index={i} />
+                        ))}
+                    </AnimatePresence>
+                )}
             </div>
 
             <TenantFormModal 

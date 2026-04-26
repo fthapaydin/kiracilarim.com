@@ -97,7 +97,7 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
                 ? "bg-white dark:bg-[#161922] border-app-primary/30 dark:border-app-primary/25 shadow-lg shadow-app-primary/5"
                 : isCurrent
                     ? "bg-white dark:bg-[#161922] border-app-primary/25 dark:border-app-primary/20"
-                    : "bg-white dark:bg-[#161922] border-app-light-border dark:border-white/[0.06] hover:border-black/15 dark:hover:border-white/10"
+                    : "bg-white dark:bg-[#161922] border-app-light-border dark:border-white/6 hover:border-black/15 dark:hover:border-white/10"
         )}>
             {/* Top accent line for popular */}
             {isPopular && <div className="h-0.5 w-full bg-app-primary" />}
@@ -294,7 +294,7 @@ function SubscriptionSidebar({ sub }: { sub: CurrentSubscription | null | undefi
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-app-light-muted dark:text-white/40 flex items-center gap-1.5">
                                     <Calendar className="w-3.5 h-3.5" />
-                                    Yenileme
+                                    Bitiş Tarihi
                                 </span>
                                 <span className="text-sm text-app-surface-onLight dark:text-white">{expiresDate}</span>
                             </div>
@@ -367,6 +367,7 @@ function SidebarSkeleton() {
 export default function SubscriptionPage() {
     const dispatch = useAppDispatch();
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('month');
+    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const { data: currentSub, isLoading: isLoadingCurrent } = useQuery({
         queryKey: ['subscription', 'current'],
@@ -383,6 +384,10 @@ export default function SubscriptionPage() {
         dispatch(setHeaderLoading(isLoadingCurrent || isLoadingPlans));
         return () => { dispatch(resetHeader()); };
     }, [isLoadingCurrent, isLoadingPlans, dispatch]);
+
+    useEffect(() => {
+        setPortalTarget(document.getElementById('right-sidebar-portal'));
+    }, []);
 
     const monthlyPlans = plans.filter(p =>
         p.duration_unit === 'month' || (!p.duration_unit && parseFloat(String(p.price)) < 100)
@@ -439,16 +444,12 @@ export default function SubscriptionPage() {
             </div>
 
             {/* ── Right Sidebar via Portal ── */}
-            {(() => {
-                const portalTarget = document.getElementById('right-sidebar-portal');
-                if (!portalTarget) return null;
-                return createPortal(
-                    isLoadingCurrent
-                        ? <SidebarSkeleton />
-                        : <SubscriptionSidebar sub={currentSub} />,
-                    portalTarget
-                );
-            })()}
+            {portalTarget && createPortal(
+                isLoadingCurrent
+                    ? <SidebarSkeleton />
+                    : <SubscriptionSidebar sub={currentSub} />,
+                portalTarget
+            )}
         </>
     );
 }

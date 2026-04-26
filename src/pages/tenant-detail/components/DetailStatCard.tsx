@@ -65,3 +65,13 @@ export const DetailStatCard = ({
         </motion.div>
     );
 };
+
+export const DetailStatCardSkeleton = () => (
+    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex flex-col items-center justify-center gap-3 text-center shadow-sm dark:shadow-none animate-pulse">
+        <div className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/[0.06]" />
+        <div className="space-y-2 flex flex-col items-center w-full">
+            <div className="h-5 w-16 rounded bg-black/5 dark:bg-white/[0.06]" />
+            <div className="h-2 w-20 rounded bg-black/5 dark:bg-white/[0.04]" />
+        </div>
+    </div>
+);
