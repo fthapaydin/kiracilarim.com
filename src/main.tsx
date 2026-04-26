@@ -9,6 +9,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 
 import { ThemeProvider } from './components/ThemeProvider';
+import { ToastContainer } from './components/Toast';
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 
@@ -17,6 +18,7 @@ root!.render(
     <Provider store={store}>
       <PersistGate persistor={persistor} loading={null}>
         <ThemeProvider>
+          <ToastContainer />
           <RouterProvider router={router} />
         </ThemeProvider>
       </PersistGate>

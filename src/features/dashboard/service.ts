@@ -23,6 +23,11 @@ export const dashboardService = {
         return data.payload || data.data || data;
     },
 
+    createTenant: async (data: object) => {
+        const response = await apiClient.post('/tenant', data);
+        return response.data;
+    },
+
     updatePaymentStatus: async (id: number | string, isPaid: boolean, paidAmount?: number, paymentDate?: string) => {
         const response = await apiClient.put(`/payment/${id}`, {
             is_paid: isPaid,

@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Loader2, X, Home, Briefcase, Calendar,
     User, FileText, MessageSquare
 } from 'lucide-react';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
-import { Tenant } from '@/types/tenant';
 import { dashboardService } from '@/features/dashboard/service';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Tenant } from '@/types/tenant';
+import { useToast } from '../Toast';
+import { formatNumericInput, parseNumericInput } from '@/utils/format';
 
-interface EditTenantModalProps {
+interface TenantFormModalProps {
     isOpen: boolean;
     onClose: () => void;
-    tenant: Tenant;
+    initialData?: Tenant;
 }
 
 type TenantType = 1 | 2;
@@ -49,57 +51,108 @@ const inputBase =
 
 // ─── Main Modal ─────────────────────────────────────────────────────────────
 
-export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProps) {
+export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModalProps) {
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
+    const isEdit = !!initialData;
 
-    const [type, setType] = useState<TenantType>((tenant.type as TenantType) ?? 1);
-    const [name, setName] = useState(tenant.tenant_name);
-    const [surname, setSurname] = useState(tenant.tenant_surname);
-    const [phone, setPhone] = useState(formatPhoneNumber(tenant.tenant_phone ?? ''));
-    const [address, setAddress] = useState(tenant.tenant_address ?? '');
-    const [rentAmount, setRentAmount] = useState(String(tenant.rent_amount));
-    const [depositAmount, setDepositAmount] = useState(String(tenant.deposit_amount));
-    const [contractDuration, setContractDuration] = useState(String(tenant.contract_duration));
-    const [startDate, setStartDate] = useState(tenant.start_date.split('T')[0]);
-    const [description, setDescription] = useState(tenant.description ?? '');
-    const [error, setError] = useState<string | null>(null);
+    const [type, setType] = useState<TenantType>(1);
+    const [name, setName] = useState('');
+    const [surname, setSurname] = useState('');
+    const [phone, setPhone] = useState('');
+    const [address, setAddress] = useState('');
+    const [rentAmount, setRentAmount] = useState('');
+    const [depositAmount, setDepositAmount] = useState('');
+    const [contractDuration, setContractDuration] = useState('');
+    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+    const [description, setDescription] = useState('');
+
+    useEffect(() => {
+        if (isOpen) {
+            if (initialData) {
+                setType((initialData.type as TenantType) ?? 1);
+                setName(initialData.tenant_name || '');
+                setSurname(initialData.tenant_surname || '');
+                setPhone(initialData.tenant_phone ? formatPhoneNumber(initialData.tenant_phone) : '');
+                setAddress(initialData.tenant_address || '');
+                setRentAmount(formatNumericInput(initialData.rent_amount || ''));
+                setDepositAmount(formatNumericInput(initialData.deposit_amount || ''));
+                setContractDuration(String(initialData.contract_duration || ''));
+                setStartDate(initialData.start_date ? new Date(initialData.start_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+                setDescription(initialData.description && initialData.description !== '-' ? initialData.description : '');
+            } else {
+                setType(1);
+                setName('');
+                setSurname('');
+                setPhone('');
+                setAddress('');
+                setRentAmount('');
+                setDepositAmount('');
+                setContractDuration('');
+                setStartDate(new Date().toISOString().split('T')[0]);
+                setDescription('');
+            }
+        }
+    }, [isOpen, initialData]);
 
     const mutation = useMutation({
-        mutationFn: (data: object) => dashboardService.updateTenant(tenant.tenant_id, data),
+        mutationFn: (data: object) => 
+            isEdit 
+                ? dashboardService.updateTenant(initialData!.tenant_id, data)
+                : dashboardService.createTenant(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['tenant', String(tenant.tenant_id)] });
             queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+            if (isEdit) {
+                queryClient.invalidateQueries({ queryKey: ['tenant', String(initialData.tenant_id)] });
+            }
+            
+            showToast(isEdit ? 'Kiracı başarıyla güncellendi.' : 'Yeni kiracı eklendi.', 'success');
             onClose();
         },
-        onError: () => setError('Güncelleme sırasında bir hata oluştu.'),
+        onError: (err: any) => {
+            console.error('Tenant form error:', err);
+            const msg = err?.response?.data?.message || err?.message || 'Bir hata oluştu.';
+            showToast(msg, 'error');
+        },
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
+        
         if (!name.trim() || !surname.trim()) {
-            setError('Ad ve soyad zorunludur.');
+            showToast('Ad ve soyad zorunludur.', 'error');
             return;
         }
-        mutation.mutate({
+        if (!rentAmount || isNaN(Number(rentAmount))) {
+            showToast('Geçerli bir kira bedeli giriniz.', 'error');
+            return;
+        }
+
+        const payload: any = {
             type,
-            tenant_name: name.trim(),
-            tenant_surname: surname.trim(),
-            tenant_phone: cleanPhoneNumber(phone) || null,
-            tenant_address: address.trim() || null,
-            rent_amount: Number(rentAmount),
-            deposit_amount: Number(depositAmount),
-            contract_duration: Number(contractDuration),
+            name: name.trim(),
+            surname: surname.trim(),
+            phone: cleanPhoneNumber(phone) || null,
+            address: address.trim() || null,
+            rent_amount: Number(parseNumericInput(rentAmount)),
+            deposit_amount: Number(parseNumericInput(depositAmount || '0')),
+            contract_duration: Number(contractDuration || 12),
             start_date: startDate,
-            description: description.trim() || null,
-        });
+            description: description.trim() || '-',
+        };
+
+        if (isEdit) {
+            payload.is_archived = initialData!.is_archived;
+        }
+
+        mutation.mutate(payload);
     };
 
     return (
         <AnimatePresence>
             {isOpen && (
                 <>
-                    {/* Backdrop — z-[200] to clear app header */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -108,7 +161,6 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                         className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-md m-0"
                     />
 
-                    {/* Centering wrapper */}
                     <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -117,35 +169,31 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                             transition={{ type: 'spring', duration: 0.45, bounce: 0.2 }}
                             className="w-full max-w-lg pointer-events-auto flex flex-col max-h-[80vh] bg-white dark:bg-[#13151e] border border-app-light-border dark:border-white/[0.08] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden"
                         >
-                            {/* ── Header ─────────────────────────────── */}
                             <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/60 dark:bg-white/[0.02] flex-shrink-0">
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-xl bg-app-primary/10 flex items-center justify-center text-app-primary">
                                         <User className="w-4.5 h-4.5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-base text-app-surface-onLight dark:text-white leading-none">
-                                            Kiracı Düzenle
+                                        <h2 className="text-base font-medium text-app-surface-onLight dark:text-white leading-none">
+                                            {isEdit ? 'Kiracıyı Düzenle' : 'Yeni Kiracı Ekle'}
                                         </h2>
                                         <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5">
-                                            {tenant.tenant_name} {tenant.tenant_surname}
+                                            Kiracı ve sözleşme detaylarını girin
                                         </p>
                                     </div>
                                 </div>
                                 <button
                                     onClick={onClose}
                                     disabled={mutation.isPending}
-                                    className="w-8 h-8 rounded-xl flex items-center justify-center text-app-light-muted dark:text-white/30 hover:bg-app-light-variant dark:hover:bg-white/[0.06] hover:text-app-surface-onLight dark:hover:text-white transition-colors"
+                                    className="cursor-pointer w-8 h-8 rounded-xl flex items-center justify-center text-app-light-muted dark:text-white/30 hover:bg-app-light-variant dark:hover:bg-white/[0.06] hover:text-app-surface-onLight dark:hover:text-white transition-colors"
                                 >
                                     <X className="w-4.5 h-4.5" />
                                 </button>
                             </div>
 
-                            {/* ── Scrollable body ─────────────────────── */}
                             <div className="overflow-y-auto flex-1 min-h-0">
-                                <form id="edit-tenant-form" onSubmit={handleSubmit} className="p-6 space-y-6">
-
-                                    {/* Property Type */}
+                                <form id="tenant-form" onSubmit={handleSubmit} className="p-6 space-y-6">
                                     <div className="flex p-1 bg-app-light-variant dark:bg-white/[0.04] rounded-xl border border-app-light-border dark:border-white/[0.06]">
                                         {([
                                             { label: 'Konut', value: 1 as TenantType, icon: Home },
@@ -168,28 +216,26 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                         ))}
                                     </div>
 
-                                    {/* Personal Info */}
                                     <div>
                                         <SectionTitle icon={User} label="Kişisel Bilgiler" />
                                         <div className="space-y-3">
                                             <div className="grid grid-cols-2 gap-3">
                                                 <Field label="Ad">
-                                                    <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="N/A" />
+                                                    <input className={inputBase} value={name} onChange={e => setName(e.target.value)} placeholder="Örn: Ali" />
                                                 </Field>
                                                 <Field label="Soyad">
-                                                    <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="N/A" />
+                                                    <input className={inputBase} value={surname} onChange={e => setSurname(e.target.value)} placeholder="Örn: Yılmaz" />
                                                 </Field>
                                             </div>
                                             <Field label="Telefon">
                                                 <input className={inputBase} value={phone} onChange={e => setPhone(formatPhoneNumber(e.target.value))} placeholder="0(5XX) XXX XX XX" type="tel" maxLength={16} />
                                             </Field>
                                             <Field label="Adres">
-                                                <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="İstanbul, Türkiye" />
+                                                <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="Mülk adresi veya kiracı adresi" />
                                             </Field>
                                         </div>
                                     </div>
 
-                                    {/* Contract Info */}
                                     <div>
                                         <SectionTitle icon={FileText} label="Sözleşme Bilgileri" />
                                         <div className="space-y-3">
@@ -197,13 +243,26 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                                 <Field label="Aylık Kira (₺)">
                                                     <div className="relative">
                                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
-                                                        <input className={cn(inputBase, 'pl-7')} value={rentAmount} onChange={e => setRentAmount(e.target.value)} placeholder="9000" type="number" min="0" />
+                                                        <input 
+                                                            className={cn(inputBase, 'pl-7')} 
+                                                            value={rentAmount} 
+                                                            onChange={e => setRentAmount(formatNumericInput(e.target.value))} 
+                                                            placeholder="10.000" 
+                                                            type="text" 
+                                                            required 
+                                                        />
                                                     </div>
                                                 </Field>
                                                 <Field label="Depozito (₺)">
                                                     <div className="relative">
                                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-app-light-muted dark:text-white/30">₺</span>
-                                                        <input className={cn(inputBase, 'pl-7')} value={depositAmount} onChange={e => setDepositAmount(e.target.value)} placeholder="9000" type="number" min="0" />
+                                                        <input 
+                                                            className={cn(inputBase, 'pl-7')} 
+                                                            value={depositAmount} 
+                                                            onChange={e => setDepositAmount(formatNumericInput(e.target.value))} 
+                                                            placeholder="10.000" 
+                                                            type="text" 
+                                                        />
                                                     </div>
                                                 </Field>
                                             </div>
@@ -214,14 +273,13 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                                 <Field label="Başlangıç Tarihi">
                                                     <div className="relative">
                                                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-app-light-muted dark:text-white/30 pointer-events-none" />
-                                                        <input className={cn(inputBase, 'pl-8')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" />
+                                                        <input className={cn(inputBase, 'pl-8')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" required />
                                                     </div>
                                                 </Field>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Description */}
                                     <div>
                                         <SectionTitle icon={MessageSquare} label="Notlar" />
                                         <textarea
@@ -231,34 +289,26 @@ export function EditTenantModal({ isOpen, onClose, tenant }: EditTenantModalProp
                                             placeholder="İsteğe bağlı not ekle..."
                                         />
                                     </div>
-
-                                    {/* Error */}
-                                    {error && (
-                                        <div className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 px-4 py-3 rounded-xl">
-                                            {error}
-                                        </div>
-                                    )}
                                 </form>
                             </div>
 
-                            {/* ── Footer ─────────────────────────────── */}
                             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/40 dark:bg-white/[0.01] flex-shrink-0">
                                 <button
                                     type="button"
                                     onClick={onClose}
                                     disabled={mutation.isPending}
-                                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white/60 bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.07] hover:dark:text-white hover:dark:bg-white/[0.07] transition-colors disabled:opacity-50"
+                                    className="cursor-pointer px-5 py-2.5 rounded-xl text-sm font-medium text-app-surface-onLight dark:text-white/60 bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.07] hover:dark:text-white hover:dark:bg-white/[0.07] transition-colors disabled:opacity-50"
                                 >
                                     İptal
                                 </button>
                                 <button
                                     type="submit"
-                                    form="edit-tenant-form"
+                                    form="tenant-form"
                                     disabled={mutation.isPending}
-                                    className="px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 transition-colors flex items-center gap-2 shadow-lg shadow-app-primary/20 disabled:opacity-70"
+                                    className="cursor-pointer px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 transition-colors flex items-center gap-2 shadow-lg shadow-app-primary/20 disabled:opacity-70"
                                 >
                                     {mutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                                    {mutation.isPending ? 'Kaydediliyor...' : 'Güncelle'}
+                                    {mutation.isPending ? 'Kaydediliyor...' : 'Kaydet'}
                                 </button>
                             </div>
                         </motion.div>

@@ -1,9 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { UIState } from "./types";
 
-const initialState: UIState = {
+const initialState: UIState & { toasts: { id: string; message: string; type: 'success' | 'error' }[] } = {
     headerTitle: "",
     showBackButton: false,
+    toasts: [],
 };
 
 const uiSlice = createSlice({
@@ -19,9 +20,15 @@ const uiSlice = createSlice({
         resetHeader: (state) => {
             state.headerTitle = "";
             state.showBackButton = false;
+        },
+        addToast: (state, action: PayloadAction<{ id: string; message: string; type: 'success' | 'error' }>) => {
+            state.toasts.push(action.payload);
+        },
+        removeToast: (state, action: PayloadAction<string>) => {
+            state.toasts = state.toasts.filter(t => t.id !== action.payload);
         }
     },
 });
 
-export const { setHeaderTitle, setShowBackButton, resetHeader } = uiSlice.actions;
+export const { setHeaderTitle, setShowBackButton, resetHeader, addToast, removeToast } = uiSlice.actions;
 export default uiSlice.reducer;

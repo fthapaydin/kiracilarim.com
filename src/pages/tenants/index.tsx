@@ -10,11 +10,13 @@ import { cn } from '@/lib/utils';
 import { dashboardService } from '@/features/dashboard/service';
 import { Tenant } from './types';
 import { TenantCard } from './components/TenantCard';
+import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { useQuery } from '@tanstack/react-query';
 
 export default function TenantsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
     const { 
         data: tenants = [], 
@@ -95,7 +97,10 @@ export default function TenantsPage() {
                         />
                     </div>
 
-                    <button className="flex items-center justify-center gap-2 px-5 py-3 cursor-pointer bg-app-primary text-white rounded-2xl text-[14px] font-medium hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-app-primary/20 flex-shrink-0 group">
+                    <button 
+                        onClick={() => setIsAddModalOpen(true)}
+                        className="flex items-center justify-center gap-2 px-5 py-3 cursor-pointer bg-app-primary text-white rounded-2xl text-[14px] font-medium hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-app-primary/20 flex-shrink-0 group"
+                    >
                         <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
                         <span className="hidden sm:inline-block">Yeni Ekle</span>
                     </button>
@@ -128,6 +133,11 @@ export default function TenantsPage() {
                     ))}
                 </AnimatePresence>
             </div>
+
+            <TenantFormModal 
+                isOpen={isAddModalOpen} 
+                onClose={() => setIsAddModalOpen(false)} 
+            />
         </div>
     );
 }

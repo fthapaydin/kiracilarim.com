@@ -32,7 +32,7 @@ import { Payment, TenantDetail } from './types';
 import { cn } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
-import { EditTenantModal } from './components/EditTenantModal';
+import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { formatCurrency, formatDate } from '@/utils/format';
 import { formatPhoneNumber } from '@/lib/utils';
 import { DetailStatCard } from './components/DetailStatCard';
@@ -783,10 +783,10 @@ export default function TenantDetailPage() {
             />
 
             {/* Edit Tenant Modal */}
-            <EditTenantModal
+            <TenantFormModal
                 isOpen={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
-                tenant={tenant}
+                initialData={tenant || undefined}
             />
         </div>
     );
