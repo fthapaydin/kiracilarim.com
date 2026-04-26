@@ -207,7 +207,7 @@ const TicketDetailPage: React.FC = () => {
                                                 {isAdmin ? <ShieldCheck className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
                                             </div>
                                             <span className={cn(
-                                                "text-[10px] font-bold uppercase tracking-widest",
+                                                "text-[10px] font-bold uppercase",
                                                 isAdmin ? "text-emerald-500" : "text-app-light-muted/40"
                                             )}>
                                                 {isAdmin ? "Destek Ekibi" : "Siz"}
@@ -237,7 +237,7 @@ const TicketDetailPage: React.FC = () => {
                                     </div>
 
                                     {isLastInGroup && (
-                                        <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase tracking-[0.15em]">
+                                        <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase">
                                             {format(new Date(msg.created_at), 'HH:mm', { locale: tr })}
                                         </span>
                                     )}
@@ -289,37 +289,46 @@ const TicketDetailPage: React.FC = () => {
             {/* Right Sidebar Portal */}
             {portalTarget && createPortal(
                 <aside className={cn(
-                    "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+                    "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col transition-all duration-500",
                     "bg-white dark:bg-[#0F1117]",
                     "border-l border-black/[0.08] dark:border-white/[0.08]",
                     "pt-6 px-3"
                 )}>
-                    <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Talep Bilgileri</p>
+                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-4">Talep Bilgileri</p>
 
-                    <div className="px-3 mb-6 space-y-4">
-                        <div className="bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] rounded-2xl p-4 space-y-3">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-[10px] text-app-light-muted/60 dark:text-white/20 uppercase font-bold">Konu</span>
-                                <h3 className="text-[15px] font-bold text-app-surface-onLight dark:text-white">{ticket.subject}</h3>
-                            </div>
-                            <div className="h-px bg-black/[0.05] dark:border-white/[0.05]" />
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-app-light-muted font-medium">Durum</span>
+                    <div className="px-2 mb-6 space-y-0.5">
+                        <div className="px-4 py-3.5 rounded-[20px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] mb-4">
+                            <span className="text-[10px] text-app-light-muted/60 dark:text-white/20 uppercase font-bold tracking-wider block mb-1">Konu</span>
+                            <h3 className="text-[15px] font-bold text-app-surface-onLight dark:text-white leading-snug">{ticket.subject}</h3>
+                        </div>
+
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
+                            <AlertCircle className="w-5 h-5 text-app-light-muted/60" />
+                            <div className="flex-1 flex items-center justify-between">
+                                <span className="text-app-light-muted font-medium">Durum</span>
                                 <StatusBadge status={ticket.status} />
                             </div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-app-light-muted font-medium">Kategori</span>
-                                <span className="text-[11px] font-bold text-app-surface-onLight dark:text-white">{CATEGORY_MAP[ticket.category] || ticket.category}</span>
+                        </div>
+
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
+                            <MessageSquare className="w-5 h-5 text-app-light-muted/60" />
+                            <div className="flex-1 flex items-center justify-between">
+                                <span className="text-app-light-muted font-medium">Kategori</span>
+                                <span className="font-bold text-app-surface-onLight dark:text-white">{CATEGORY_MAP[ticket.category] || ticket.category}</span>
                             </div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-app-light-muted font-medium">Öncelik</span>
-                                <div className="flex items-center gap-1.5">
+                        </div>
+
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
+                            <Clock className="w-5 h-5 text-app-light-muted/60" />
+                            <div className="flex-1 flex items-center justify-between">
+                                <span className="text-app-light-muted font-medium">Öncelik</span>
+                                <div className="flex items-center gap-2">
                                     <div className={cn(
                                         "w-1.5 h-1.5 rounded-full",
                                         ticket.priority === 'high' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
                                             ticket.priority === 'normal' ? 'bg-app-primary' : 'bg-emerald-500'
                                     )} />
-                                    <span className="text-[11px] font-bold text-app-surface-onLight dark:text-white">{PRIORITY_MAP[ticket.priority] || ticket.priority}</span>
+                                    <span className="font-bold text-app-surface-onLight dark:text-white uppercase tracking-wider text-[11px]">{PRIORITY_MAP[ticket.priority] || ticket.priority}</span>
                                 </div>
                             </div>
                         </div>
@@ -327,39 +336,28 @@ const TicketDetailPage: React.FC = () => {
 
                     <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
 
-                    <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">İşlemler</p>
+                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase tracking-[0.2em] px-3 mb-3">İşlemler</p>
                     <div className="px-2 space-y-1">
                         {ticket.status !== 'closed' && (
                             <button
                                 onClick={() => closeMutation.mutate()}
                                 disabled={closeMutation.isPending}
-                                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] text-red-500 hover:bg-red-500/5 transition-all duration-200 text-left group"
+                                className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left"
                             >
-                                <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    {closeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
-                                </div>
-                                <span className="font-bold uppercase tracking-wider">Talebi Kapat</span>
+                                {closeMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <XCircle className="w-5 h-5" />}
+                                <span className="font-normal">Talebi Kapat</span>
                             </button>
                         )}
-                        <button
-                            onClick={() => navigate(PATHS.SUPPORT)}
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] text-app-light-muted hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-200 text-left group"
-                        >
-                            <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <ChevronLeft className="w-4 h-4" />
-                            </div>
-                            <span className="font-bold uppercase tracking-wider">Listeye Dön</span>
-                        </button>
                     </div>
 
-                    <div className="mt-auto p-4 mb-4">
-                        <div className="bg-app-primary/5 rounded-2xl p-4 border border-app-primary/10">
+                    <div className="mt-auto p-4">
+                        <div className="bg-app-primary/[0.03] rounded-[24px] p-5 border border-app-primary/10">
                             <div className="flex items-center gap-2 mb-2">
-                                <Info className="w-3.5 h-3.5 text-app-primary" />
-                                <span className="text-[11px] font-bold text-app-primary uppercase">Bilgi</span>
+                                <Info className="w-4 h-4 text-app-primary/60" />
+                                <span className="text-[11px] font-bold text-app-primary/80 uppercase tracking-widest">Bilgilendirme</span>
                             </div>
-                            <p className="text-[11px] leading-relaxed text-app-light-muted/70 dark:text-white/40">
-                                Bu talep üzerinden ekibimizle doğrudan iletişime geçebilir, ek bilgi ekleyebilirsiniz.
+                            <p className="text-[11px] leading-relaxed text-app-light-muted/60 dark:text-white/30 font-medium">
+                                Ekibimizle bu ekran üzerinden iletişime geçebilirsiniz. Talebiniz sonuçlandığında sistem üzerinden bildirim alacaksınız.
                             </p>
                         </div>
                     </div>
