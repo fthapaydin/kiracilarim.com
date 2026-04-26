@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Users2,
@@ -13,16 +13,23 @@ import { TenantCard } from './components/TenantCard';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { useQuery } from '@tanstack/react-query';
 import { TenantCardSkeleton } from './components/TenantCardSkeleton';
+import { createPortal } from 'react-dom';
+import { Info, Archive, Search as SearchIcon, Filter } from 'lucide-react';
 
 export default function TenantsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
-    const { 
-        data: tenants = [], 
-        isLoading: loading, 
-        error: fetchError 
+    useEffect(() => {
+        setPortalTarget(document.getElementById('right-sidebar-portal'));
+    }, []);
+
+    const {
+        data: tenants = [],
+        isLoading: loading,
+        error: fetchError
     } = useQuery({
         queryKey: ['tenants'],
         queryFn: async () => {
@@ -49,56 +56,82 @@ export default function TenantsPage() {
 
 
     return (
-        <div className="space-y-6 pb-20">
+        <div className="space-y-8 pb-20">
+            {/* Page Header */}
+            <div>
+                <h2 className="text-2xl font-bold text-app-surface-onLight dark:text-white">Kiracılar</h2>
+                <p className="text-sm text-app-light-muted dark:text-white/40 mt-1">Mülklerinizdeki tüm kiracıları listeleyin ve yönetin</p>
+            </div>
 
-            {/* Tab Navigation & Page Actions */}
-            <div className="sticky top-0 z-20 -mx-8 sm:-mx-10 px-8 sm:px-10 bg-white/90 dark:bg-[#0F1117]/90 backdrop-blur-2xl border-b border-app-light-border dark:border-app-dark-border py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-500">
-                {/* Tabs */}
-                <div className="flex p-1 bg-app-light-variant dark:bg-app-dark-variant/40 rounded-2xl border border-app-light-border dark:border-app-dark-border relative w-full sm:w-auto">
-                    {(['active', 'archived'] as const).map((tab) => (
+            {/* Right Sidebar via Portal */}
+            {portalTarget && createPortal(
+                <aside className={cn(
+                    "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+                    "bg-white dark:bg-[#0F1117]",
+                    "border-l border-black/[0.08] dark:border-white/[0.08]",
+                    "pt-6 px-3"
+                )}>
+                    <p className="text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase px-3 mb-4">Kiracı Yönetimi</p>
+
+                    {/* ── Action Buttons ───────────────────────── */}
+                    <div className="px-2 mb-6">
                         <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={cn(
-                                "flex-1 sm:px-10 py-2.5 text-sm font-medium rounded-xl transition-all duration-300 relative cursor-pointer",
-                                activeTab === tab ? "text-white" : "text-app-light-subtle dark:text-app-dark-muted hover:text-app-primary"
-                            )}
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="cursor-pointer w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-full bg-app-primary text-white shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all duration-300 group active:scale-[0.98]"
                         >
-                            {activeTab === tab && (
-                                <motion.div
-                                    layoutId="tenants-tab-indicator"
-                                    className="absolute inset-0 rounded-xl shadow-lg shadow-app-primary/20"
-                                    style={{ backgroundColor: '#1DA1F2' }}
-                                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-                                />
-                            )}
-                            <span className="relative z-10">{tab === 'active' ? 'Aktif' : 'Arşiv'}</span>
+                            <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
+                            <span className="text-[14px]">Yeni Kiracı Ekle</span>
                         </button>
-                    ))}
-                </div>
-
-                {/* Search & Actions */}
-                <div className='flex items-center gap-3 w-full sm:w-auto'>
-                    <div className="relative group flex-1 sm:w-[300px]">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-app-light-subtle dark:text-app-dark-subtle group-focus-within:text-app-primary transition-colors" />
-                        <input
-                            type="text"
-                            placeholder="Kiracı veya adres ara..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-app-light-variant dark:bg-app-dark-variant/50 border border-app-light-border dark:border-app-dark-border rounded-2xl py-3 pl-11 pr-4 text-[14px] outline-none focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5 transition-all placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted text-app-surface-onLight dark:text-app-surface-onDark font-normal"
-                        />
                     </div>
 
-                    <button 
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="flex items-center justify-center gap-2 px-5 py-3 cursor-pointer bg-app-primary text-white rounded-2xl text-[14px] font-medium hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-app-primary/20 flex-shrink-0 group"
-                    >
-                        <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-                        <span className="hidden sm:inline-block">Yeni Ekle</span>
-                    </button>
-                </div>
-            </div>
+                    <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
+
+                    <p className="text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Filtreleme</p>
+
+                    <div className="px-2 mb-6 space-y-4">
+                        {/* Search Input */}
+                        <div className="relative group">
+                            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-app-light-muted/40 dark:text-white/20 group-focus-within:text-app-primary transition-colors" />
+                            <input
+                                type="text"
+                                placeholder="Kiracı veya adres ara..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] rounded-full py-2.5 pl-10 pr-4 text-[13px] outline-none focus:border-app-primary/40 transition-all placeholder:text-app-light-muted/40 dark:placeholder:text-white/10"
+                            />
+                        </div>
+
+                        {/* Tabs / Filter Buttons */}
+                        <div className="flex flex-col gap-1">
+                            <button
+                                onClick={() => setActiveTab('active')}
+                                className={cn(
+                                    "cursor-pointer flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200",
+                                    activeTab === 'active'
+                                        ? "bg-app-primary/5 text-app-primary font-medium"
+                                        : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+                                )}
+                            >
+                                <Users2 className="w-5 h-5" />
+                                <span>Aktif Kiracılar</span>
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('archived')}
+                                className={cn(
+                                    "cursor-pointer flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200",
+                                    activeTab === 'archived'
+                                        ? "bg-app-primary/5 text-app-primary font-medium"
+                                        : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+                                )}
+                            >
+                                <Archive className="w-5 h-5" />
+                                <span>Arşivlenenler</span>
+                            </button>
+                        </div>
+                    </div>
+                </aside>,
+                portalTarget
+            )}
 
 
 
@@ -122,7 +155,7 @@ export default function TenantsPage() {
                                 className="col-span-full py-20 text-center flex flex-col items-center gap-4 text-app-light-muted dark:text-white/20"
                             >
                                 <Users2 className="w-12 h-12 opacity-50" />
-                                <p className="text-sm font-medium">Kiracı bulunamadı</p>
+                                <p className="text-sm">Kiracı bulunamadı</p>
                             </motion.div>
                         ) : filteredTenants.map((tenant, i) => (
                             <TenantCard key={`${tenant.tenant_id}-${i}`} tenant={tenant} index={i} />
@@ -131,9 +164,9 @@ export default function TenantsPage() {
                 )}
             </div>
 
-            <TenantFormModal 
-                isOpen={isAddModalOpen} 
-                onClose={() => setIsAddModalOpen(false)} 
+            <TenantFormModal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
             />
         </div>
     );
