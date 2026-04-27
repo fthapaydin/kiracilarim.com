@@ -91,7 +91,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
                     >
                         <div className="p-4 px-5 flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.04] bg-black/[0.01] dark:bg-white/[0.01]">
                             <div className="flex items-center gap-3">
-                                <h3 className="text-[14px] font-bold text-app-surface-onLight dark:text-white tracking-wide uppercase">Bildirimler</h3>
+                                <h3 className="text-[14px] font-bold text-app-surface-onLight dark:text-white">Bildirimler</h3>
                                 {unreadCount > 0 && (
                                     <span className="flex h-5 items-center justify-center rounded-full bg-app-primary/10 px-2 text-[10px] font-bold text-app-primary">
                                         {unreadCount} Yeni
@@ -102,7 +102,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
                                 <button
                                     onClick={() => markAllReadMutation.mutate()}
                                     disabled={markAllReadMutation.isPending || unreadCount === 0}
-                                    className="text-[11px] font-bold text-app-light-muted/60 dark:text-white/40 hover:text-app-primary dark:hover:text-app-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed uppercase tracking-wider"
+                                    className="cursor-pointer text-[11px] text-app-light-muted/60 dark:text-white/40 hover:text-app-primary dark:hover:text-app-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                                 >
                                     Hepsini Oku
                                 </button>
@@ -178,12 +178,12 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
 
                         {/* Footer */}
                         <div className="p-3 bg-black/[0.01] dark:bg-white/[0.01] border-t border-black/[0.04] dark:border-white/[0.04]">
-                            <button 
+                            <button
                                 onClick={() => {
                                     navigate('/notifications');
                                     onClose();
                                 }}
-                                className="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-bold text-app-surface-onLight dark:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all"
+                                className="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-medium text-app-surface-onLight dark:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all"
                             >
                                 Tümünü Gör
                                 <ChevronRight className="w-4 h-4 opacity-50" />
