@@ -32,8 +32,8 @@ apiClient.interceptors.response.use(
         if (error.response?.status === 401) {
             // Handle unauthorized access (e.g., clear token and redirect to login)
             localStorage.removeItem('token');
-            if (window.location.pathname !== '/login') {
-                window.location.href = '/login';
+            if (window.location.pathname !== '/login' && window.location.pathname !== '/landing') {
+                window.location.href = '/landing';
             }
         }
         return Promise.reject(error);

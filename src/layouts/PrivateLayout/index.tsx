@@ -34,11 +34,11 @@ const PrivateLayout: React.FC = () => {
 
     const handleLogout = () => {
         dispatch(logout());
-        navigate('/login');
+        navigate('/landing');
     };
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/landing" replace />;
     }
 
     const navItems = [

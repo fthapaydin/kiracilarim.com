@@ -183,43 +183,22 @@ export default function LoginPage() {
                     </div>
 
                     {/* Toggle Switch */}
-                    <div className="flex p-1 bg-app-light-variant dark:bg-app-dark-variant/40 rounded-2xl border border-app-light-border dark:border-app-dark-border relative z-20">
-                        <button
-                            type="button"
-                            onClick={() => { setIsLogin(true); dispatch(setAuthFailure('')); }}
-                            className={cn(
-                                "flex-1 py-2.5 text-sm font-medium rounded-xl transition-all duration-300 relative cursor-pointer",
-                                isLogin ? "text-white" : "text-app-light-subtle dark:text-app-dark-muted hover:text-app-primary"
-                            )}
-                        >
-                            {isLogin && (
-                                <motion.div
-                                    layoutId="active-tab"
-                                    className="absolute inset-0 rounded-xl shadow-lg shadow-[#1DA1F2]/20"
-                                    style={{ backgroundColor: '#1DA1F2' }}
-                                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-                                />
-                            )}
-                            <span className="relative z-10">Giriş Yap</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => { setIsLogin(false); dispatch(setAuthFailure('')); }}
-                            className={cn(
-                                "flex-1 py-2.5 text-sm font-medium rounded-xl transition-all duration-300 relative cursor-pointer",
-                                !isLogin ? "text-white" : "text-app-light-subtle dark:text-app-dark-muted hover:text-app-primary"
-                            )}
-                        >
-                            {!isLogin && (
-                                <motion.div
-                                    layoutId="active-tab"
-                                    className="absolute inset-0 rounded-xl"
-                                    style={{ backgroundColor: '#1DA1F2' }}
-                                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-                                />
-                            )}
-                            <span className="relative z-10 font-medium">Kayıt Ol</span>
-                        </button>
+                    <div className="flex p-1 bg-black/[0.03] dark:bg-white/[0.05] rounded-full border border-black/[0.03] dark:border-white/[0.05] relative z-20">
+                        {[true, false].map((loginMode) => (
+                            <button
+                                key={String(loginMode)}
+                                type="button"
+                                onClick={() => { setIsLogin(loginMode); dispatch(setAuthFailure('')); }}
+                                className={cn(
+                                    "flex-1 py-2.5 text-[13px] rounded-full transition-all duration-300 relative cursor-pointer",
+                                    isLogin === loginMode
+                                        ? "bg-white dark:bg-app-primary text-[#0F1117] dark:text-white shadow-sm"
+                                        : "text-[#0F1117]/40 dark:text-white/40 hover:text-app-primary"
+                                )}
+                            >
+                                {loginMode ? 'Giriş Yap' : 'Kayıt Ol'}
+                            </button>
+                        ))}
                     </div>
 
                     {/* Backend Error Display */}
