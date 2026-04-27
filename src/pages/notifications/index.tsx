@@ -121,20 +121,19 @@ export default function NotificationsPage() {
                     <button
                         onClick={() => markAllReadMutation.mutate()}
                         disabled={markAllReadMutation.isPending}
-                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-app-primary text-white shadow-lg shadow-app-primary/20 hover:bg-app-primary/90 transition-all text-sm font-semibold active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-app-primary/10 text-app-primary hover:bg-app-primary/15 transition-all text-[13px] font-bold active:scale-95 disabled:opacity-50 uppercase tracking-wider"
                     >
                         <Check className="w-4 h-4" />
-                        Hepsini Okundu İşaretle
+                        Tümünü Oku
                     </button>
                 )}
             </div>
 
-            {/* Content Area */}
             <div className="space-y-4">
                 {isLoading ? (
-                    <div className="grid gap-3">
+                    <div className="bg-white dark:bg-[#161922] rounded-[24px] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden">
                         {[...Array(6)].map((_, i) => (
-                            <div key={i} className="h-24 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] animate-pulse" />
+                            <div key={i} className="h-24 border-b border-black/[0.03] dark:border-white/[0.03] bg-black/[0.01] dark:bg-white/[0.01] animate-pulse" />
                         ))}
                     </div>
                 ) : filteredNotifications.length === 0 ? (
@@ -148,66 +147,62 @@ export default function NotificationsPage() {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid gap-3">
+                    <div className="bg-white dark:bg-[#0F1117] rounded-[24px] border border-black/[0.05] dark:border-white/[0.05] overflow-hidden">
                         {filteredNotifications.map((notif, i) => {
                             let config = categoryConfig[notif.type] || categoryConfig.default;
-                            console.log(notif);
                             if (notif.title.includes('🎉')) config = categoryConfig.celebration;
                             const Icon = config.icon;
 
                             return (
                                 <motion.div
                                     key={notif.id}
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: i * 0.05 }}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: i * 0.03 }}
                                     onClick={() => handleNotificationClick(notif)}
                                     className={cn(
-                                        "group relative p-4 rounded-2xl border transition-all duration-300 cursor-pointer",
-                                        notif.is_read
-                                            ? "bg-white dark:bg-[#161922] border-black/[0.03] dark:border-white/5 opacity-60 hover:opacity-100"
-                                            : "bg-white dark:bg-[#1A1D27] border-black/[0.08] dark:border-white/[0.08] shadow-sm hover:shadow-md"
+                                        "group relative p-5 transition-all duration-300 cursor-pointer flex gap-4",
+                                        "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]",
+                                        i !== filteredNotifications.length - 1 && "border-b border-black/[0.03] dark:border-white/[0.03]"
                                     )}
                                 >
-                                    <div className="flex gap-4">
+                                    <div className="relative mt-0.5">
                                         <div className={cn(
-                                            "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-500 group-hover:scale-110",
+                                            "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-500 group-hover:scale-105",
                                             config.bg
                                         )}>
-                                            <Icon className={cn("w-6 h-6", config.color)} />
+                                            <Icon className={cn("w-5 h-5", config.color)} />
                                         </div>
+                                        {!notif.is_read && (
+                                            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
+                                        )}
+                                    </div>
 
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-start justify-between gap-3 mb-1">
-                                                <div className="flex items-center gap-2 min-w-0">
-                                                    {!notif.is_read && (
-                                                        <div className="w-2 h-2 rounded-full bg-app-primary flex-shrink-0" />
-                                                    )}
-                                                    <h4 className={cn(
-                                                        "text-[15px] truncate",
-                                                        notif.is_read ? "text-app-surface-onLight/80 dark:text-white/60 font-medium" : "text-app-surface-onLight dark:text-white font-semibold"
-                                                    )}>
-                                                        {notif.title}
-                                                    </h4>
-                                                </div>
-                                                <span className="text-[11px] font-medium text-app-light-muted/40 dark:text-white/20 whitespace-nowrap pt-0.5">
-                                                    {getRelativeTime(notif.sent_at)}
-                                                </span>
-                                            </div>
-                                            <p className={cn(
-                                                "text-[14px] leading-relaxed line-clamp-2",
-                                                notif.is_read ? "text-app-light-muted/50 dark:text-white/30" : "text-app-light-muted dark:text-white/60"
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-start justify-between gap-3 mb-1.5">
+                                            <h4 className={cn(
+                                                "text-[15px] leading-snug line-clamp-2",
+                                                notif.is_read ? "text-app-surface-onLight/70 dark:text-white/60 font-medium" : "text-app-surface-onLight dark:text-white font-bold"
                                             )}>
-                                                {notif.message}
-                                            </p>
-
-                                            {notif.deep_link && (
-                                                <div className="mt-3 flex items-center gap-1.5 text-[12px] font-bold text-app-primary group-hover:gap-2 transition-all">
-                                                    <span>Detayları Gör</span>
-                                                    <ChevronRight className="w-4 h-4" />
-                                                </div>
-                                            )}
+                                                {notif.title}
+                                            </h4>
+                                            <span className="text-[11px] font-bold text-app-light-muted/40 dark:text-white/20 whitespace-nowrap uppercase tracking-wider pt-0.5">
+                                                {getRelativeTime(notif.sent_at)}
+                                            </span>
                                         </div>
+                                        <p className={cn(
+                                            "text-[14px] leading-relaxed",
+                                            notif.is_read ? "text-app-light-muted/50 dark:text-white/30" : "text-app-light-muted dark:text-white/60 font-medium"
+                                        )}>
+                                            {notif.message}
+                                        </p>
+
+                                        {notif.deep_link && (
+                                            <div className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-app-primary opacity-80 group-hover:opacity-100 group-hover:gap-2 transition-all">
+                                                <span>Detayları Gör</span>
+                                                <ChevronRight className="w-4 h-4" />
+                                            </div>
+                                        )}
                                     </div>
                                 </motion.div>
                             );
@@ -251,66 +246,103 @@ export default function NotificationsPage() {
                             <button
                                 onClick={() => setFilter('all')}
                                 className={cn(
-                                    "w-full cursor-pointer flex items-center justify-between px-4 py-2.5 rounded-xl text-[14px] transition-all duration-200",
+                                    "w-full cursor-pointer flex items-center justify-between px-4 py-3 rounded-full text-[14px] transition-all duration-200",
                                     filter === 'all'
-                                        ? "bg-app-primary/5 text-app-primary font-semibold"
-                                        : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                                        ? "bg-app-primary/[0.05] text-app-primary font-medium"
+                                        : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
                                 )}
                             >
-                                <div className="flex items-center gap-3">
-                                    <Bell className="w-4 h-4" />
+                                <div className="flex items-center gap-3.5">
+                                    <div className="relative flex-shrink-0">
+                                        <Bell className="w-[22px] h-[22px]" />
+                                        {filter === 'all' && (
+                                            <motion.div
+                                                layoutId="notif-filter-dot"
+                                                className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117]"
+                                            />
+                                        )}
+                                    </div>
                                     <span>Tümü</span>
                                 </div>
-                                <span className="text-[10px] font-bold opacity-30">{notifications.length}</span>
+                                <span className={cn(
+                                    "text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center",
+                                    filter === 'all' ? "bg-app-primary/10 text-app-primary" : "bg-black/[0.06] dark:bg-white/[0.08] text-app-light-muted dark:text-white/40"
+                                )}>
+                                    {notifications.length}
+                                </span>
                             </button>
 
                             <button
                                 onClick={() => setFilter('unread')}
                                 className={cn(
-                                    "w-full cursor-pointer flex items-center justify-between px-4 py-2.5 rounded-xl text-[14px] transition-all duration-200",
+                                    "w-full cursor-pointer flex items-center justify-between px-4 py-3 rounded-full text-[14px] transition-all duration-200",
                                     filter === 'unread'
-                                        ? "bg-app-primary/5 text-app-primary font-semibold"
-                                        : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                                        ? "bg-app-primary/[0.05] text-app-primary font-medium"
+                                        : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
                                 )}
                             >
-                                <div className="flex items-center gap-3">
-                                    <Circle className={cn("w-4 h-4 fill-current", filter === 'unread' ? "text-app-primary" : "text-app-primary/20")} />
+                                <div className="flex items-center gap-3.5">
+                                    <div className="relative flex-shrink-0">
+                                        <Circle className={cn("w-[22px] h-[22px] fill-current", filter === 'unread' ? "text-app-primary" : "text-app-primary/20")} />
+                                        {filter === 'unread' && (
+                                            <motion.div
+                                                layoutId="notif-filter-dot"
+                                                className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117]"
+                                            />
+                                        )}
+                                    </div>
                                     <span>Okunmamışlar</span>
                                 </div>
                                 {unreadCount > 0 && (
-                                    <span className="px-1.5 py-0.5 rounded-md bg-app-primary text-white text-[9px] font-bold">
+                                    <span className="px-1.5 py-0.5 rounded-full bg-app-primary text-white text-[10px] font-bold min-w-[18px] text-center">
                                         {unreadCount}
                                     </span>
                                 )}
                             </button>
                         </div>
 
-                        <div className="h-px bg-black/[0.04] dark:bg-white/[0.04] mx-2" />
+                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3" />
 
                         <div className="space-y-1">
-                            <p className="text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase px-2 mb-2">Kategoriler</p>
+                            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Kategoriler</p>
 
                             {Object.entries(categoryConfig).filter(([key]) => key !== 'default' && key !== 'celebration').map(([key, config]) => {
                                 const count = notifications.filter(n => n.type === key).length;
                                 if (count === 0 && key !== 'ticket_reply') return null;
 
                                 const Icon = config.icon;
+                                const isActive = filter === key;
                                 return (
                                     <button
                                         key={key}
                                         onClick={() => setFilter(key)}
                                         className={cn(
-                                            "w-full cursor-pointer flex items-center justify-between px-4 py-2.5 rounded-xl text-[14px] transition-all duration-200",
-                                            filter === key
-                                                ? "bg-app-primary/5 text-app-primary font-semibold"
-                                                : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                                            "w-full cursor-pointer flex items-center justify-between px-4 py-3 rounded-full text-[14px] transition-all duration-200",
+                                            isActive
+                                                ? "bg-app-primary/[0.05] text-app-primary font-medium"
+                                                : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
                                         )}
                                     >
-                                        <div className="flex items-center gap-3">
-                                            <Icon className="w-4 h-4" />
+                                        <div className="flex items-center gap-3.5">
+                                            <div className="relative flex-shrink-0">
+                                                <Icon className="w-[22px] h-[22px]" />
+                                                {isActive && (
+                                                    <motion.div
+                                                        layoutId="notif-filter-dot"
+                                                        className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117]"
+                                                    />
+                                                )}
+                                            </div>
                                             <span>{config.label}</span>
                                         </div>
-                                        <span className="text-[10px] font-bold opacity-30">{count}</span>
+                                        {count > 0 && (
+                                            <span className={cn(
+                                                "text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center",
+                                                isActive ? "bg-app-primary/10 text-app-primary" : "bg-black/[0.06] dark:bg-white/[0.08] text-app-light-muted dark:text-white/40"
+                                            )}>
+                                                {count}
+                                            </span>
+                                        )}
                                     </button>
                                 );
                             })}

@@ -158,6 +158,30 @@ const TicketDetailPage: React.FC = () => {
     if (isLoading) return (
         <div className="w-full flex flex-col h-[calc(100vh-100px)]">
             <MessageSkeleton />
+            {portalTarget && createPortal(
+                <aside className={cn(
+                    "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+                    "bg-white dark:bg-[#0F1117]",
+                    "border-l border-black/[0.08] dark:border-white/[0.08]",
+                    "pt-6 px-3"
+                )}>
+                    <div className="animate-pulse space-y-4">
+                        <div className="h-3 w-24 rounded bg-black/5 dark:bg-white/5 mx-3 mb-4" />
+                        <div className="px-2 space-y-1 mb-6">
+                            <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+                            <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+                            <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+                            <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+                        </div>
+                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
+                        <div className="h-3 w-16 rounded bg-black/5 dark:bg-white/5 mx-3 mb-3" />
+                        <div className="px-2">
+                            <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+                        </div>
+                    </div>
+                </aside>,
+                portalTarget
+            )}
         </div>
     );
 
