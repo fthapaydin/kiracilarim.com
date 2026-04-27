@@ -78,15 +78,23 @@ const StatusBadge = ({ status }: { status: string }) => {
 };
 
 const TicketSkeleton = () => (
-    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 animate-pulse flex items-center justify-between">
-        <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5" />
-            <div className="space-y-2">
-                <div className="h-4 w-48 bg-black/5 dark:bg-white/5 rounded" />
-                <div className="h-3 w-32 bg-black/5 dark:bg-white/5 rounded" />
+    <div className="py-5 px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.04] dark:border-white/[0.04] animate-pulse">
+        <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-full bg-black/5 dark:bg-white/5 flex-shrink-0" />
+            <div className="flex flex-col pt-0.5 gap-2">
+                <div className="flex items-center gap-3">
+                    <div className="h-4 w-40 bg-black/5 dark:bg-white/5 rounded" />
+                    <div className="h-4 w-20 bg-black/5 dark:bg-white/5 rounded-full" />
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="h-3 w-32 bg-black/5 dark:bg-white/5 rounded" />
+                </div>
             </div>
         </div>
-        <div className="w-24 h-6 rounded-full bg-black/5 dark:bg-white/5" />
+        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5 gap-2">
+            <div className="w-20 h-5 rounded-full bg-black/5 dark:bg-white/5" />
+            <div className="w-24 h-4 rounded bg-black/5 dark:bg-white/5" />
+        </div>
     </div>
 );
 
@@ -133,9 +141,11 @@ const SupportPage: React.FC = () => {
                     onSuccess={(id) => navigate(PATHS.SUPPORT_DETAIL.replace(':id', id.toString()))}
                 />
 
-                <div className="grid grid-cols-1 gap-4">
+                <div className="w-full">
                     {isLoading ? (
-                        Array(4).fill(0).map((_, i) => <TicketSkeleton key={i} />)
+                        <div className="flex flex-col">
+                            {Array(4).fill(0).map((_, i) => <TicketSkeleton key={i} />)}
+                        </div>
                     ) : filteredTickets.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-24">
                             <div className="w-16 h-16 rounded-2xl bg-app-primary/10 text-app-primary flex items-center justify-center mb-5 ring-4 ring-app-primary/5">
@@ -147,78 +157,68 @@ const SupportPage: React.FC = () => {
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
-                            {filteredTickets.map((ticket: Ticket) => (
+                        <div className="flex flex-col">
+                            {filteredTickets.map((ticket: Ticket, i: number) => (
                                 <div
                                     key={ticket.id}
                                     onClick={() => navigate(PATHS.SUPPORT_DETAIL.replace(':id', ticket.id.toString()))}
-                                    className="group bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden transition-all hover:border-app-primary/30 dark:hover:border-white/10 shadow-sm dark:shadow-none flex flex-col cursor-pointer"
+                                    className={cn(
+                                        "group relative py-5 px-3 transition-all duration-300 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl",
+                                        "hover:bg-white/60 dark:hover:bg-white/[0.02]",
+                                        i !== filteredTickets.length - 1 && "border-b border-black/[0.04] dark:border-white/[0.04]"
+                                    )}
                                 >
-                                    {/* Header */}
-                                    <div className="px-5 py-3.5 border-b border-app-light-border dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center flex-shrink-0">
-                                                <MessageSquare className="w-4 h-4 text-app-light-muted dark:text-white/60" />
-                                            </div>
-                                            <div className="flex flex-col">
-                                                <span className="text-[10px] text-app-light-muted dark:text-white/40 mb-1 leading-none">
-                                                    Talep Numarası
+                                    <div className="flex items-start gap-4">
+                                        {/* Icon */}
+                                        <div className="w-12 h-12 rounded-full bg-app-primary/10 text-app-primary flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                                            <LifeBuoy className="w-5 h-5" />
+                                        </div>
+
+                                        <div className="flex flex-col pt-0.5">
+                                            <div className="flex flex-wrap items-center gap-3 mb-1.5">
+                                                <h3 className="text-[15px] font-bold text-app-surface-onLight dark:text-white transition-colors group-hover:text-app-primary">
+                                                    {ticket.subject}
+                                                </h3>
+                                                <div className="flex items-center px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.04]">
+                                                    <span className="text-[10px] font-medium text-app-light-muted/80 dark:text-white/50 uppercase tracking-wide">
+                                                        {CATEGORY_MAP[ticket.category] || ticket.category}
+                                                    </span>
+                                                </div>
+                                                <span className="text-[11px] font-mono font-bold text-app-light-muted/40 dark:text-white/30 hidden sm:block">
+                                                    #{ticket.ticket_number}
                                                 </span>
-                                                <span className="text-sm font-mono text-app-surface-onLight dark:text-white/90 leading-none">
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-app-light-muted dark:text-white/50">
+                                                <span className="flex items-center gap-1.5">
+                                                    <Clock className="w-3.5 h-3.5 opacity-70" />
+                                                    {format(new Date(ticket.updated_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
+                                                </span>
+                                                {ticket.priority && (
+                                                    <>
+                                                        <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
+                                                        <span className="flex items-center gap-1.5">
+                                                            <div className={cn(
+                                                                "w-1.5 h-1.5 rounded-full",
+                                                                ticket.priority === 'high' ? 'bg-red-500' :
+                                                                    ticket.priority === 'normal' ? 'bg-amber-500' : 'bg-emerald-500'
+                                                            )} />
+                                                            {PRIORITY_MAP[ticket.priority] || ticket.priority}
+                                                        </span>
+                                                    </>
+                                                )}
+                                                <span className="sm:hidden text-app-light-muted/40 dark:text-white/30 font-mono text-[10px]">
                                                     #{ticket.ticket_number}
                                                 </span>
                                             </div>
                                         </div>
-                                        <StatusBadge status={ticket.status} />
                                     </div>
 
-                                    {/* Body */}
-                                    <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                                        <div className="flex items-start gap-4">
-                                            {/* Icon */}
-                                            <div className="w-12 h-12 rounded-xl bg-app-primary/10 text-app-primary flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-                                                <LifeBuoy className="w-5 h-5" />
-                                            </div>
-
-                                            <div className="flex flex-col pt-0.5">
-                                                <div className="flex flex-wrap items-center gap-3 mb-2">
-                                                    <h3 className="text-[15px] font-semibold text-app-surface-onLight dark:text-white transition-colors group-hover:text-app-primary">
-                                                        {ticket.subject}
-                                                    </h3>
-                                                    <div className="flex items-center px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.04]">
-                                                        <span className="text-[10px] font-medium text-app-light-muted/80 dark:text-white/50 uppercase tracking-wide">
-                                                            {CATEGORY_MAP[ticket.category] || ticket.category}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex flex-wrap items-center gap-3 text-xs text-app-light-muted dark:text-white/50">
-                                                    <span className="flex items-center gap-1.5">
-                                                        <Clock className="w-3.5 h-3.5 opacity-70" />
-                                                        {format(new Date(ticket.updated_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
-                                                    </span>
-                                                    {ticket.priority && (
-                                                        <>
-                                                            <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
-                                                            <span className="flex items-center gap-1.5">
-                                                                <div className={cn(
-                                                                    "w-1.5 h-1.5 rounded-full",
-                                                                    ticket.priority === 'high' ? 'bg-red-500' :
-                                                                        ticket.priority === 'normal' ? 'bg-amber-500' : 'bg-emerald-500'
-                                                                )} />
-                                                                {PRIORITY_MAP[ticket.priority] || ticket.priority}
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Action */}
-                                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5">
-                                            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-app-primary hover:text-app-primary/80 transition-colors">
-                                                Talebi Görüntüle
-                                                <ChevronRight className="w-3.5 h-3.5" />
-                                            </div>
+                                    {/* Action */}
+                                    <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5 gap-2">
+                                        <StatusBadge status={ticket.status} />
+                                        <div className="inline-flex items-center gap-1.5 text-[12px] font-bold text-app-primary opacity-80 group-hover:opacity-100 group-hover:gap-2 transition-all">
+                                            <span>Talebi Görüntüle</span>
+                                            <ChevronRight className="w-4 h-4" />
                                         </div>
                                     </div>
                                 </div>

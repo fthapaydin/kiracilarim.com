@@ -90,8 +90,8 @@ const MessageSkeleton = () => (
                         <div className="w-20 h-2.5 bg-black/[0.04] dark:bg-white/[0.04] rounded-full mb-2 animate-pulse" />
                         <div className={cn(
                             "w-64 sm:w-96 h-16 bg-black/[0.03] dark:bg-white/[0.03] animate-pulse",
-                            "rounded-2xl",
-                            isUser ? "rounded-br-sm" : "rounded-bl-sm"
+                            "rounded-3xl",
+                            isUser ? "rounded-br-md" : "rounded-bl-md"
                         )} />
                     </div>
                 </div>

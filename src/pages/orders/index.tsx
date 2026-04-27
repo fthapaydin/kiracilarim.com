@@ -56,32 +56,20 @@ const StatusBadge = ({ color, label }: { color: string; label: string }) => {
 };
 
 const OrderSkeleton = () => (
-    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden animate-pulse flex flex-col">
-        {/* Header Skeleton */}
-        <div className="px-5 py-3.5 border-b border-app-light-border dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
-            <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex-shrink-0" />
-                <div className="flex flex-col gap-1.5">
-                    <div className="h-2 w-20 bg-black/5 dark:bg-white/5 rounded" />
-                    <div className="h-3 w-32 bg-black/5 dark:bg-white/5 rounded" />
-                </div>
+    <div className="py-5 px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.04] dark:border-white/[0.04] animate-pulse">
+        <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-full bg-black/5 dark:bg-white/5 flex-shrink-0" />
+            <div className="flex flex-col gap-2 pt-1">
+                <div className="h-4 w-32 bg-black/5 dark:bg-white/5 rounded" />
+                <div className="h-3 w-48 bg-black/5 dark:bg-white/5 rounded" />
             </div>
-            <div className="w-20 h-5 rounded-full bg-black/5 dark:bg-white/5" />
         </div>
-
-        {/* Body Skeleton */}
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/5 flex-shrink-0" />
-                <div className="flex flex-col gap-2 pt-1">
-                    <div className="h-4 w-32 bg-black/5 dark:bg-white/5 rounded" />
-                    <div className="h-3 w-48 bg-black/5 dark:bg-white/5 rounded" />
-                </div>
+        <div className="flex flex-col gap-2 items-start sm:items-end mt-2 sm:mt-0">
+            <div className="flex gap-2 items-center">
+                <div className="h-6 w-12 bg-black/5 dark:bg-white/5 rounded" />
+                <div className="h-6 w-20 bg-black/5 dark:bg-white/5 rounded-full" />
             </div>
-            <div className="flex flex-col gap-2 items-start sm:items-end mt-2 sm:mt-0">
-                <div className="h-6 w-20 bg-black/5 dark:bg-white/5 rounded" />
-                <div className="h-4 w-24 bg-black/5 dark:bg-white/5 rounded mt-2 sm:mt-1" />
-            </div>
+            <div className="h-4 w-24 bg-black/5 dark:bg-white/5 rounded mt-1" />
         </div>
     </div>
 );
@@ -100,7 +88,7 @@ const OrdersPage: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="max-w-5xl space-y-4">
+            <div className="max-w-5xl flex flex-col pb-12">
                 {[1, 2, 3].map((i) => (
                     <OrderSkeleton key={i} />
                 ))}
@@ -137,83 +125,76 @@ const OrdersPage: React.FC = () => {
     }
 
     return (
-        <div className="max-w-5xl space-y-4 pb-12">
-            {orders.map((order: Order) => (
+        <div className="max-w-5xl flex flex-col pb-12">
+            {orders.map((order: Order, i: number) => (
                 <div
                     key={order.id}
-                    className="group bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl overflow-hidden transition-all hover:border-app-primary/30 dark:hover:border-white/10 shadow-sm dark:shadow-none flex flex-col"
+                    className={cn(
+                        "group relative py-5 px-3 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl",
+                        "hover:bg-white/60 dark:hover:bg-white/[0.02]",
+                        i !== orders.length - 1 && "border-b border-black/[0.04] dark:border-white/[0.04]"
+                    )}
                 >
-                    {/* Header */}
-                    <div className="px-5 py-3.5 border-b border-app-light-border dark:border-white/5 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
-                        <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center flex-shrink-0">
-                                <Receipt className="w-4 h-4 text-app-light-muted dark:text-white/60" />
-                            </div>
-                            <div className="flex flex-col">
-                                <span className="text-[10px] text-app-light-muted dark:text-white/40 mb-1 leading-none">
-                                    Sipariş Numarası
+                    <div className="flex items-start gap-4">
+                        {/* Plan Icon */}
+                        <div className="w-12 h-12 rounded-full bg-app-primary/10 text-app-primary flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                            <Crown className="w-5 h-5" />
+                        </div>
+
+                        <div className="flex flex-col pt-0.5">
+                            <div className="flex flex-wrap items-center gap-3 mb-1.5">
+                                <h3 className="text-[15px] font-bold text-app-surface-onLight dark:text-white transition-colors">
+                                    {order.subscription_plan?.name || 'Abonelik Planı'}
+                                </h3>
+                                <span className="text-[11px] font-mono font-bold text-app-light-muted/40 dark:text-white/30 hidden sm:block">
+                                    #{order.order_number}
                                 </span>
-                                <span className="text-sm font-mono text-app-surface-onLight dark:text-white/90 leading-none">
+                            </div>
+                            
+                            <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-app-light-muted dark:text-white/50">
+                                <span className="flex items-center gap-1.5">
+                                    <Calendar className="w-3.5 h-3.5 opacity-70" />
+                                    {format(new Date(order.created_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
+                                </span>
+                                {order.subscription_plan?.duration_formatted && (
+                                    <>
+                                        <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
+                                        <span className="flex items-center gap-1.5">
+                                            <Clock className="w-3.5 h-3.5 opacity-70" />
+                                            {order.subscription_plan.duration_formatted}
+                                        </span>
+                                    </>
+                                )}
+                                <span className="sm:hidden text-app-light-muted/40 dark:text-white/30 font-mono text-[10px]">
                                     #{order.order_number}
                                 </span>
                             </div>
                         </div>
-                        <StatusBadge color={order.status_color} label={order.status_label} />
                     </div>
 
-                    {/* Body */}
-                    <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                        <div className="flex items-start gap-4">
-                            {/* Plan Icon */}
-                            <div className="w-12 h-12 rounded-xl bg-app-primary/10 text-app-primary flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-                                <Crown className="w-5 h-5" />
-                            </div>
-
-                            <div className="flex flex-col pt-0.5">
-                                <h3 className="text-[15px] font-semibold text-app-surface-onLight dark:text-white mb-2">
-                                    {order.subscription_plan?.name || 'Abonelik Planı'}
-                                </h3>
-                                <div className="flex flex-wrap items-center gap-3 text-xs text-app-light-muted dark:text-white/50">
-                                    <span className="flex items-center gap-1.5">
-                                        <Calendar className="w-3.5 h-3.5 opacity-70" />
-                                        {format(new Date(order.created_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
-                                    </span>
-                                    {order.subscription_plan?.duration_formatted && (
-                                        <>
-                                            <span className="hidden sm:block w-1 h-1 rounded-full bg-black/10 dark:bg-white/10" />
-                                            <span className="flex items-center gap-1.5">
-                                                <Clock className="w-3.5 h-3.5 opacity-70" />
-                                                {order.subscription_plan.duration_formatted}
-                                            </span>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Price & Action */}
-                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5">
+                    {/* Price & Action */}
+                    <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5 gap-2">
+                        <div className="flex items-center gap-4">
                             <div className="flex items-baseline gap-1">
-                                <span className="text-sm font-medium text-app-light-muted dark:text-white/40">₺</span>
-                                <span className="text-xl font-bold text-app-surface-onLight dark:text-white">
+                                <span className="text-[13px] font-bold text-app-light-muted dark:text-white/40">₺</span>
+                                <span className="text-[17px] font-bold text-app-surface-onLight dark:text-white">
                                     {order.subscription_plan?.price}
                                 </span>
                             </div>
-
-                            {order.has_receipt && order.receipt_url ? (
-                                <a
-                                    href={order.receipt_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 mt-0 sm:mt-2 text-xs font-medium text-app-primary hover:text-app-primary/80 transition-colors"
-                                >
-                                    <FileText className="w-3.5 h-3.5" />
-                                    Dekontu Görüntüle
-                                </a>
-                            ) : (
-                                <div className="mt-0 sm:mt-2 h-[20px]" />
-                            )}
+                            <StatusBadge color={order.status_color} label={order.status_label} />
                         </div>
+
+                        {order.has_receipt && order.receipt_url ? (
+                            <a
+                                href={order.receipt_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 mt-0 text-[12px] font-bold text-app-primary opacity-80 hover:opacity-100 transition-all"
+                            >
+                                <FileText className="w-3.5 h-3.5" />
+                                Dekontu Görüntüle
+                            </a>
+                        ) : null}
                     </div>
                 </div>
             ))}
