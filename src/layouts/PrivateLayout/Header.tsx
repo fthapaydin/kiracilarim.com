@@ -1,11 +1,12 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
+import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft, Loader2, LogOut, Settings } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
 import { User } from "@/features/auth/types";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { AnimatePresence, motion } from "framer-motion";
 
 interface HeaderProps {
     theme: string;
@@ -13,13 +14,15 @@ interface HeaderProps {
     user: User | null;
     setIsMobileMenuOpen: (open: boolean) => void;
     onProfileClick: () => void;
+    onLogout: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick }) => {
+const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick, onLogout }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { headerTitle, showBackButton, isHeaderLoading } = useAppSelector((state) => state.ui);
     const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
+    const [isProfileOpen, setIsProfileOpen] = React.useState(false);
 
     // Breadcrumb / Title Logic
     const getBreadcrumbs = () => {
@@ -121,13 +124,50 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                 <div className="h-6 w-[1px] bg-black/[0.08] dark:bg-white/10 mx-2" />
 
                 {/* Profile Trigger */}
-                <div
-                    className="flex items-center gap-3 group cursor-pointer select-none"
-                    onClick={onProfileClick}
-                >
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[12px] font-medium text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:shadow-app-primary/20">
-                        {user?.name?.[0]}{user?.surname?.[0]}
+                <div className="relative">
+                    <div
+                        className="flex items-center gap-3 group cursor-pointer select-none"
+                        onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    >
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[12px] font-medium text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:shadow-app-primary/20">
+                            {user?.name?.[0]}{user?.surname?.[0]}
+                        </div>
                     </div>
+
+                    <AnimatePresence>
+                        {isProfileOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.2 }}
+                                className={cn(
+                                    "absolute top-full right-0 mt-3 p-2 w-48 rounded-2xl z-50",
+                                    "bg-white dark:bg-[#1a1d25]",
+                                    "border border-black/[0.08] dark:border-white/10",
+                                    "shadow-2xl shadow-black/10"
+                                )}
+                            >
+                                <div className="flex flex-col gap-1">
+                                    <button
+                                        onClick={() => { navigate('/settings'); setIsProfileOpen(false); }}
+                                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[14px] text-app-surface-onLight dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition-colors"
+                                    >
+                                        <Settings className="w-4 h-4" />
+                                        <span>Ayarlar</span>
+                                    </button>
+                                    <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
+                                    <button
+                                        onClick={onLogout}
+                                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[14px] text-red-500 hover:bg-red-500/[0.05] transition-colors"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                        <span>Çıkış Yap</span>
+                                    </button>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </div>
         </header>

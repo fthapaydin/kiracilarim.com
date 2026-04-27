@@ -1,7 +1,7 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { User } from "@/features/auth/types";
 
@@ -16,10 +16,13 @@ interface SidebarProps {
     setIsOpen: (open: boolean) => void;
     navItems: NavItem[];
     user: User | null;
+    onLogout: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) => {
     const location = useLocation();
+    const navigate = useNavigate();
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
 
     return (
         <aside
@@ -30,25 +33,22 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
                 isOpen ? "w-[275px]" : "w-[88px]"
             )}
         >
-            {/* Logo Area - Refined Frame */}
-            <div className="h-[96px] flex items-center px-6 mb-2">
-                <Link to="/" className="flex items-center gap-4 group">
-                    <div className="relative flex-shrink-0">
-                        {/* Subtle Background Glow */}
-                        <div className="absolute inset-0 bg-app-primary/5 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+            {/* Premium Branding Section */}
+            <div className="h-24 flex items-center px-5 mb-2">
+                <Link to="/" className="flex items-center gap-3.5 group">
+                    <div className="relative">
+                        {/* Dynamic Glow Effect */}
+                        <div className="absolute inset-0 bg-app-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                        {/* The Refined Frame (Çerçeve) */}
                         <div className={cn(
-                            "w-[50px] h-[50px] rounded-2xl flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-105",
-                            "bg-gradient-to-br from-white to-[#F8FAFC] dark:from-white/[0.05] dark:to-white/[0.01]",
-                            "border border-black/[0.08] dark:border-white/10",
-                            "ring-1 ring-black/[0.02] dark:ring-white/[0.02]",
-                            "shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07),0_1px_4px_-2px_rgba(0,0,0,0.05)] dark:shadow-none"
+                            "w-12 h-12 rounded-2xl flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-[1.02]",
+                            "bg-gradient-to-br from-[#0F1117] to-[#1a1d25] dark:from-white/[0.08] dark:to-white/[0.02]",
+                            "border border-white/10 shadow-2xl"
                         )}>
                             <img
                                 src="/assets/images/app_icon.png"
                                 alt="Logo"
-                                className="w-full h-full rounded-2xl object-contain drop-shadow-sm"
+                                className="w-full h-full rounded-2xl object-cover"
                             />
                         </div>
                     </div>
@@ -56,17 +56,17 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
                     <AnimatePresence>
                         {isOpen && (
                             <motion.div
-                                initial={{ opacity: 0, x: -12 }}
+                                initial={{ opacity: 0, x: -10 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -12 }}
-                                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                                className="flex flex-col select-none"
+                                exit={{ opacity: 0, x: -10 }}
+                                transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+                                className="flex flex-col"
                             >
-                                <span className="text-[22px] font-medium text-app-surface-onLight dark:text-white leading-none">
+                                <span className="text-[20px] font-semibold tracking-tight text-[#0F1117] dark:text-white leading-none">
                                     Kiranet
                                 </span>
-                                <span className="text-[10px] text-app-light-muted dark:text-white/20 mt-1.5 ml-0.5">
-                                    Mülk Yönetim Platformu
+                                <span className="text-[9px] text-[#0F1117]/30 dark:text-white/20 mt-1.5">
+                                    Mülk Yönetimi
                                 </span>
                             </motion.div>
                         )}
@@ -120,12 +120,51 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user }) => {
             </nav>
 
             {/* Profile Section */}
-            <div className="p-4 mb-6">
-                <div className={cn(
-                    "flex items-center gap-3.5 p-3.5 rounded-full transition-all duration-200 cursor-pointer",
-                    "hover:bg-black/[0.08] dark:hover:bg-white/[0.08] border border-transparent hover:border-black/[0.04] dark:hover:border-white/[0.04]",
-                    !isOpen && "justify-center"
-                )}>
+            <div className="p-4 mb-6 relative">
+                <AnimatePresence>
+                    {isProfileOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            transition={{ duration: 0.2 }}
+                            className={cn(
+                                "absolute bottom-full left-4 right-4 mb-3 p-2 rounded-2xl z-50",
+                                "bg-white dark:bg-[#1a1d25]",
+                                "border border-black/[0.08] dark:border-white/10",
+                                "shadow-2xl shadow-black/10"
+                            )}
+                        >
+                            <div className="flex flex-col gap-1">
+                                <button 
+                                    onClick={() => { navigate('/settings'); setIsProfileOpen(false); }}
+                                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] text-app-surface-onLight dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition-colors"
+                                >
+                                    <Settings className="w-4 h-4" />
+                                    <span>Profil Ayarları</span>
+                                </button>
+                                <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
+                                <button 
+                                    onClick={onLogout}
+                                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] text-red-500 hover:bg-red-500/[0.05] transition-colors"
+                                >
+                                    <LogOut className="w-4 h-4" />
+                                    <span>Çıkış Yap</span>
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                <div 
+                    onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    className={cn(
+                        "flex items-center gap-3.5 p-3.5 rounded-full transition-all duration-200 cursor-pointer select-none",
+                        "hover:bg-black/[0.08] dark:hover:bg-white/[0.08] border border-transparent hover:border-black/[0.04] dark:hover:border-white/[0.04]",
+                        isProfileOpen && "bg-black/[0.08] dark:bg-white/[0.08]",
+                        !isOpen && "justify-center"
+                    )}
+                >
                     <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[15px] font-medium text-white shadow-md flex-shrink-0">
                         {user?.name?.[0]}{user?.surname?.[0]}
                     </div>

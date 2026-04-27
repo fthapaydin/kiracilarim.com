@@ -58,6 +58,7 @@ const PrivateLayout: React.FC = () => {
                 setIsOpen={setIsSidebarOpen}
                 navItems={navItems}
                 user={user}
+                onLogout={handleLogout}
             />
 
             {/* Main Content Area */}
@@ -68,6 +69,7 @@ const PrivateLayout: React.FC = () => {
                     user={user}
                     setIsMobileMenuOpen={setIsMobileMenuOpen}
                     onProfileClick={() => navigate('/settings')}
+                    onLogout={handleLogout}
                 />
 
                 {/* Page Content + Optional Right Sidebar */}

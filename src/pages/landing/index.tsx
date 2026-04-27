@@ -89,15 +89,15 @@ function TestimonialCard({ name, role, text, delay }: {
 // ─── App Store Button ────────────────────────────────────────────────────────
 function AppStoreButton({ className }: { className?: string }) {
     return (
-        <a 
-            href="#" 
+        <a
+            href="#"
             className={cn(
                 "flex items-center gap-3 px-6 py-3 bg-black text-white rounded-2xl transition-all duration-300 hover:bg-black/90 active:scale-[0.98] shadow-lg shadow-black/10 border border-white/10",
                 className
             )}
         >
             <svg className="w-7 h-7 fill-white" viewBox="0 0 384 512">
-                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 21.8-88.5 21.8-11.4 0-51.1-22.2-84.6-21.8-44 1.1-85.4 23.9-108.1 63.3-46.4 80.6-11.8 200.3 33.2 265.4 22 31.8 48.4 67.3 82.8 66 33.1-1.3 45.4-21.3 85.3-21.3 39.8 0 51.1 21.3 85.8 20.6 35.5-.7 58.9-32.2 80.8-63.9 25.3-36.9 35.6-72.7 35.8-74.5-.8-.3-69.1-26.6-69.4-106.1zm-48.4-162.3c23.6-28.7 39.4-68.6 35.1-106.4-34.2 1.4-75.4 22.8-99.9 51.5-22 25.3-41.2 66.4-35.9 103.3 38.3 3 77-16.7 100.7-48.4z"/>
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 21.8-88.5 21.8-11.4 0-51.1-22.2-84.6-21.8-44 1.1-85.4 23.9-108.1 63.3-46.4 80.6-11.8 200.3 33.2 265.4 22 31.8 48.4 67.3 82.8 66 33.1-1.3 45.4-21.3 85.3-21.3 39.8 0 51.1 21.3 85.8 20.6 35.5-.7 58.9-32.2 80.8-63.9 25.3-36.9 35.6-72.7 35.8-74.5-.8-.3-69.1-26.6-69.4-106.1zm-48.4-162.3c23.6-28.7 39.4-68.6 35.1-106.4-34.2 1.4-75.4 22.8-99.9 51.5-22 25.3-41.2 66.4-35.9 103.3 38.3 3 77-16.7 100.7-48.4z" />
             </svg>
             <div className="flex flex-col items-start leading-none">
                 <span className="text-[10px] opacity-60 mb-1">Download on the</span>
@@ -110,15 +110,15 @@ function AppStoreButton({ className }: { className?: string }) {
 // ─── Play Store Button ────────────────────────────────────────────────────────
 function PlayStoreButton({ className }: { className?: string }) {
     return (
-        <a 
-            href="#" 
+        <a
+            href="#"
             className={cn(
                 "flex items-center gap-3 px-6 py-3 bg-black text-white rounded-2xl transition-all duration-300 hover:bg-black/90 active:scale-[0.98] shadow-lg shadow-black/10 border border-white/10",
                 className
             )}
         >
             <svg className="w-7 h-7 fill-white" viewBox="0 0 512 512">
-                <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256.6L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/>
+                <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256.6L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z" />
             </svg>
             <div className="flex flex-col items-start leading-none">
                 <span className="text-[10px] opacity-60 mb-1">GET IT ON</span>
@@ -179,17 +179,6 @@ export default function LandingPage() {
             {/* ── Hero Section ── */}
             <section className="pt-40 pb-24 px-6">
                 <div className="max-w-4xl mx-auto text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                    >
-                        <div className="inline-flex items-center gap-2 bg-[#1DA1F2]/[0.06] text-[#1DA1F2] text-[12px] font-medium uppercase tracking-wider px-4 py-2 rounded-full mb-8">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#1DA1F2] animate-pulse" />
-                            Yeni Nesil Mülk Yönetimi
-                        </div>
-                    </motion.div>
-
                     <motion.h1
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -345,7 +334,7 @@ export default function LandingPage() {
                         <h2 className="text-[40px] md:text-[48px] font-medium text-[#0F1117] leading-tight tracking-tight mb-8">
                             Şeffaf fiyatlandırma.
                         </h2>
-                        
+
                         <div className="inline-flex p-1 gap-0.5 bg-black/[0.04] rounded-full mb-4">
                             {(['month', 'year'] as const).map((cycle) => (
                                 <button
@@ -386,7 +375,7 @@ export default function LandingPage() {
                                     ];
 
                                     return (
-                                        <div 
+                                        <div
                                             key={plan.id}
                                             className={cn(
                                                 "flex-1 flex flex-col px-8 py-10",
@@ -400,7 +389,7 @@ export default function LandingPage() {
                                                 <span className="text-[14px] text-[#0F1117]/30 ml-1">.{decPart}</span>
                                                 <span className="text-[14px] text-[#0F1117]/30 ml-1">/ {plan.duration_unit === 'month' ? 'ay' : 'yıl'}</span>
                                             </div>
-                                            
+
                                             {plan.duration_unit === 'year' && (
                                                 <p className="text-[12px] text-[#0F1117]/25 mb-8">
                                                     ≈ ₺{(price / 12).toFixed(2)} / ay
@@ -428,8 +417,8 @@ export default function LandingPage() {
                                                 to={PATHS.LOGIN}
                                                 className={cn(
                                                     "w-full h-[44px] rounded-full text-[14px] font-medium flex items-center justify-center gap-2 transition-all active:scale-[0.97]",
-                                                    idx === 0 
-                                                        ? "bg-[#1DA1F2] text-white hover:bg-[#1a8fd6] shadow-lg shadow-[#1DA1F2]/15" 
+                                                    idx === 0
+                                                        ? "bg-[#1DA1F2] text-white hover:bg-[#1a8fd6] shadow-lg shadow-[#1DA1F2]/15"
                                                         : "bg-black/[0.04] text-[#0F1117]/60 hover:bg-black/[0.07]"
                                                 )}
                                             >
