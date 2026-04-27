@@ -277,45 +277,46 @@ function CheckoutSidebar({
             "pt-6 px-3 pb-8"
         )}>
             <div className="flex flex-col flex-1">
-                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-3">Seçili Plan</p>
+                <p className="text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Seçili Plan</p>
 
-                <div className="px-4 py-4 mb-2 bg-gradient-to-br from-app-primary/5 to-app-primary/10 rounded-2xl border border-app-primary/20">
-                    <h2 className="text-base font-semibold text-app-surface-onLight dark:text-white leading-snug">
+                <div className="px-5 py-5 mx-2 mb-2 bg-black/[0.02] dark:bg-white/[0.02] rounded-[24px] flex flex-col items-center justify-center text-center">
+                    <h2 className="text-[15px] font-bold text-app-surface-onLight dark:text-white mb-1.5">
                         {plan.name}
                     </h2>
-                    <div className="flex items-baseline gap-1 mt-2">
-                        <span className="text-2xl font-bold text-app-primary">₺{plan.price}</span>
-                        <span className="text-xs text-app-light-muted dark:text-white/60 font-medium">/{plan.duration_formatted}</span>
+                    <div className="flex items-baseline justify-center gap-1 text-app-primary">
+                        <span className="text-[13px] font-medium opacity-70">₺</span>
+                        <span className="text-2xl font-medium">{plan.price}</span>
+                        <span className="text-[11px] font-medium opacity-50">/{plan.duration_formatted}</span>
                     </div>
                 </div>
 
                 <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 my-5" />
 
-                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/40 uppercase px-3 mb-4">
+                <p className="text-[10px] font-bold text-app-light-muted dark:text-white/20 uppercase px-3 mb-4">
                     Plan Özellikleri
                 </p>
 
-                <div className="px-1 space-y-2">
+                <div className="px-2 space-y-1">
                     {features.map((f, i) => (
                         <div key={i} className={cn(
-                            "group flex items-center gap-3.5 px-3.5 py-3 rounded-[14px] border transition-all duration-200",
+                            "group flex items-center gap-3.5 px-4 py-3 rounded-full transition-all duration-200",
                             f.included
-                                ? "bg-gradient-to-br from-white to-black/[0.01] dark:from-white/[0.02] dark:to-white/[0.01] border-black/[0.04] dark:border-white/[0.04] hover:border-app-primary/20 hover:shadow-sm"
-                                : "bg-transparent border-transparent opacity-50 hover:opacity-70"
+                                ? "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                                : "opacity-40"
                         )}>
                             <div className={cn(
-                                "w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110",
+                                "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110",
                                 f.included
                                     ? "bg-app-primary/10 text-app-primary"
-                                    : "bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/40 grayscale"
+                                    : "bg-black/10 dark:bg-white/10 text-app-surface-onLight dark:text-white"
                             )}>
-                                {f.included ? <Check className="w-4 h-4 stroke-[2.5]" /> : <X className="w-4 h-4" />}
+                                {f.included ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <X className="w-3.5 h-3.5 stroke-[2]" />}
                             </div>
                             <span className={cn(
                                 "text-[13px]",
                                 f.included
-                                    ? "text-app-surface-onLight dark:text-white/90"
-                                    : "text-app-light-muted dark:text-white/40 line-through grayscale"
+                                    ? "text-app-surface-onLight dark:text-white"
+                                    : "text-app-light-muted dark:text-white/40 line-through"
                             )}>
                                 {f.label}
                             </span>
@@ -329,7 +330,7 @@ function CheckoutSidebar({
                     type="submit"
                     form="checkout-form"
                     disabled={!hasFile || isPending}
-                    className="w-full py-3 rounded-xl bg-app-primary hover:bg-app-primary/90 text-white text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-app-primary/20 active:scale-[0.98]"
+                    className="w-full h-[46px] rounded-full bg-app-primary hover:bg-app-primary/90 text-white text-[14px] font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-app-primary/20 active:scale-[0.98]"
                 >
                     {isPending ? (
                         <Loader2 className="w-5 h-5 animate-spin" />
