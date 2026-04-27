@@ -7,12 +7,6 @@ import { differenceInDays } from 'date-fns';
 import {
     Crown,
     Calendar,
-    Users,
-    FolderOpen,
-    BarChart3,
-    Bell,
-    Shield,
-    Sparkles,
     ArrowRight,
     Check,
     X,
@@ -76,11 +70,9 @@ function FeatureRow({ label, included }: { label: string; included: boolean }) {
     );
 }
 
-// ─── Pricing Card ─────────────────────────────────────────────────────────────
-function PricingCard({ plan, isCurrent, onPurchase }: {
-    plan: SubscriptionPlan; isCurrent: boolean; onPurchase: () => void;
+function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
+    plan: SubscriptionPlan; isCurrent: boolean; onPurchase: () => void; isLast: boolean;
 }) {
-    const isPopular = plan.name.toLowerCase().includes('pro') && plan.duration_unit === 'year';
     const price = typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price;
     const intPart = Math.floor(price);
     const decPart = price.toFixed(2).split('.')[1];
@@ -95,80 +87,70 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
 
     return (
         <div className={cn(
-            "relative flex flex-col rounded-2xl border transition-all duration-200 overflow-hidden",
-            isPopular
-                ? "bg-white dark:bg-[#161922] border-app-primary/30 dark:border-app-primary/25 shadow-lg shadow-app-primary/5"
-                : isCurrent
-                    ? "bg-white dark:bg-[#161922] border-app-primary/25 dark:border-app-primary/20"
-                    : "bg-white dark:bg-[#161922] border-app-light-border dark:border-white/6 hover:border-black/15 dark:hover:border-white/10"
+            "relative flex flex-col flex-1 min-w-0",
+            !isLast && "border-r border-black/[0.06] dark:border-white/[0.06]"
         )}>
-            {/* Top accent line for popular */}
-            {isPopular && <div className="h-0.5 w-full bg-app-primary" />}
-
-            {/* Badge — inside card, top-right corner */}
-            {isPopular && !isCurrent && (
-                <div className="absolute top-4 right-4 flex items-center gap-1 bg-app-primary/10 text-app-primary text-[10px] font-medium uppercase px-2.5 py-1 rounded-full border border-app-primary/20">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    Popüler
+            {/* Plan Name + Badge */}
+            <div className="px-8 pt-8 pb-2">
+                <div className="flex items-center gap-3 mb-1">
+                    <h3 className="text-[22px] font-medium text-app-surface-onLight dark:text-white leading-tight">
+                        {plan.name}
+                    </h3>
                 </div>
-            )}
-            {isCurrent && (
-                <div className="absolute top-4 right-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20 text-[10px] px-2.5 py-1 font-medium uppercase rounded-full">
-                    <Check className="w-2.5 h-2.5" />
-                    Aktif
-                </div>
-            )}
 
-            {/* Header */}
-            <div className="px-6 pt-6 pb-5">
-                <p className="text-[11px] font-medium text-app-light-muted dark:text-white/30 uppercase mb-4">
-                    {plan.name}
-                </p>
-                {/* Price — large, anchored left */}
-                <div className="flex items-start gap-1">
-                    <span className="text-sm font-medium text-app-light-muted dark:text-white/40 mt-2.5">₺</span>
-                    <span className={cn(
-                        "text-5xl font-semibold leading-none",
-                        isPopular ? "text-app-primary" : "text-app-surface-onLight dark:text-white"
-                    )}>
+                {/* Price */}
+                <div className="flex items-baseline gap-0.5 mt-1">
+                    <span className="text-[15px] font-medium text-app-light-muted dark:text-white/30">₺</span>
+                    <span className="text-[40px] font-medium leading-none text-app-surface-onLight dark:text-white tracking-tight">
                         {intPart}
                     </span>
-                    <div className="flex flex-col mt-2">
-                        <span className="text-base text-app-light-muted dark:text-white/40 leading-none">.{decPart}</span>
-                        <span className="text-xs text-app-light-muted dark:text-white/30 leading-none mt-1.5">
-                            / {plan.duration_unit === 'month' ? 'ay' : 'yıl'}
-                        </span>
-                    </div>
+                    <span className="text-[18px] font-medium text-app-light-muted dark:text-white/40 leading-none">.{decPart}</span>
+                    <span className="text-[13px] font-medium text-app-light-muted dark:text-white/30 ml-1">
+                        / {plan.duration_unit === 'month' ? 'ay' : 'yıl'}
+                    </span>
                 </div>
+
                 {plan.duration_unit === 'year' && (
-                    <p className="text-xs text-app-light-muted dark:text-white/30 mt-2">
+                    <p className="text-[12px] text-app-light-muted dark:text-white/25 mt-2">
                         ≈ ₺{(price / 12).toFixed(2)} / ay
                     </p>
                 )}
             </div>
 
-            {/* Divider */}
-            <div className="h-px bg-app-light-border dark:bg-white/[0.04] mx-6" />
+            {/* Status badge row */}
+            <div className="px-8 pt-3 pb-6">
+                {isCurrent ? (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                        Mevcut planınız
+                    </span>
+                ) : (
+                    <span className="text-[12px] text-app-light-muted dark:text-white/25">
+                        {plan.duration_unit === 'year' ? 'Yıllık faturalandırma' : 'Aylık faturalandırma'}
+                    </span>
+                )}
+            </div>
 
             {/* Features */}
-            <div className="flex-1 px-6 py-5 space-y-3">
+            <div className="flex-1 px-8 space-y-4 pb-6">
                 {features.map((f, i) => (
-                    <div key={i} className="flex items-center gap-3">
+                    <div key={i} className={cn(
+                        "flex items-center gap-3",
+                        !f.included && "opacity-30"
+                    )}>
                         <div className={cn(
-                            "w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0",
+                            "w-[18px] h-[18px] rounded-full flex items-center justify-center flex-shrink-0",
                             f.included
-                                ? isPopular
-                                    ? "bg-app-primary/10 text-app-primary"
-                                    : "bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
-                                : "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/20"
+                                ? "bg-app-primary/15 text-app-primary"
+                                : "bg-black/[0.08] dark:bg-white/[0.08] text-app-light-muted dark:text-white/40"
                         )}>
-                            {f.included ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+                            {f.included ? <Check className="w-3 h-3 stroke-[3]" /> : <X className="w-3 h-3 stroke-[2]" />}
                         </div>
                         <span className={cn(
-                            "text-sm",
+                            "text-[14px]",
                             f.included
                                 ? "text-app-surface-onLight dark:text-white/80"
-                                : "text-app-light-muted dark:text-white/20 line-through"
+                                : "text-app-light-muted dark:text-white/30 line-through"
                         )}>
                             {f.label}
                         </span>
@@ -177,15 +159,15 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
             </div>
 
             {/* CTA */}
-            <div className="px-6 pb-6">
+            <div className="px-8 pb-8">
                 <button
                     onClick={onPurchase}
                     disabled={isCurrent}
                     className={cn(
-                        "cursor-pointer w-full py-3 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2",
+                        "cursor-pointer w-full h-[44px] rounded-full text-[14px] font-medium transition-all duration-200 flex items-center justify-center gap-2",
                         isCurrent
-                            ? "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/25 cursor-default"
-                            : "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.98] shadow-md shadow-app-primary/20"
+                            ? "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/30 cursor-default"
+                            : "bg-app-primary text-white hover:bg-app-primary/90 active:scale-[0.97] shadow-lg shadow-app-primary/15"
                     )}
                 >
                     {isCurrent ? 'Mevcut Plan' : <>Planı Seç <ArrowRight className="w-3.5 h-3.5" /></>}
@@ -195,20 +177,35 @@ function PricingCard({ plan, isCurrent, onPurchase }: {
     );
 }
 
-// ─── Plan Skeleton ────────────────────────────────────────────────────────────
-function PlanSkeleton() {
+// ─── Plan Column Skeleton ─────────────────────────────────────────────────────
+function PlanColumnSkeleton({ isLast }: { isLast: boolean }) {
     return (
-        <div className="bg-white dark:bg-[#161922] border border-app-light-border dark:border-white/[0.06] rounded-2xl p-5 animate-pulse space-y-4">
-            <div className="h-3 w-20 rounded bg-black/5 dark:bg-white/5" />
-            <div className="h-8 w-24 rounded bg-black/5 dark:bg-white/5" />
-            <div className="h-px bg-black/5 dark:bg-white/5" />
-            {[...Array(4)].map((_, i) => (
-                <div key={i} className="flex items-center gap-3">
-                    <div className="w-5 h-5 rounded-full bg-black/5 dark:bg-white/5 flex-shrink-0" />
-                    <div className="h-3 rounded bg-black/5 dark:bg-white/5" style={{ width: `${45 + i * 12}%` }} />
+        <div className={cn(
+            "flex flex-col flex-1 min-w-0 animate-pulse",
+            !isLast && "border-r border-black/[0.06] dark:border-white/[0.06]"
+        )}>
+            <div className="px-8 pt-8 pb-2">
+                <div className="h-6 w-28 rounded bg-black/5 dark:bg-white/5 mb-3" />
+                <div className="flex items-baseline gap-1">
+                    <div className="h-10 w-20 rounded bg-black/5 dark:bg-white/5" />
+                    <div className="h-4 w-12 rounded bg-black/5 dark:bg-white/5" />
                 </div>
-            ))}
-            <div className="h-11 rounded-xl bg-black/5 dark:bg-white/5" />
+                <div className="h-3 w-24 rounded bg-black/5 dark:bg-white/5 mt-3" />
+            </div>
+            <div className="px-8 pt-3 pb-6">
+                <div className="h-3 w-32 rounded bg-black/5 dark:bg-white/5" />
+            </div>
+            <div className="flex-1 px-8 space-y-4 pb-6">
+                {[...Array(5)].map((_, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                        <div className="w-[18px] h-[18px] rounded-full bg-black/5 dark:bg-white/5 flex-shrink-0" />
+                        <div className="h-3.5 rounded bg-black/5 dark:bg-white/5" style={{ width: `${50 + i * 8}%` }} />
+                    </div>
+                ))}
+            </div>
+            <div className="px-8 pb-8">
+                <div className="h-[44px] w-full rounded-full bg-black/5 dark:bg-white/5" />
+            </div>
         </div>
     );
 }
@@ -216,13 +213,13 @@ function PlanSkeleton() {
 // ─── Billing Toggle ───────────────────────────────────────────────────────────
 function BillingToggle({ value, onChange }: { value: 'month' | 'year'; onChange: (v: 'month' | 'year') => void }) {
     return (
-        <div className="inline-flex p-1 gap-1 bg-app-light-variant dark:bg-white/[0.04] border border-app-light-border dark:border-white/[0.06] rounded-xl">
+        <div className="inline-flex p-1 gap-0.5 bg-black/[0.04] dark:bg-white/[0.04] rounded-full">
             {(['month', 'year'] as const).map((cycle) => (
                 <button
                     key={cycle}
                     onClick={() => onChange(cycle)}
                     className={cn(
-                        "px-5 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                        "px-5 py-2 text-[13px] font-medium rounded-full transition-all duration-200",
                         value === cycle
                             ? "bg-white dark:bg-white/10 text-app-surface-onLight dark:text-white shadow-sm"
                             : "text-app-light-muted dark:text-white/40 hover:text-app-surface-onLight dark:hover:text-white/70"
@@ -432,22 +429,22 @@ export default function SubscriptionPage() {
     return (
         <>
             {/* ── Main Content ── */}
-            <div className="space-y-6">
+            <div className="space-y-8">
                 {/* Section Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-app-primary/10 flex items-center justify-center text-app-primary">
+                        <div className="w-8 h-8 rounded-full bg-app-primary/10 flex items-center justify-center text-app-primary">
                             <Crown className="w-4 h-4" />
                         </div>
-                        <h2 className="text-base text-app-surface-onLight dark:text-white">Planlar</h2>
+                        <h2 className="text-[17px] font-medium text-app-surface-onLight dark:text-white">Planlar</h2>
                     </div>
                     <BillingToggle value={billingCycle} onChange={setBillingCycle} />
                 </div>
 
-                {/* Plan Grid */}
+                {/* Plan Columns */}
                 {isLoadingPlans ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {[...Array(2)].map((_, i) => <PlanSkeleton key={i} />)}
+                    <div className="flex flex-col md:flex-row">
+                        {[...Array(2)].map((_, i) => <PlanColumnSkeleton key={i} isLast={i === 1} />)}
                     </div>
                 ) : displayedPlans.length === 0 ? (
                     <div className="py-20 text-center">
@@ -460,15 +457,16 @@ export default function SubscriptionPage() {
                         key={billingCycle}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                        transition={{ duration: 0.25 }}
+                        className="flex flex-col md:flex-row"
                     >
-                        {displayedPlans.map(plan => (
-                            <PricingCard
+                        {displayedPlans.map((plan, idx) => (
+                            <PricingColumn
                                 key={plan.id}
                                 plan={plan}
                                 isCurrent={currentSub?.plan_id === plan.id}
                                 onPurchase={() => navigate(PATHS.CHECKOUT, { state: { plan } })}
+                                isLast={idx === displayedPlans.length - 1}
                             />
                         ))}
                     </motion.div>
