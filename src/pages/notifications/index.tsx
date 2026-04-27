@@ -44,11 +44,11 @@ export default function NotificationsPage() {
         setPortalTarget(document.getElementById('right-sidebar-portal'));
     }, []);
 
-    const { 
-        data, 
-        fetchNextPage, 
-        hasNextPage, 
-        isFetchingNextPage, 
+    const {
+        data,
+        fetchNextPage,
+        hasNextPage,
+        isFetchingNextPage,
         isLoading
     } = useInfiniteQuery({
         queryKey: ['notifications', 'full'],
@@ -147,7 +147,7 @@ export default function NotificationsPage() {
                         </p>
                     </div>
                 ) : (
-                    <div className="bg-white dark:bg-[#0F1117] rounded-[24px] border border-black/[0.05] dark:border-white/[0.05] overflow-hidden">
+                    <div className="flex flex-col">
                         {filteredNotifications.map((notif, i) => {
                             let config = categoryConfig[notif.type] || categoryConfig.default;
                             if (notif.title.includes('🎉')) config = categoryConfig.celebration;
@@ -161,9 +161,9 @@ export default function NotificationsPage() {
                                     transition={{ delay: i * 0.03 }}
                                     onClick={() => handleNotificationClick(notif)}
                                     className={cn(
-                                        "group relative p-5 transition-all duration-300 cursor-pointer flex gap-4",
-                                        "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]",
-                                        i !== filteredNotifications.length - 1 && "border-b border-black/[0.03] dark:border-white/[0.03]"
+                                        "group relative py-5 px-3 transition-all duration-300 cursor-pointer flex gap-4 rounded-2xl",
+                                        "hover:bg-white/60 dark:hover:bg-white/[0.02]",
+                                        i !== filteredNotifications.length - 1 && "border-b border-black/[0.04] dark:border-white/[0.04]"
                                     )}
                                 >
                                     <div className="relative mt-0.5">
@@ -186,7 +186,7 @@ export default function NotificationsPage() {
                                             )}>
                                                 {notif.title}
                                             </h4>
-                                            <span className="text-[11px] font-bold text-app-light-muted/40 dark:text-white/20 whitespace-nowrap uppercase tracking-wider pt-0.5">
+                                            <span className="text-[11px] text-app-light-muted/40 dark:text-white/20 whitespace-nowrap pt-0.5">
                                                 {getRelativeTime(notif.sent_at)}
                                             </span>
                                         </div>
