@@ -37,45 +37,39 @@ const PRIORITY_MAP: Record<string, string> = {
 };
 
 const StatusBadge = ({ status }: { status: string }) => {
-    let colors = '';
+    let colorClass = '';
     let label = '';
-    let Icon = null;
 
     switch (status) {
         case 'open':
-            colors = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+            colorClass = 'text-amber-500 bg-amber-500';
             label = 'Açık';
-            Icon = Clock;
             break;
         case 'in_progress':
         case 'customer-reply':
-            colors = 'bg-app-primary/10 text-app-primary border-app-primary/20';
+            colorClass = 'text-app-primary bg-app-primary';
             label = status === 'in_progress' ? 'İşlemde' : 'Müşteri Yanıtı';
-            Icon = MessageSquare;
             break;
         case 'answered':
-            colors = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+            colorClass = 'text-emerald-500 bg-emerald-500';
             label = 'Yanıtlandı';
-            Icon = CheckCircle2;
             break;
         case 'closed':
-            colors = 'bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/30 border-black/5 dark:border-white/5';
+            colorClass = 'text-app-light-muted bg-app-light-muted dark:text-white/40 dark:bg-white/40';
             label = 'Kapandı';
-            Icon = XCircle;
             break;
         default:
-            colors = 'bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/30 border-black/5 dark:border-white/5';
+            colorClass = 'text-app-light-muted bg-app-light-muted dark:text-white/40 dark:bg-white/40';
             label = status;
-            Icon = AlertCircle;
     }
 
+    const textColor = colorClass.split(' ').filter(c => c.startsWith('text-')).join(' ');
+    const bgColor = colorClass.split(' ').filter(c => c.startsWith('bg-')).join(' ');
+
     return (
-        <div className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-bold uppercase transition-all duration-300",
-            colors
-        )}>
-            {Icon && <Icon className="w-3.5 h-3.5" />}
-            {label}
+        <div className={cn("flex items-center gap-2", textColor)}>
+            <div className={cn("w-1.5 h-1.5 rounded-full", bgColor)} />
+            <span className="font-medium text-[13px]">{label}</span>
         </div>
     );
 };
@@ -84,16 +78,25 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const MessageSkeleton = () => (
-    <div className="flex-1 overflow-y-auto space-y-10 px-4 sm:px-10 py-8 scrollbar-hide animate-pulse">
-        {[1, 2, 3].map((i) => (
-            <div key={i} className={cn("flex flex-col max-w-[70%]", i % 2 === 0 ? "ml-auto items-end" : "mr-auto items-start")}>
-                <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 rounded-xl bg-black/[0.05] dark:bg-white/[0.05]" />
-                    <div className="w-20 h-3 bg-black/[0.05] dark:bg-white/[0.05] rounded-full" />
+    <div className="flex-1 overflow-y-auto space-y-6 px-4 sm:px-10 py-8 scrollbar-hide">
+        {[1, 2, 3, 4].map((i) => {
+            const isUser = i % 2 === 0;
+            return (
+                <div key={i} className={cn("flex gap-3 max-w-[85%] sm:max-w-[75%]", isUser ? "ml-auto flex-row-reverse" : "mr-auto flex-row")}>
+                    <div className="flex flex-col justify-end pb-1">
+                        <div className="w-7 h-7 rounded-full bg-black/[0.04] dark:bg-white/[0.04] animate-pulse" />
+                    </div>
+                    <div className={cn("flex flex-col min-w-0 max-w-full", isUser ? "items-end" : "items-start")}>
+                        <div className="w-20 h-2.5 bg-black/[0.04] dark:bg-white/[0.04] rounded-full mb-2 animate-pulse" />
+                        <div className={cn(
+                            "w-64 sm:w-96 h-16 bg-black/[0.03] dark:bg-white/[0.03] animate-pulse",
+                            "rounded-2xl",
+                            isUser ? "rounded-br-sm" : "rounded-bl-sm"
+                        )} />
+                    </div>
                 </div>
-                <div className="w-full h-20 bg-black/[0.05] dark:bg-white/[0.05] rounded-[24px]" />
-            </div>
-        ))}
+            );
+        })}
     </div>
 );
 
@@ -197,26 +200,26 @@ const TicketDetailPage: React.FC = () => {
                                     <div className="flex flex-col justify-end pb-1">
                                         {isLastInGroup ? (
                                             <div className={cn(
-                                                "w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold border transition-transform duration-500 hover:scale-110",
+                                                "w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold border transition-transform duration-500 hover:scale-105",
                                                 isAdmin
-                                                    ? "bg-white dark:bg-[#1A1D27] text-emerald-500 border-black/[0.08] dark:border-white/[0.08] shadow-sm"
-                                                    : "bg-app-primary text-white border-app-primary/20 shadow-lg shadow-app-primary/20"
+                                                    ? "bg-black/[0.03] dark:bg-white/[0.03] text-app-light-muted border-black/[0.06] dark:border-white/[0.06]"
+                                                    : "bg-app-primary/10 text-app-primary border-transparent"
                                             )}>
-                                                {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                                                {isAdmin ? <ShieldCheck className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
                                             </div>
                                         ) : (
-                                            <div className="w-8" />
+                                            <div className="w-7" />
                                         )}
                                     </div>
 
                                     {/* Bubble Column */}
                                     <div className={cn(
-                                        "flex flex-col min-w-0",
+                                        "flex flex-col min-w-0 max-w-full",
                                         isAdmin ? "items-start" : "items-end"
                                     )}>
                                         {isFirstInGroup && (
                                             <span className={cn(
-                                                "text-[10px] font-bold uppercase mb-1.5 px-2 opacity-40",
+                                                "text-[10px] font-bold uppercase mb-1.5 px-1 opacity-50 tracking-wide",
                                                 isAdmin ? "text-app-light-muted" : "text-app-primary"
                                             )}>
                                                 {isAdmin ? "Destek Ekibi" : "Siz"}
@@ -224,40 +227,27 @@ const TicketDetailPage: React.FC = () => {
                                         )}
 
                                         <div className={cn(
-                                            "relative p-4 px-5 text-[15px] leading-relaxed transition-all duration-300",
+                                            "relative py-3 px-4.5 text-[14.5px] leading-relaxed transition-all duration-300",
                                             isAdmin
-                                                ? "bg-white dark:bg-[#1A1D27] text-app-surface-onLight dark:text-white/90 border border-black/[0.06] dark:border-white/[0.06] shadow-sm"
-                                                : "bg-gradient-to-br from-app-primary to-app-primary/90 text-white shadow-xl shadow-app-primary/10",
+                                                ? "bg-black/[0.03] dark:bg-white/[0.03] text-app-surface-onLight dark:text-white/90 border border-black/[0.04] dark:border-white/[0.04]"
+                                                : "bg-app-primary text-white shadow-[0_4px_14px_rgba(var(--app-primary-rgb),0.25)]",
                                             isAdmin
                                                 ? cn(
-                                                    "rounded-[22px]",
-                                                    isFirstInGroup ? "rounded-tl-none" : "rounded-tl-[6px]",
-                                                    !isLastInGroup && "rounded-bl-[6px]"
+                                                    "rounded-2xl",
+                                                    isFirstInGroup ? "rounded-tl-sm" : "rounded-tl-sm",
+                                                    !isLastInGroup && "rounded-bl-sm"
                                                 )
                                                 : cn(
-                                                    "rounded-[22px]",
-                                                    isFirstInGroup ? "rounded-tr-none" : "rounded-tr-[6px]",
-                                                    !isLastInGroup && "rounded-br-[6px]"
+                                                    "rounded-2xl",
+                                                    isFirstInGroup ? "rounded-tr-sm" : "rounded-tr-sm",
+                                                    !isLastInGroup && "rounded-br-sm"
                                                 )
                                         )}>
                                             {msg.message}
-
-                                            {/* Conversational Tail - Only for the first in group */}
-                                            {isFirstInGroup && (
-                                                <div className={cn(
-                                                    "absolute top-0 w-3 h-3",
-                                                    isAdmin
-                                                        ? "-left-[1px] bg-white dark:bg-[#1A1D27] border-l border-t border-black/[0.06] dark:border-white/[0.06]"
-                                                        : "-right-[1px] bg-app-primary",
-                                                    isAdmin
-                                                        ? "[clip-path:polygon(0%_0%,100%_0%,100%_100%)]"
-                                                        : "[clip-path:polygon(0%_0%,100%_0%,0%_100%)]"
-                                                )} />
-                                            )}
                                         </div>
 
                                         {isLastInGroup && (
-                                            <span className="mt-1.5 px-2 text-[9px] font-bold text-app-light-muted/30 dark:text-white/10 uppercase">
+                                            <span className="mt-1.5 px-2 text-[10px] font-medium text-app-light-muted/40 dark:text-white/20">
                                                 {format(new Date(msg.created_at), 'HH:mm', { locale: tr })}
                                             </span>
                                         )}
@@ -271,11 +261,10 @@ const TicketDetailPage: React.FC = () => {
                 {/* Floating Input Area */}
                 <div className="px-4 sm:px-10 pb-8 pt-4">
                     {ticket.status !== 'closed' ? (
-                        <div className="relative flex items-center group">
-                            <div className="absolute inset-0 bg-app-primary/5 blur-2xl rounded-full opacity-0 group-focus-within:opacity-100 transition-opacity duration-700" />
+                        <div className="relative flex items-end gap-3 bg-white dark:bg-[#161922] p-2 pr-2.5 pl-5 rounded-[28px] border border-black/[0.06] dark:border-white/[0.06] shadow-sm transition-all focus-within:border-app-primary/40 focus-within:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
                             <textarea
-                                className="relative z-10 flex-1 bg-white dark:bg-[#1A1D27] border border-black/[0.08] dark:border-white/[0.08] rounded-[28px] outline-none text-[15px] py-4.5 px-7 pr-20 resize-none max-h-40 min-h-[60px] placeholder:text-app-light-muted/30 dark:placeholder:text-white/10 focus:border-app-primary/40 focus:shadow-[0_10px_40px_rgba(0,0,0,0.04)] transition-all duration-500"
-                                placeholder="Cevabınızı buraya yazın..."
+                                className="flex-1 bg-transparent outline-none text-[15px] py-3 resize-none max-h-32 min-h-[44px] placeholder:text-app-light-muted/40 dark:placeholder:text-white/20 text-app-surface-onLight dark:text-white"
+                                placeholder="Cevabınızı yazın..."
                                 rows={1}
                                 value={message}
                                 onChange={(e) => setMessage(e.target.value)}
@@ -290,18 +279,18 @@ const TicketDetailPage: React.FC = () => {
                                 onClick={handleSend}
                                 disabled={!message.trim() || replyMutation.isPending}
                                 className={cn(
-                                    "absolute right-2.5 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500",
+                                    "shrink-0 w-11 h-11 mb-0.5 rounded-full flex items-center justify-center transition-all duration-300",
                                     message.trim()
-                                        ? "bg-app-primary text-white shadow-lg shadow-app-primary/30 hover:scale-105 active:scale-95"
-                                        : "bg-black/[0.03] dark:bg-white/[0.03] text-app-light-muted/20 cursor-not-allowed"
+                                        ? "bg-app-primary text-white shadow-md shadow-app-primary/20 hover:scale-105 active:scale-95"
+                                        : "bg-black/[0.03] dark:bg-white/[0.03] text-app-light-muted/30 cursor-not-allowed"
                                 )}
                             >
-                                {replyMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                                {replyMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 -ml-0.5" />}
                             </button>
                         </div>
                     ) : (
-                        <div className="relative z-10 p-5 text-center bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border border-dashed border-black/[0.1] dark:border-white/[0.1]">
-                            <p className="text-[11px] font-bold text-app-light-muted/50 dark:text-white/20">BU DESTEK TALEBİ ARŞİVE KALDIRILMIŞTIR</p>
+                        <div className="p-4 text-center bg-black/[0.02] dark:bg-white/[0.02] rounded-[24px] border border-black/[0.06] dark:border-white/[0.06]">
+                            <p className="text-[12px] text-app-light-muted/50 dark:text-white/30">Bu talebin süreci tamamlanmıştır.</p>
                         </div>
                     )}
                 </div>
@@ -315,41 +304,46 @@ const TicketDetailPage: React.FC = () => {
                     "border-l border-black/[0.08] dark:border-white/[0.08]",
                     "pt-6 px-3"
                 )}>
-                    <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase px-3 mb-4">Talep Bilgileri</p>
+                    <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Talep Bilgileri</p>
 
-                    <div className="px-2 mb-6 space-y-0.5">
-                        <div className="px-4 py-3.5 rounded-[20px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] mb-4">
-                            <span className="text-[10px] text-app-light-muted/60 dark:text-white/20 uppercase font-bold tracking-wider block mb-1">Konu</span>
-                            <h3 className="text-[15px] font-bold text-app-surface-onLight dark:text-white leading-snug">{ticket.subject}</h3>
+                    <div className="px-2 mb-4 space-y-1">
+                        <div className="flex items-start gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                            <div className="pt-0.5">
+                                <MessageSquare className="w-[22px] h-[22px] flex-shrink-0 text-app-light-muted/80" />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="text-[11px] text-app-light-muted/80 dark:text-white/40 uppercase font-bold tracking-wider mb-0.5">Konu</span>
+                                <span className="font-medium text-[14px] leading-snug">{ticket.subject}</span>
+                            </div>
                         </div>
 
-                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
-                            <AlertCircle className="w-5 h-5 text-app-light-muted/60" />
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                            <AlertCircle className="w-[22px] h-[22px] flex-shrink-0 text-app-light-muted/80" />
                             <div className="flex-1 flex items-center justify-between">
-                                <span className="text-app-light-muted font-medium">Durum</span>
+                                <span className="font-normal text-[15px]">Durum</span>
                                 <StatusBadge status={ticket.status} />
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
-                            <MessageSquare className="w-5 h-5 text-app-light-muted/60" />
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                            <MessageSquare className="w-[22px] h-[22px] flex-shrink-0 text-app-light-muted/80" />
                             <div className="flex-1 flex items-center justify-between">
-                                <span className="text-app-light-muted font-medium">Kategori</span>
-                                <span className="font-bold text-app-surface-onLight dark:text-white">{CATEGORY_MAP[ticket.category] || ticket.category}</span>
+                                <span className="font-normal text-[15px]">Kategori</span>
+                                <span className="font-bold text-[13px]">{CATEGORY_MAP[ticket.category] || ticket.category}</span>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[14px]">
-                            <Clock className="w-5 h-5 text-app-light-muted/60" />
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                            <Clock className="w-[22px] h-[22px] flex-shrink-0 text-app-light-muted/80" />
                             <div className="flex-1 flex items-center justify-between">
-                                <span className="text-app-light-muted font-medium">Öncelik</span>
+                                <span className="font-normal text-[15px]">Öncelik</span>
                                 <div className="flex items-center gap-2">
                                     <div className={cn(
                                         "w-1.5 h-1.5 rounded-full",
                                         ticket.priority === 'high' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
                                             ticket.priority === 'normal' ? 'bg-app-primary' : 'bg-emerald-500'
                                     )} />
-                                    <span className="font-bold text-app-surface-onLight dark:text-white uppercase tracking-wider text-[11px]">{PRIORITY_MAP[ticket.priority] || ticket.priority}</span>
+                                    <span className="font-bold uppercase tracking-wider text-[11px]">{PRIORITY_MAP[ticket.priority] || ticket.priority}</span>
                                 </div>
                             </div>
                         </div>
@@ -357,15 +351,15 @@ const TicketDetailPage: React.FC = () => {
 
                     {ticket.status !== 'closed' && (
                         <>
-                            <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
-                            <p className="text-[10px] font-bold text-app-light-muted/50 dark:text-white/20 uppercase px-3 mb-3">İşlemler</p>
+                            <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
+                            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">İşlemler</p>
                             <div className="px-2 space-y-1">
                                 <button
                                     onClick={() => closeMutation.mutate()}
                                     disabled={closeMutation.isPending}
                                     className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left"
                                 >
-                                    {closeMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <XCircle className="w-5 h-5" />}
+                                    {closeMutation.isPending ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" /> : <XCircle className="w-[22px] h-[22px] flex-shrink-0" />}
                                     <span className="font-normal">Talebi Kapat</span>
                                 </button>
                             </div>
@@ -376,7 +370,7 @@ const TicketDetailPage: React.FC = () => {
                         <div className="bg-app-primary/[0.03] rounded-[24px] p-5 border border-app-primary/10">
                             <div className="flex items-center gap-2 mb-2">
                                 <Info className="w-4 h-4 text-app-primary/60" />
-                                <span className="text-[11px] font-bold text-app-primary/80 uppercase">Bilgilendirme</span>
+                                <span className="text-[11px] font-bold text-app-primary/80 uppercase tracking-wider">Bilgi</span>
                             </div>
                             <p className="text-[11px] leading-relaxed text-app-light-muted/60 dark:text-white/30 font-medium">
                                 Ekibimizle bu ekran üzerinden iletişime geçebilirsiniz. Talebiniz sonuçlandığında sistem üzerinden bildirim alacaksınız.
