@@ -1,5 +1,6 @@
 export const PATHS = {
     ROOT: "/",
+    LANDING: "/landing",
     HOME: "/",
     LOGIN: "/login",
     REGISTER: "/register",
