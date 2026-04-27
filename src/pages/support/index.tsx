@@ -254,7 +254,7 @@ const SupportPage: React.FC = () => {
                             onClick={() => setIsCreateOpen(true)}
                             className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-primary hover:bg-app-primary/5 transition-all duration-200 text-left group"
                         >
-                            <div className="w-6 h-6 rounded-lg bg-app-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <div className="w-6 h-6 rounded-xl bg-app-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                                 <Plus className="w-3.5 h-3.5" />
                             </div>
                             <span className="font-medium">Yeni Destek Talebi</span>

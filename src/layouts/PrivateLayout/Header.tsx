@@ -94,26 +94,26 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                 <div className="flex items-center gap-1.5 sm:gap-2">
                     <button
                         onClick={toggleTheme}
-                        className="p-2.5 text-app-light-muted dark:text-white/40 hover:text-app-primary dark:hover:text-white transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5"
+                        className="cursor-pointer p-2.5 text-app-light-muted dark:text-white/40 hover:text-app-primary dark:hover:text-white transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5"
                     >
                         {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                     </button>
 
                     <div className="relative">
-                        <button 
+                        <button
                             onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
                             className={cn(
-                                "relative p-2.5 transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5",
+                                "cursor-pointer relative p-2.5 transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/5",
                                 isNotificationsOpen ? "text-app-primary bg-black/5 dark:bg-white/5" : "text-app-light-muted dark:text-white/40 hover:text-app-primary dark:hover:text-white"
                             )}
                         >
                             <Bell className="w-5 h-5" />
                             <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
                         </button>
-                        
-                        <NotificationsPanel 
-                            isOpen={isNotificationsOpen} 
-                            onClose={() => setIsNotificationsOpen(false)} 
+
+                        <NotificationsPanel
+                            isOpen={isNotificationsOpen}
+                            onClose={() => setIsNotificationsOpen(false)}
                         />
                     </div>
                 </div>

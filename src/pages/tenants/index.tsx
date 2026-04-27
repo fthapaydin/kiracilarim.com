@@ -77,10 +77,12 @@ export default function TenantsPage() {
                     <div className="px-2 mb-6">
                         <button
                             onClick={() => setIsAddModalOpen(true)}
-                            className="cursor-pointer w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-full bg-app-primary text-white shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all duration-300 group active:scale-[0.98]"
+                            className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-primary hover:bg-app-primary/5 transition-all duration-200 text-left group"
                         >
-                            <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-                            <span className="text-[14px]">Yeni Kiracı Ekle</span>
+                            <div className="w-6 h-6 rounded-xl bg-app-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <Plus className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Yeni Kiracı Ekle</span>
                         </button>
                     </div>
 
