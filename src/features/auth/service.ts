@@ -53,5 +53,15 @@ export const authService = {
     getUser: async () => {
         const response = await apiClient.get<{ user: User }>('/user');
         return response.data.user;
+    },
+
+    updateProfile: async (data: Partial<RegisterData>) => {
+        const response = await apiClient.post<{ user: User }>('/user/update', data);
+        return response.data.user;
+    },
+
+    updatePassword: async (data: { current_password?: string; password?: string; password_confirmation?: string }) => {
+        const response = await apiClient.post('/user/change-password', data);
+        return response.data;
     }
 };
