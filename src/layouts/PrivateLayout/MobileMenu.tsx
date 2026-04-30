@@ -31,13 +31,13 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 bg-[#0F1117]/80 backdrop-blur-md z-[100] lg:hidden"
+                        className="fixed inset-0 bg-[#0F1117]/80 z-[100] lg:hidden"
                     />
                     <motion.aside
                         initial={{ x: "-100%" }}
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
-                        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                        transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
                         className="fixed inset-y-0 left-0 w-[280px] bg-white dark:bg-[#161922] z-[101] lg:hidden flex flex-col border-r border-black/[0.05] dark:border-white/[0.05] shadow-[20px_0_50px_rgba(0,0,0,0.1)]"
                     >
                         {/* Glassmorphism Header */}

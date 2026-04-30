@@ -1,6 +1,11 @@
-RewriteEngine On
-RewriteBase /
-RewriteRule ^index\.html$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.html [L]
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  # If requested resource is NOT a real file
+  RewriteCond %{REQUEST_FILENAME} !-f
+  # AND if requested resource is NOT a real directory
+  RewriteCond %{REQUEST_FILENAME} !-d
+  # Redirect all other requests to index.html
+  RewriteRule . /index.html [L]
+</IfModule>
