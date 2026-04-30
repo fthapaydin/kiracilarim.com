@@ -89,10 +89,9 @@ function TestimonialCard({ name, role, text, delay }: {
 // ─── App Store Button ────────────────────────────────────────────────────────
 function AppStoreButton({ className }: { className?: string }) {
     return (
-        <a
-            href="#"
+        <div
             className={cn(
-                "flex items-center gap-3 px-6 py-3 bg-black text-white rounded-2xl transition-all duration-300 hover:bg-black/90 active:scale-[0.98] shadow-lg shadow-black/10 border border-white/10",
+                "flex items-center gap-3 px-6 py-3 bg-black text-white rounded-2xl transition-all duration-300 opacity-60 cursor-not-allowed shadow-lg shadow-black/10 border border-white/10",
                 className
             )}
         >
@@ -100,10 +99,10 @@ function AppStoreButton({ className }: { className?: string }) {
                 <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 21.8-88.5 21.8-11.4 0-51.1-22.2-84.6-21.8-44 1.1-85.4 23.9-108.1 63.3-46.4 80.6-11.8 200.3 33.2 265.4 22 31.8 48.4 67.3 82.8 66 33.1-1.3 45.4-21.3 85.3-21.3 39.8 0 51.1 21.3 85.8 20.6 35.5-.7 58.9-32.2 80.8-63.9 25.3-36.9 35.6-72.7 35.8-74.5-.8-.3-69.1-26.6-69.4-106.1zm-48.4-162.3c23.6-28.7 39.4-68.6 35.1-106.4-34.2 1.4-75.4 22.8-99.9 51.5-22 25.3-41.2 66.4-35.9 103.3 38.3 3 77-16.7 100.7-48.4z" />
             </svg>
             <div className="flex flex-col items-start leading-none">
-                <span className="text-[10px] opacity-60 mb-1">Download on the</span>
+                <span className="text-[10px] opacity-60 mb-1">Coming Soon on</span>
                 <span className="text-[17px] font-medium tracking-tight">App Store</span>
             </div>
-        </a>
+        </div>
     );
 }
 
@@ -111,7 +110,9 @@ function AppStoreButton({ className }: { className?: string }) {
 function PlayStoreButton({ className }: { className?: string }) {
     return (
         <a
-            href="#"
+            href="https://play.google.com/store/apps/details?id=com.fatalsoft.kiratakip&hl=tr"
+            target="_blank"
+            rel="noopener noreferrer"
             className={cn(
                 "flex items-center gap-3 px-6 py-3 bg-black text-white rounded-2xl transition-all duration-300 hover:bg-black/90 active:scale-[0.98] shadow-lg shadow-black/10 border border-white/10",
                 className
