@@ -178,7 +178,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                             {config?.subscription && (
                                 <div className="flex items-center gap-1.5 mt-0.5">
                                     <span className="text-[10px] text-app-primary">
-                                        {config.subscription.has_active_subscription ? "Pro Plan" : "Ücretsiz Plan"}
+                                        {config.subscription.active_subscription?.name || "Ücretsiz Plan"}
                                     </span>
                                 </div>
                             )}

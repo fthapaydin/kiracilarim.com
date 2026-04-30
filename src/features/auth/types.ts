@@ -29,6 +29,7 @@ export interface AppConfig {
         has_active_subscription: boolean;
         active_subscription: {
             id: number;
+            name: string;
             starts_at: string;
             expires_at: string;
             is_active: boolean;

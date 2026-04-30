@@ -58,5 +58,11 @@ export const subscriptionService = {
             }
             throw error;
         }
+    },
+
+    getPlanDetails: async (id: number | string): Promise<SubscriptionPlan | null> => {
+        const response = await apiClient.get(`/subscription/plans/${id}`);
+        const data = response.data;
+        return data.plan || data.payload || data.data || data;
     }
 };

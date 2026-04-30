@@ -72,5 +72,12 @@ export const dashboardService = {
             paid_amount: paidAmount
         });
         return response.data;
+    },
+
+    manageTenantLock: async (selected_tenant_ids: number[]) => {
+        const response = await apiClient.post('/tenant/manage-lock', {
+            selected_tenant_ids
+        });
+        return response.data;
     }
 };

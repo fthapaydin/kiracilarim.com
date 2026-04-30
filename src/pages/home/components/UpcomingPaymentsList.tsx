@@ -38,14 +38,14 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                         <div className="w-16 h-16 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center">
                             <CheckCircle2 className="w-8 h-8" />
                         </div>
-                        <p className="text-[13px] font-medium italic">Tüm ödemeler güncel</p>
+                        <p className="text-[13px] italic">Tüm ödemeler güncel</p>
                     </div>
                 ) : payments.map((payment, i) => {
                     const isUrgent = payment.days_until_due <= 3;
                     const tenantId = payment.tenant_id || payment.id;
 
                     return (
-                        <motion.div 
+                        <motion.div
                             key={payment.id}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}

@@ -10,9 +10,10 @@ import { useAppDispatch, useAppSelector } from "@/hooks";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MobileMenu from "./MobileMenu";
+import { TenantLockOverlay } from "@/components/TenantLockOverlay";
 
 const PrivateLayout: React.FC = () => {
-    const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+    const { user, isAuthenticated, config } = useAppSelector((state) => state.auth);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
@@ -22,7 +23,6 @@ const PrivateLayout: React.FC = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            // Fetch User
             if (!user) {
                 authService.getUser()
                     .then(userData => {
@@ -32,7 +32,7 @@ const PrivateLayout: React.FC = () => {
                         dispatch(logout());
                     });
             }
-            
+
             // Fetch Config
             authService.getConfig()
                 .then(configResponse => {
@@ -64,6 +64,9 @@ const PrivateLayout: React.FC = () => {
 
     return (
         <div className="h-screen bg-app-surface-light dark:bg-app-surface-dark text-app-surface-onLight dark:text-app-surface-onDark flex overflow-hidden font-sans transition-colors duration-500">
+            {/* Action Need Overlay */}
+            {config?.subscription?.action_need && <TenantLockOverlay />}
+
             {/* Sidebar - Desktop */}
             <Sidebar
                 isOpen={isSidebarOpen}
