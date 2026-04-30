@@ -39,13 +39,9 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
             className="group relative"
             onClick={() => {
                 if (isLocked) {
-                    // TODO: Implement unlock logic
-                    alert("Kilitli");
-                    return;
-                }
-
-                if (tenant.tenant_id) {
-                    navigate(`/tenant/${tenant.tenant_id}`);
+                    if (tenant.tenant_id) {
+                        navigate(`/tenant/${tenant.tenant_id}`);
+                    }
                 }
             }}
         >
