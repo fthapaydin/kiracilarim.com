@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useInView } from 'react-intersection-observer';
+import { usePageTitle } from '@/hooks';
 
 const categoryConfig: Record<string, { icon: any; color: string; bg: string; label: string }> = {
     payment_reminder: { icon: CreditCard, color: "text-emerald-500", bg: "bg-emerald-500/10", label: "Ödemeler" },
@@ -33,6 +34,7 @@ const categoryConfig: Record<string, { icon: any; color: string; bg: string; lab
 };
 
 export default function NotificationsPage() {
+    usePageTitle("Bildirimler")
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState('');
