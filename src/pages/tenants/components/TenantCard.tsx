@@ -39,9 +39,11 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
             className="group relative"
             onClick={() => {
                 if (isLocked) {
-                    if (tenant.tenant_id) {
-                        navigate(`/tenant/${tenant.tenant_id}`);
-                    }
+                    navigate('/subscription');
+                }
+
+                if (tenant.tenant_id) {
+                    navigate(`/tenant/${tenant.tenant_id}`);
                 }
             }}
         >
