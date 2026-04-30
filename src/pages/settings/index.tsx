@@ -6,12 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     User,
     Lock,
-    Bell,
     Palette,
     ShieldCheck,
     Camera,
     Check,
-    Moon,
     Loader2
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
