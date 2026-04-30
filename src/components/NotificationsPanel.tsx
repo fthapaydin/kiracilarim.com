@@ -1,4 +1,4 @@
-import { Bell, CheckCircle2, MessageSquare, CreditCard, Info, X, Loader2, ChevronRight } from 'lucide-react';
+import { Bell, MessageSquare, CreditCard, Info, X, Loader2, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { tr } from 'date-fns/locale';

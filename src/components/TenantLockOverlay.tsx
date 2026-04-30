@@ -6,7 +6,6 @@ import {
     ChevronRight,
     AlertCircle,
     Loader2,
-    ShieldCheck,
     Zap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';

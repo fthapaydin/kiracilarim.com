@@ -46,30 +46,6 @@ function QuotaBar({ label, used, limit, unlimited }: {
     );
 }
 
-// ─── Feature Row ─────────────────────────────────────────────────────────────
-function FeatureRow({ label, included }: { label: string; included: boolean }) {
-    return (
-        <div className="flex items-center gap-3">
-            <div className={cn(
-                "w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0",
-                included
-                    ? "bg-app-primary/10 text-app-primary"
-                    : "bg-black/[0.04] dark:bg-white/[0.04] text-app-light-muted dark:text-white/20"
-            )}>
-                {included ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-            </div>
-            <span className={cn(
-                "text-sm",
-                included
-                    ? "text-app-surface-onLight dark:text-white/80"
-                    : "text-app-light-muted dark:text-white/25 line-through"
-            )}>
-                {label}
-            </span>
-        </div>
-    );
-}
-
 function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
     plan: SubscriptionPlan; isCurrent: boolean; onPurchase: () => void; isLast: boolean;
 }) {

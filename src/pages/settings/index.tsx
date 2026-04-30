@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector, usePageTitle } from '@/hooks';
 import { authService } from '@/features/auth/service';
-import { updateUser, updateToken } from '@/features/auth';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/Toast/useToast';
 import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } from '@/types/auth';
 import { cn, formatPhoneNumber } from '@/lib/utils';
+import { updateToken } from '@/features/auth';
 
 type SettingsTab = 'profile' | 'security' | 'notifications' | 'appearance';
 
@@ -32,7 +32,6 @@ function SettingsSidebar({ activeTab, onTabChange }: {
         { id: 'notifications', label: 'Bildirimler', icon: Lock, isTodo: true },
         { id: 'appearance', label: 'Görünüm', icon: Palette },
     ];
-    const { user } = useAppSelector((state) => state.auth);
 
     return (
         <aside className={cn(
@@ -111,19 +110,6 @@ export default function SettingsPage() {
             });
         }
     }, [user, profileForm]);
-
-    const onProfileSubmit = async (data: ProfileFormValues) => {
-        try {
-            setIsSubmitting(true);
-            const updatedUser = await authService.updateProfile(data);
-            dispatch(updateUser(updatedUser));
-            showToast('Profil bilgileriniz güncellendi.', 'success');
-        } catch (error) {
-            showToast('Profil güncellenirken bir hata oluştu.', 'error');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     const onPasswordSubmit = async (data: PasswordFormValues) => {
         try {

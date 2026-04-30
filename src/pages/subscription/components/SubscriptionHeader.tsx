@@ -1,7 +1,7 @@
 import React from 'react';
 import { CurrentSubscription } from '@/features/subscription/types';
 import { cn } from '@/lib/utils';
-import { Crown, CheckCircle2, AlertCircle, Calendar } from 'lucide-react';
+import { Crown, AlertCircle, Calendar } from 'lucide-react';
 
 interface SubscriptionHeaderProps {
     subscription: CurrentSubscription | null;
@@ -97,7 +97,7 @@ const QuotaItem = ({ label, value, max }: { label: string; value: number; max: n
             </div>
             {!isUnlimited && (
                 <div className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                    <div 
+                    <div
                         className={cn(
                             "h-full rounded-full transition-all duration-500",
                             isNearingLimit ? "bg-amber-500" : "bg-app-primary"

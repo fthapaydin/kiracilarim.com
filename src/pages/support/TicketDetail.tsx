@@ -1,13 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supportService } from '@/features/support/service';
 import { useAppDispatch } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, setHeaderLoading, resetHeader } from '@/features/ui';
 import {
-    ChevronLeft,
     Send,
-    CheckCircle2,
     XCircle,
     Loader2,
     AlertCircle,
@@ -20,8 +18,7 @@ import {
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Ticket, TicketMessage } from '@/features/support/types';
-import { PATHS } from '@/routes/paths';
+import { TicketMessage } from '@/features/support/types';
 
 const CATEGORY_MAP: Record<string, string> = {
     technical: 'Teknik Destek',
@@ -102,7 +99,6 @@ const MessageSkeleton = () => (
 
 const TicketDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const queryClient = useQueryClient();
     const [portalTarget, setPortalTarget] = useState<Element | null>(null);

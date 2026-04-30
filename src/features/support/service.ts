@@ -1,9 +1,8 @@
 import apiClient from '@/lib/api-client';
-import { 
-    SupportResponse, 
-    SingleTicketResponse, 
-    CreateTicketParams,
-    Ticket
+import {
+    SupportResponse,
+    SingleTicketResponse,
+    CreateTicketParams
 } from './types';
 
 export const supportService = {

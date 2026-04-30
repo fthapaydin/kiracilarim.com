@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { X, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -23,8 +22,8 @@ export function Toast({ message, type, onClose }: ToastProps) {
             transition={{ type: "spring", bounce: 0.3, duration: 0.5 }}
             className={cn(
                 "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border min-w-[300px] max-w-md",
-                isError 
-                    ? "bg-red-500/10 border-red-500/20 text-red-500 dark:bg-red-500/20 dark:border-red-500/30" 
+                isError
+                    ? "bg-red-500/10 border-red-500/20 text-red-500 dark:bg-red-500/20 dark:border-red-500/30"
                     : "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 dark:bg-emerald-500/20 dark:border-emerald-500/30"
             )}
         >

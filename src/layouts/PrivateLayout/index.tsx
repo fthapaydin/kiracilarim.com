@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, ChevronRight } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, setAuthSuccess, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -11,7 +11,6 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MobileMenu from "./MobileMenu";
 import { TenantLockOverlay } from "@/components/TenantLockOverlay";
-import { AnimatePresence, motion } from "framer-motion";
 
 const PrivateLayout: React.FC = () => {
     const { user, isAuthenticated, config } = useAppSelector((state) => state.auth);
