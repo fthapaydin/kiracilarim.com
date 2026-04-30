@@ -51,7 +51,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
             "border-b border-black/[0.1] dark:border-white/10",
             "transition-all duration-300"
         )}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-3 min-w-0 flex-1">
                 <div className="flex items-center gap-3">
                     <button
                         className="lg:hidden p-2 text-app-light-muted dark:text-white/60 hover:text-app-primary transition-colors"
@@ -76,12 +76,12 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                         <Loader2 className="w-5 h-5 animate-spin text-app-light-muted dark:text-white/30" />
                     </div>
                 ) : (
-                    <nav className="flex items-center gap-2">
+                    <nav className="flex items-center gap-2 min-w-0">
                         {breadcrumbs.map((crumb, i) => (
                             <React.Fragment key={i}>
-                                {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20" />}
+                                {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20 flex-shrink-0" />}
                                 <h1 className={cn(
-                                    "text-[19px] font-medium",
+                                    "text-[16px] md:text-[19px] font-medium truncate",
                                     i === breadcrumbs.length - 1
                                         ? "text-app-surface-onLight dark:text-white"
                                         : "text-app-light-muted dark:text-white/40"
