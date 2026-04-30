@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, ChevronRight } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, setAuthSuccess, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -11,6 +11,7 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MobileMenu from "./MobileMenu";
 import { TenantLockOverlay } from "@/components/TenantLockOverlay";
+import { AnimatePresence, motion } from "framer-motion";
 
 const PrivateLayout: React.FC = () => {
     const { user, isAuthenticated, config } = useAppSelector((state) => state.auth);
@@ -90,12 +91,12 @@ const PrivateLayout: React.FC = () => {
                 {/* Page Content + Optional Right Sidebar */}
                 <div className="flex-1 flex overflow-hidden">
                     <div className="flex-1 overflow-y-auto bg-transparent relative z-10 scroll-smooth">
-                        <div className="w-full px-6 sm:px-8 py-6">
+                        <div className="w-full px-6 sm:px-8 py-6 pb-24 lg:pb-6">
                             <Outlet />
                         </div>
                     </div>
-                    {/* Portal target for page-specific right sidebar */}
-                    <div id="right-sidebar-portal" />
+                    {/* Portal target for page-specific right sidebar - Desktop */}
+                    <div id="right-sidebar-portal" className="hidden lg:block" />
                 </div>
 
                 {/* Subtle Background Glows */}

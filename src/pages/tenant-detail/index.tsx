@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,16 +14,17 @@ import {
     Eye,
     UploadCloud,
     Archive,
-    RefreshCcw,
     Check,
     CheckCircle2,
     Clock,
-    X
+    X,
+    Settings,
+    ChevronRight
 } from 'lucide-react';
 import { LiaUserEditSolid } from "react-icons/lia";
 
 import { dashboardService } from '@/features/dashboard/service';
-import { useAppDispatch, usePageTitle } from '@/hooks';
+import { useAppDispatch, usePageTitle, usePortalTarget } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from '@/features/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -38,13 +39,13 @@ import { DetailStatCard, DetailStatCardSkeleton } from './components/DetailStatC
 import { getPropertyType } from '@/utils/property';
 
 // Local Components for Mobile Parity
-const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, icon: LucideIcon, children: React.ReactNode }) => (
+const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, icon: LucideIcon, children: ReactNode }) => (
     <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 shadow-sm dark:shadow-none space-y-5 transition-all hover:border-app-primary/10">
         <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-app-primary/10 flex items-center justify-center text-app-primary">
                 <Icon className="w-4 h-4" />
             </div>
-            <h3 className="text-base text-app-surface-onLight dark:text-white">{title}</h3>
+            <h3 className="text-base text-app-surface-onLight dark:text-white font-medium">{title}</h3>
         </div>
         <div className="space-y-4">
             {children}
@@ -65,13 +66,14 @@ export default function TenantDetailPage() {
     const dispatch = useAppDispatch();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
+    const portalTarget = usePortalTarget();
 
     const [activeTab, setActiveTab] = useState<'info' | 'payments' | 'files'>('info');
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [isEditOpen, setIsEditOpen] = useState(false);
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
+    const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
     // Modal State
     const [confirmModal, setConfirmModal] = useState<{
@@ -172,7 +174,6 @@ export default function TenantDetailPage() {
         },
         onError: (err) => {
             console.error('File upload failed:', err);
-            // Replace simple alert with our modal (or toast, but modal for now)
             setConfirmModal({
                 isOpen: true,
                 title: 'Hata',
@@ -284,15 +285,9 @@ export default function TenantDetailPage() {
         });
     };
 
-    const handleEditClick = () => {
-        setIsEditOpen(true);
-    };
-
     useEffect(() => {
-        // Show back button and spinner immediately on mount
         dispatch(setShowBackButton(true));
         dispatch(setHeaderLoading(true));
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
         return () => {
             dispatch(resetHeader());
         };
@@ -312,6 +307,14 @@ export default function TenantDetailPage() {
 
     const isUpdatingPayment = updatePaymentMutation.isPending;
 
+    const unpaidCount = tenant?.payments.filter(p => !p.is_paid).length || 0;
+    const fileCount = tenant?.files?.length ?? 0;
+
+    const tabs = [
+        { id: 'info', label: 'Bilgiler', icon: Info, count: undefined },
+        { id: 'payments', label: 'Ödemeler', icon: CreditCard, count: unpaidCount > 0 ? unpaidCount : undefined },
+        { id: 'files', label: 'Dosyalar', icon: FileText, count: fileCount > 0 ? fileCount : undefined },
+    ] as const;
 
     if (!loading && !tenant) return null;
 
@@ -319,16 +322,138 @@ export default function TenantDetailPage() {
     const totalPaymentsCount = tenant?.payments.length || 0;
     const paymentProgress = totalPaymentsCount > 0 ? paidPayments / totalPaymentsCount : 0;
 
-    return (
-        <div className="w-full space-y-8 pb-20">
-            {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-app-surface-onLight dark:text-white">Kiracı Detayı</h2>
-                    <p className="text-sm text-app-light-muted dark:text-white/40 mt-1">Kiracı bilgileri, ödemeleri ve dosyaları yönetin</p>
-                </div>
-
+    const SidebarContent = (
+        <aside className={cn(
+            "w-full lg:w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
+            "bg-white dark:bg-[#0F1117]",
+            "lg:border-l lg:border-black/[0.08] lg:dark:border-white/[0.08]",
+            "pt-6 px-3"
+        )}>
+            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-4 tracking-wider">Menü</p>
+            <div className="px-2 mb-6 space-y-1">
+                {tabs.map(tab => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => { setActiveTab(tab.id); setIsMobileDrawerOpen(false); }}
+                            className={cn(
+                                "cursor-pointer w-full flex items-center justify-between px-4 py-3 rounded-full text-[15px] transition-all duration-200",
+                                isActive
+                                    ? "bg-app-primary/5 text-app-primary font-medium"
+                                    : "text-app-light-muted dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+                            )}
+                        >
+                            <div className="flex items-center gap-3.5">
+                                <tab.icon className="w-5 h-5" />
+                                <span>{tab.label}</span>
+                            </div>
+                            {tab.count !== undefined && (
+                                <span className="text-[11px] font-medium bg-red-500 text-white px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                    {tab.count}
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
             </div>
+
+            <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-4" />
+            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3 tracking-wider">İşlemler</p>
+            
+            <div className="px-2 space-y-1">
+                <button
+                    onClick={() => { setIsEditOpen(true); setIsMobileDrawerOpen(false); }}
+                    className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200"
+                >
+                    <LiaUserEditSolid className="w-5 h-5" />
+                    <span className="font-medium">Düzenle</span>
+                </button>
+                <button
+                    onClick={() => { handleArchiveTenant(); setIsMobileDrawerOpen(false); }}
+                    className={cn(
+                        "cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200",
+                        tenant?.is_archived
+                            ? "text-emerald-500 hover:bg-emerald-500/5"
+                            : "text-amber-500 hover:bg-amber-500/5"
+                    )}
+                >
+                    <Archive className="w-5 h-5" />
+                    <span className="font-medium">{tenant?.is_archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
+                </button>
+                <button
+                    onClick={() => { handleDeleteTenant(); setIsMobileDrawerOpen(false); }}
+                    className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/5 transition-all duration-200"
+                >
+                    <Trash2 className="w-5 h-5" />
+                    <span className="font-medium">Sil</span>
+                </button>
+            </div>
+        </aside>
+    );
+
+    return (
+        <div className="w-full space-y-8 pb-32">
+            {/* Top Toolbar */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-2">
+                <div>
+                    <h2 className="text-2xl font-medium text-app-surface-onLight dark:text-white tracking-tight">Kiracı Detayı</h2>
+                    <p className="text-[13px] text-app-light-muted dark:text-white/30 mt-1 font-normal">Kiracı bilgileri, ödemeleri ve dosyaları yönetin</p>
+                </div>
+            </div>
+
+            {/* Mobile Drawer Trigger (FAB) */}
+            <div className="lg:hidden fixed bottom-10 right-6 z-[60]">
+                <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setIsMobileDrawerOpen(true)}
+                    className="w-14 h-14 rounded-full bg-app-primary text-white shadow-[0_12px_30px_-6px_rgba(var(--color-app-primary-rgb),0.5)] flex items-center justify-center border border-white/10"
+                >
+                    <Settings className="w-6 h-6" />
+                </motion.button>
+            </div>
+
+            {/* Mobile Drawer (Side) */}
+            <AnimatePresence>
+                {isMobileDrawerOpen && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsMobileDrawerOpen(false)}
+                            className="fixed m-0 inset-0 bg-[#0F1117]/60 backdrop-blur-sm z-[210] lg:hidden"
+                        />
+                        <motion.div
+                            initial={{ x: "100%" }}
+                            animate={{ x: 0 }}
+                            exit={{ x: "100%" }}
+                            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                            className="fixed m-0 inset-y-0 right-0 w-[280px] bg-white dark:bg-[#0F1117] z-[220] lg:hidden flex flex-col shadow-2xl border-l border-black/[0.05] dark:border-white/[0.05]"
+                        >
+                            <div className="flex justify-end p-4">
+                                <button 
+                                    onClick={() => setIsMobileDrawerOpen(false)}
+                                    className="p-2 rounded-full bg-black/5 dark:bg-white/5 text-app-light-muted"
+                                >
+                                    <ChevronRight className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <div className="flex-1 overflow-y-auto">
+                                {SidebarContent}
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
+
+            {/* Desktop Sidebar via Portal */}
+            {portalTarget && window.innerWidth >= 1024 && createPortal(
+                SidebarContent,
+                portalTarget
+            )}
+
             {/* Top Stat Cards - Compact */}
             <div className="grid grid-cols-3 gap-4">
                 {loading || !tenant ? (
@@ -544,7 +669,7 @@ export default function TenantDetailPage() {
                                                         </div>
                                                     </div>
 
-                                                    <p className="text-base font-bold text-app-surface-onLight dark:text-white">
+                                                    <p className="text-base font-medium text-app-surface-onLight dark:text-white">
                                                         {formatCurrency(payment.amount)}
                                                     </p>
                                                 </div>
@@ -699,160 +824,28 @@ export default function TenantDetailPage() {
                 </AnimatePresence>
             )}
 
-            {/* Right Sidebar via Portal */}
-            {(() => {
-                if (!portalTarget) return null;
-                if (loading || !tenant) {
-                    return createPortal(
-                        <aside className={cn(
-                            "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
-                            "bg-white dark:bg-[#0F1117]",
-                            "border-l border-black/[0.08] dark:border-white/[0.08]",
-                            "pt-6 px-3"
-                        )}>
-                            <div className="animate-pulse space-y-4">
-                                <div className="h-3 w-20 rounded bg-black/5 dark:bg-white/5 mx-3" />
-                                <div className="px-2 space-y-1 mb-4">
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                </div>
-                                <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
-                                <div className="h-3 w-16 rounded bg-black/5 dark:bg-white/5 mx-3 mb-3" />
-                                <div className="space-y-1">
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                    <div className="h-11 w-full rounded-full bg-black/5 dark:bg-white/5" />
-                                </div>
-                            </div>
-                        </aside>,
-                        portalTarget
-                    );
-                }
-                const unpaidCount = tenant.payments.filter(p => !p.is_paid).length;
-                const fileCount = tenant.files?.length ?? 0;
-                return createPortal(
-                    <aside className={cn(
-                        "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
-                        "bg-white dark:bg-[#0F1117]",
-                        "border-l border-black/[0.08] dark:border-white/[0.08]",
-                        "pt-6 px-3"
-                    )}>
-                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Kiracı Detayı</p>
+            <ConfirmModal
+                isOpen={confirmModal.isOpen}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                confirmText={confirmModal.confirmText}
+                cancelText={confirmModal.cancelText}
+                isDanger={confirmModal.isDanger}
+                onConfirm={confirmModal.onConfirm}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+            />
 
-                        {/* ── Action Buttons ───────────────────────── */}
-                        <div className="px-2 mb-4 space-y-1">
-                            <button
-                                onClick={handleEditClick}
-                                className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-200 text-left"
-                            >
-                                <LiaUserEditSolid className="w-[22px] h-[22px] flex-shrink-0" />
-                                <span className="font-normal">Düzenle</span>
-                            </button>
-                            <button
-                                onClick={handleArchiveTenant}
-                                disabled={archiveTenantMutation.isPending}
-                                className={cn(
-                                    "cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left",
-                                    tenant.is_archived
-                                        ? "text-emerald-500 hover:bg-emerald-400/[0.06]"
-                                        : "text-amber-500 hover:bg-amber-400/[0.06]",
-                                    archiveTenantMutation.isPending && "opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {archiveTenantMutation.isPending
-                                    ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" />
-                                    : tenant.is_archived
-                                        ? <RefreshCcw className="w-[22px] h-[22px] flex-shrink-0" />
-                                        : <Archive className="w-[22px] h-[22px] flex-shrink-0" />
-                                }
-                                <span className="font-normal">{tenant.is_archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
-                            </button>
-                            <button
-                                onClick={handleDeleteTenant}
-                                disabled={deleteTenantMutation.isPending}
-                                className={cn(
-                                    "cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-red-500 hover:bg-red-500/[0.06] transition-all duration-200 text-left",
-                                    deleteTenantMutation.isPending && "opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {deleteTenantMutation.isPending
-                                    ? <Loader2 className="w-[22px] h-[22px] animate-spin flex-shrink-0" />
-                                    : <Trash2 className="w-[22px] h-[22px] flex-shrink-0" />
-                                }
-                                <span className="font-normal">Sil</span>
-                            </button>
-                        </div>
-
-                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] mx-3 mb-3" />
-                        <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3">Görünüm</p>
-                        <nav className="space-y-0.5">
-                            {([
-                                { id: 'info', label: 'Bilgiler', icon: Info, count: undefined },
-                                { id: 'payments', label: 'Ödemeler', icon: CreditCard, count: unpaidCount > 0 ? unpaidCount : undefined },
-                                { id: 'files', label: 'Dosyalar', icon: FileText, count: fileCount > 0 ? fileCount : undefined },
-                            ] as { id: 'info' | 'payments' | 'files', label: string, icon: typeof Info, count?: number }[]).map(tab => {
-                                const isActive = activeTab === tab.id;
-                                return (
-                                    <button
-                                        key={tab.id}
-                                        onClick={() => setActiveTab(tab.id)}
-                                        className={cn(
-                                            'cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] transition-all duration-200 text-left relative',
-                                            isActive
-                                                ? 'bg-app-primary/[0.05] text-app-primary'
-                                                : 'text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]'
-                                        )}
-                                    >
-                                        <div className="relative flex-shrink-0">
-                                            <tab.icon className="w-[22px] h-[22px]" />
-                                            {isActive && (
-                                                <motion.div
-                                                    layoutId="detail-sidebar-dot"
-                                                    className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117]"
-                                                />
-                                            )}
-                                        </div>
-                                        <span className={cn("flex-1", isActive ? "font-medium" : "font-normal")}>
-                                            {tab.label}
-                                        </span>
-                                        {tab.count !== undefined && (
-                                            <span className={cn(
-                                                "text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center",
-                                                isActive ? "bg-app-primary/10 text-app-primary" : "bg-black/[0.06] dark:bg-white/[0.08] text-app-light-muted dark:text-white/40"
-                                            )}>
-                                                {tab.count}
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </nav>
-                    </aside>,
-                    portalTarget
-                );
-            })()}
-
-            {/* Payment Update Drawer + Mobile Sheet */}
             <AnimatePresence>
                 {selectedPayment && (
                     <PaymentUpdateModal
-                        payment={selectedPayment}
                         onClose={() => setSelectedPayment(null)}
+                        payment={selectedPayment}
                         onUpdate={handleUpdatePayment}
                         isLoading={isUpdatingPayment}
                     />
                 )}
             </AnimatePresence>
 
-            {/* Confirm Modal */}
-            <ConfirmModal
-                {...confirmModal}
-                isLoading={deleteFileMutation.isPending || archiveTenantMutation.isPending || deleteTenantMutation.isPending || bulkUpdateMutation.isPending}
-                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-            />
-
-            {/* Edit Tenant Modal */}
             <TenantFormModal
                 isOpen={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
