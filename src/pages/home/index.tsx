@@ -5,6 +5,8 @@ import {
     CreditCard,
     BarChart2,
     PieChart,
+    CheckCircle2,
+    Clock,
 } from 'lucide-react';
 import { dashboardService } from '@/features/dashboard/service';
 import { formatCurrency } from '@/utils/format';
@@ -14,12 +16,13 @@ import { UpcomingPaymentsList } from './components/UpcomingPaymentsList';
 
 import { useQuery } from '@tanstack/react-query';
 import { StatsResponse } from './types';
+import { motion } from 'framer-motion';
 
 export default function HomePage() {
-    const { 
-        data: stats = null, 
-        isLoading: loading, 
-        error: fetchError 
+    const {
+        data: stats = null,
+        isLoading: loading,
+        error: fetchError
     } = useQuery<StatsResponse>({
         queryKey: ['stats'],
         queryFn: async () => {
@@ -70,8 +73,8 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Collection Trends */}
-                <div className="lg:col-span-2 space-y-6">
+                {/* Collection Trends & Detailed Analysis */}
+                <div className="lg:col-span-2 space-y-8">
                     {loading ? (
                         <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 shadow-sm dark:shadow-none animate-pulse">
                             <div className="h-4 w-36 rounded bg-black/5 dark:bg-white/[0.06] mb-6" />
@@ -81,43 +84,96 @@ export default function HomePage() {
                         stats && <CollectionTrendChart monthlyIncomeReport={stats.monthly_income_report} />
                     )}
 
-                    {/* Secondary Metrics */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Payment Status Analysis */}
+                    {!loading && stats && (
+                        <div className="space-y-4">
+                            <h3 className="text-sm font-medium text-app-surface-onLight dark:text-white/80 px-1">Ödeme Durumu Analizi</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="p-5 rounded-2xl bg-emerald-400/5 border border-emerald-400/10">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <span className="text-[10px] font-bold text-emerald-500 uppercase">ÖDENEN</span>
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                    </div>
+                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.paid.amount)}</h4>
+                                    <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.paid.count} Adet Ödeme</p>
+                                </div>
+                                <div className="p-5 rounded-2xl bg-amber-400/5 border border-amber-400/10">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <span className="text-[10px] font-bold text-amber-500 uppercase">BEKLEYEN</span>
+                                        <Clock className="w-4 h-4 text-amber-500" />
+                                    </div>
+                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.pending.amount)}</h4>
+                                    <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.pending.count} Adet Ödeme</p>
+                                </div>
+                                <div className="p-5 rounded-2xl bg-red-400/5 border border-red-400/10">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <span className="text-[10px] font-bold text-red-500 uppercase">GECİKEN</span>
+                                        <AlertCircle className="w-4 h-4 text-red-500" />
+                                    </div>
+                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.overdue.amount)}</h4>
+                                    <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.overdue.count} Adet Ödeme</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Secondary Metrics & Type Analysis */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         {loading ? (
+                            <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none animate-pulse">
+                                <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/[0.06] flex-shrink-0" />
+                                <div className="space-y-2">
+                                    <div className="h-2.5 w-20 rounded bg-black/5 dark:bg-white/[0.06]" />
+                                    <div className="h-5 w-24 rounded bg-black/5 dark:bg-white/[0.06]" />
+                                </div>
+                            </div>
+                        ) : stats && (
                             <>
-                                <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none animate-pulse">
-                                    <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/[0.06] flex-shrink-0" />
-                                    <div className="space-y-2">
-                                        <div className="h-2.5 w-20 rounded bg-black/5 dark:bg-white/[0.06]" />
-                                        <div className="h-5 w-16 rounded bg-black/5 dark:bg-white/[0.06]" />
+                                <div className="space-y-4">
+                                    <h3 className="text-sm font-medium text-app-surface-onLight dark:text-white/80 px-1">Gayrimenkul Tipi</h3>
+                                    <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-6 space-y-6">
+                                        {stats.tenant_type_analysis.map((type, i) => (
+                                            <div key={i} className="space-y-2">
+                                                <div className="flex justify-between items-end">
+                                                    <div>
+                                                        <p className="text-[11px] text-app-light-muted dark:text-white/40 uppercase">{type.type_name}</p>
+                                                        <h5 className="text-[15px] font-medium text-app-surface-onLight dark:text-white">{type.count} Mülk</h5>
+                                                    </div>
+                                                    <span className="text-[13px] font-bold text-app-primary">%{type.percentage.toFixed(1)}</span>
+                                                </div>
+                                                <div className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                                                    <motion.div
+                                                        initial={{ width: 0 }}
+                                                        animate={{ width: `${type.percentage}%` }}
+                                                        className="h-full bg-app-primary rounded-full"
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
-                                <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none animate-pulse">
-                                    <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/[0.06] flex-shrink-0" />
-                                    <div className="space-y-2">
-                                        <div className="h-2.5 w-20 rounded bg-black/5 dark:bg-white/[0.06]" />
-                                        <div className="h-5 w-24 rounded bg-black/5 dark:bg-white/[0.06]" />
-                                    </div>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none">
-                                    <div className="w-12 h-12 rounded-xl bg-purple-400/10 flex items-center justify-center text-purple-400">
-                                        <PieChart className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase">Doluluk Oranı</p>
-                                        <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">%{Math.round((stats?.tenant_overview.active || 0) / (stats?.tenant_overview.total || 1) * 100)}</h4>
-                                    </div>
-                                </div>
-                                <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none">
-                                    <div className="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center text-amber-400">
-                                        <Activity className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] text-app-light-muted dark:text-white/40 font-medium uppercase">Bekleyen Bakiye</p>
-                                        <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats?.financial_metrics.outstanding_balance || 0)}</h4>
+
+                                <div className="space-y-4">
+                                    <h3 className="text-sm font-medium text-app-surface-onLight dark:text-white/80 px-1">Özet Bilgiler</h3>
+                                    <div className="space-y-4">
+                                        <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none">
+                                            <div className="w-12 h-12 rounded-xl bg-purple-400/10 flex items-center justify-center text-purple-400">
+                                                <PieChart className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <p className="text-[10px] text-app-light-muted dark:text-white/40  uppercase">Doluluk Oranı</p>
+                                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">%{Math.round((stats.tenant_overview.active / stats.tenant_overview.total) * 100)}</h4>
+                                            </div>
+                                        </div>
+                                        <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 flex items-center gap-4 shadow-sm dark:shadow-none">
+                                            <div className="w-12 h-12 rounded-xl bg-app-primary/10 flex items-center justify-center text-app-primary">
+                                                <Wallet className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <p className="text-[10px] text-app-light-muted dark:text-white/40 uppercase">Toplam Depozito</p>
+                                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.summary.total_deposits)}</h4>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </>
@@ -126,7 +182,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Upcoming Payments List */}
-                <div className="lg:col-span-1">
+                <div className="lg:col-span-1 space-y-6">
                     {loading ? (
                         <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-2xl p-5 shadow-sm dark:shadow-none animate-pulse space-y-4">
                             <div className="h-4 w-32 rounded bg-black/5 dark:bg-white/[0.06]" />
