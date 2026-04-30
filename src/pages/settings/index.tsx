@@ -10,7 +10,8 @@ import {
     ShieldCheck,
     Camera,
     Check,
-    Loader2
+    Loader2,
+    Crown,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { authService } from '@/features/auth/service';
@@ -32,6 +33,7 @@ function SettingsSidebar({ activeTab, onTabChange }: {
         { id: 'notifications', label: 'Bildirimler', icon: Lock, isTodo: true },
         { id: 'appearance', label: 'Görünüm', icon: Palette },
     ];
+    const { user } = useAppSelector((state) => state.auth);
 
     return (
         <aside className={cn(
@@ -40,32 +42,34 @@ function SettingsSidebar({ activeTab, onTabChange }: {
             "border-l border-black/[0.08] dark:border-white/[0.08]",
             "pt-6 px-3"
         )}>
-            <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3 tracking-wider">
-                Görünüm
-            </p>
+            <div className="flex-1">
+                <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3 tracking-wider">
+                    Görünüm
+                </p>
 
-            <nav className="px-1 space-y-1">
-                {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            onClick={() => !tab.isTodo && onTabChange(tab.id as SettingsTab)}
-                            className={cn(
-                                "cursor-pointer w-full flex items-center gap-3 px-5 py-3 rounded-full transition-all group",
-                                isActive
-                                    ? "bg-app-primary text-white shadow-lg shadow-app-primary/20"
-                                    : "text-app-surface-onLight/60 dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]",
-                                tab.isTodo && "opacity-60 cursor-not-allowed"
-                            )}
-                        >
-                            <Icon className={cn("w-[18px] h-[18px] flex-shrink-0 transition-all", isActive ? "text-white" : "text-app-light-muted dark:text-white/30 group-hover:text-app-surface-onLight dark:group-hover:text-white")} />
-                            <span className="text-[14px] font-medium">{tab.label}</span>
-                        </button>
-                    );
-                })}
-            </nav>
+                <nav className="px-1 space-y-1">
+                    {tabs.map((tab) => {
+                        const Icon = tab.icon;
+                        const isActive = activeTab === tab.id;
+                        return (
+                            <button
+                                key={tab.id}
+                                onClick={() => !tab.isTodo && onTabChange(tab.id as SettingsTab)}
+                                className={cn(
+                                    "cursor-pointer w-full flex items-center gap-3 px-5 py-3 rounded-full transition-all group",
+                                    isActive
+                                        ? "bg-app-primary text-white shadow-lg shadow-app-primary/20"
+                                        : "text-app-surface-onLight/60 dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]",
+                                    tab.isTodo && "opacity-60 cursor-not-allowed"
+                                )}
+                            >
+                                <Icon className={cn("w-[18px] h-[18px] flex-shrink-0 transition-all", isActive ? "text-white" : "text-app-light-muted dark:text-white/30 group-hover:text-app-surface-onLight dark:group-hover:text-white")} />
+                                <span className="text-[14px] font-medium">{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            </div>
         </aside>
     );
 }
@@ -206,7 +210,7 @@ export default function SettingsPage() {
                                             <div>
                                                 <h4 className="text-[15px] font-medium text-[#0F1117] dark:text-white">Güvenlik Önerisi</h4>
                                                 <p className="text-[13px] text-[#0F1117]/50 dark:text-white/40 mt-1 leading-relaxed">
-                                                    Şifreniz en az 8 karakter olmalı ve harf, rakam ve özel karakter içermelidir.
+                                                    Şifreniz en az 6 karakter olmalı ve harf, rakam ve özel karakter içermelidir.
                                                 </p>
                                             </div>
                                         </div>

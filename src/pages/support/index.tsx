@@ -180,7 +180,7 @@ const SupportPage: React.FC = () => {
                                                     {ticket.subject}
                                                 </h3>
                                                 <div className="flex items-center px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.04]">
-                                                    <span className="text-[10px] font-medium text-app-light-muted/80 dark:text-white/50 uppercase tracking-wide">
+                                                    <span className="text-[10px] text-app-light-muted/80 dark:text-white/50">
                                                         {CATEGORY_MAP[ticket.category] || ticket.category}
                                                     </span>
                                                 </div>
@@ -188,7 +188,7 @@ const SupportPage: React.FC = () => {
                                                     #{ticket.ticket_number}
                                                 </span>
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-app-light-muted dark:text-white/50">
+                                            <div className="flex flex-wrap items-center gap-3 text-[10px] text-app-light-muted dark:text-white/50">
                                                 <span className="flex items-center gap-1.5">
                                                     <Clock className="w-3.5 h-3.5 opacity-70" />
                                                     {format(new Date(ticket.updated_at), 'd MMMM yyyy, HH:mm', { locale: tr })}
@@ -282,9 +282,9 @@ const SupportPage: React.FC = () => {
                                     <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center transition-transform", item.bgClass)}>
                                         <item.icon className={cn("w-4 h-4", item.colorClass)} />
                                     </div>
-                                    <span className="text-[14px] text-app-surface-onLight/90 dark:text-white/90 font-medium">{item.label}</span>
+                                    <span className="text-[12px] text-app-surface-onLight/90 dark:text-white/90">{item.label}</span>
                                 </div>
-                                <span className={cn("text-[15px] font-bold", item.colorClass === 'text-app-light-muted dark:text-white/60' ? 'text-app-surface-onLight dark:text-white' : item.colorClass)}>
+                                <span className={cn("text-[12px]", item.colorClass === 'text-app-light-muted dark:text-white/60' ? 'text-app-surface-onLight dark:text-white' : item.colorClass)}>
                                     {item.value}
                                 </span>
                             </div>
