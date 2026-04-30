@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { orderService } from '@/features/order/service';
-import { useAppDispatch } from '@/hooks';
+import { useAppDispatch, usePageTitle } from '@/hooks';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
-import { FileText, ShoppingBag, Receipt, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { FileText, ShoppingBag, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Order } from '@/features/order/types';
 import { setHeaderTitle } from '@/features/ui';
@@ -75,6 +75,7 @@ const OrderSkeleton = () => (
 );
 
 const OrdersPage: React.FC = () => {
+    usePageTitle("Siparişlerim")
     const dispatch = useAppDispatch();
 
     useEffect(() => {
@@ -150,7 +151,7 @@ const OrdersPage: React.FC = () => {
                                     #{order.order_number}
                                 </span>
                             </div>
-                            
+
                             <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-app-light-muted dark:text-white/50">
                                 <span className="flex items-center gap-1.5">
                                     <Calendar className="w-3.5 h-3.5 opacity-70" />

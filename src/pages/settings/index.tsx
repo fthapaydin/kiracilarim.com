@@ -10,10 +10,9 @@ import {
     ShieldCheck,
     Camera,
     Check,
-    Loader2,
-    Crown,
+    Loader2
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useAppDispatch, useAppSelector, usePageTitle } from '@/hooks';
 import { authService } from '@/features/auth/service';
 import { updateUser, updateToken } from '@/features/auth';
 import { useTheme } from '@/components/ThemeProvider';
@@ -75,6 +74,7 @@ function SettingsSidebar({ activeTab, onTabChange }: {
 }
 
 export default function SettingsPage() {
+    usePageTitle("Ayarlar");
     const dispatch = useAppDispatch();
     const { user } = useAppSelector((state) => state.auth);
     const { theme, toggleTheme } = useTheme();

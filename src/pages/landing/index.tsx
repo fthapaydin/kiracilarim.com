@@ -1,6 +1,7 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { usePageTitle } from '@/hooks';
+import { motion, useInView } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
     ArrowRight,
@@ -19,7 +20,6 @@ import {
 import { cn } from '@/lib/utils';
 import { PATHS } from '@/routes/paths';
 import { subscriptionService } from '@/features/subscription/service';
-import { SubscriptionPlan } from '@/features/subscription/types';
 
 // ─── Animated Section Wrapper ─────────────────────────────────────────────────
 function AnimatedSection({ children, className, delay = 0 }: {
@@ -99,7 +99,7 @@ function AppStoreButton({ className }: { className?: string }) {
                 <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 21.8-88.5 21.8-11.4 0-51.1-22.2-84.6-21.8-44 1.1-85.4 23.9-108.1 63.3-46.4 80.6-11.8 200.3 33.2 265.4 22 31.8 48.4 67.3 82.8 66 33.1-1.3 45.4-21.3 85.3-21.3 39.8 0 51.1 21.3 85.8 20.6 35.5-.7 58.9-32.2 80.8-63.9 25.3-36.9 35.6-72.7 35.8-74.5-.8-.3-69.1-26.6-69.4-106.1zm-48.4-162.3c23.6-28.7 39.4-68.6 35.1-106.4-34.2 1.4-75.4 22.8-99.9 51.5-22 25.3-41.2 66.4-35.9 103.3 38.3 3 77-16.7 100.7-48.4z" />
             </svg>
             <div className="flex flex-col items-start leading-none">
-                <span className="text-[10px] opacity-60 mb-1">Coming Soon on</span>
+                <span className="text-[10px] opacity-60 mb-1">Yakında</span>
                 <span className="text-[17px] font-medium tracking-tight">App Store</span>
             </div>
         </div>
@@ -131,6 +131,7 @@ function PlayStoreButton({ className }: { className?: string }) {
 
 // ─── Main Landing Page ────────────────────────────────────────────────────────
 export default function LandingPage() {
+    usePageTitle("Mülk Yönetiminde Yeni Nesil Deneyim");
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');
 
     const { data: plans = [], isLoading: isLoadingPlans } = useQuery({
@@ -446,21 +447,21 @@ export default function LandingPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
                         <TestimonialCard
-                            name="Mehmet Yılmaz"
-                            role="Gayrimenkul Yatırımcısı"
-                            text="Kiranet ile 15 mülkümü tek panelden yönetiyorum. Kira takibi artık zahmetsiz, ödeme hatırlatmaları sayesinde hiçbir ödemeyi kaçırmıyorum."
+                            name="Muhammet Güngör"
+                            role="Mülk Sahibi (20+ Mülk)"
+                            text="Ben böyle mantıklı bir uygulama görmedim. 20 tane kiralık daire ve dükkanım var, hepsinin 1 yıllık kazancının ne kadar olacağını hesaplayacağımı gösteriyor. Teşekkürler"
                             delay={0}
                         />
                         <TestimonialCard
-                            name="Ayşe Kaya"
-                            role="Emlak Danışmanı"
-                            text="Müşterilerime sunduğum profesyonel raporlar sayesinde güvenilirliğim arttı. Arayüz çok temiz ve kullanımı kolay."
+                            name="Hikmet Alpaslan"
+                            role="Gayrimenkul Yatırımcısı"
+                            text="Program son derece orta ölçekli konut kiralama takibinde son derece verimli. Ayrıca destek ekibi son derece ilgili davranıyorlar. Elinize sağlık, çok teşekkür ederim."
                             delay={0.1}
                         />
                         <TestimonialCard
-                            name="Ahmet Demir"
-                            role="Mülk Sahibi"
-                            text="Mobil uygulaması harika. Tatildeyken bile kiracılarımla iletişim kurabiliyor, tüm finansal durumu anlık takip edebiliyorum."
+                            name="Sedat Yıldız"
+                            role="Aktif Kullanıcı"
+                            text="Sürekli geliştirilen harika bir uygulama. Yeni güncellemelerle birlikte kullanımı çok daha pratik hale geldi. Mülk yönetiminde sağ kolum oldu."
                             delay={0.2}
                         />
                     </div>

@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { differenceInDays } from 'date-fns';
 import {
-    Crown,
     Calendar,
     ArrowRight,
     Check,
     X,
+    Crown,
 } from 'lucide-react';
-import { subscriptionService } from '@/features/subscription/service';
 import { SubscriptionPlan, CurrentSubscription } from '@/features/subscription/types';
 import { cn } from '@/lib/utils';
-import { useAppDispatch } from '@/hooks';
-import { setHeaderTitle, setHeaderLoading, resetHeader } from '@/features/ui';
+import { useAppDispatch, usePageTitle } from '@/hooks';
+import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { subscriptionService } from '@/features/subscription/service';
+import { motion } from 'framer-motion';
 import { PATHS } from '@/routes/paths';
+import { createPortal } from 'react-dom';
+import { resetHeader, setHeaderLoading, setHeaderTitle } from '@/features/ui';
 
 // ─── Quota Bar ────────────────────────────────────────────────────────────────
 function QuotaBar({ label, used, limit, unlimited }: {
@@ -390,9 +390,9 @@ function SidebarSkeleton() {
         </aside>
     );
 }
-
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function SubscriptionPage() {
+    usePageTitle("Abonelik")
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');

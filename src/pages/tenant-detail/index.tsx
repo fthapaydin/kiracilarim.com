@@ -9,7 +9,6 @@ import {
     Loader2,
     Info,
     CreditCard,
-    Layout,
     LucideIcon,
     Trash2,
     Eye,
@@ -24,7 +23,7 @@ import {
 import { LiaUserEditSolid } from "react-icons/lia";
 
 import { dashboardService } from '@/features/dashboard/service';
-import { useAppDispatch } from '@/hooks';
+import { useAppDispatch, usePageTitle } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from '@/features/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -61,6 +60,7 @@ const MobileInfoRow = ({ label, value }: { label: string, value: string | number
 );
 
 export default function TenantDetailPage() {
+    usePageTitle("Kiracı Detayı");
     const { id } = useParams<{ id: string }>();
     const dispatch = useAppDispatch();
     const queryClient = useQueryClient();

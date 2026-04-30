@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, AlertCircle, Loader2, Eye, EyeOff, ChevronRight, Sun, Moon, Phone, MessageCircleQuestion } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useAppDispatch, useAppSelector, usePageTitle } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
@@ -13,6 +13,7 @@ import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { loginSchema, registerSchema, LoginFormValues, RegisterFormValues } from '@/types/auth';
 
 export default function LoginPage() {
+    usePageTitle("Giriş Yap");
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const { loading, error } = useAppSelector((state) => state.auth);

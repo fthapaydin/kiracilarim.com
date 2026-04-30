@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supportService } from '@/features/support/service';
-import { useAppDispatch } from '@/hooks';
+import { useAppDispatch, usePageTitle } from '@/hooks';
 import { setHeaderTitle, setHeaderLoading, resetHeader } from '@/features/ui';
 import {
     MessageSquare,
@@ -11,9 +11,6 @@ import {
     ChevronRight,
     Clock,
     CheckCircle2,
-    XCircle,
-    Loader2,
-    AlertCircle,
     LifeBuoy,
     Info
 } from 'lucide-react';
@@ -24,7 +21,6 @@ import { Ticket } from '@/features/support/types';
 import { PATHS } from '@/routes/paths';
 import CreateTicketDrawer from './CreateTicketDrawer';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
 
 const CATEGORY_MAP: Record<string, string> = {
     technical: 'Teknik Destek',
@@ -99,6 +95,7 @@ const TicketSkeleton = () => (
 );
 
 const SupportPage: React.FC = () => {
+    usePageTitle("Destek Merkezi");
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');

@@ -1,7 +1,6 @@
 import {
     Wallet,
     AlertCircle,
-    Activity,
     CreditCard,
     BarChart2,
     PieChart,
@@ -17,8 +16,10 @@ import { UpcomingPaymentsList } from './components/UpcomingPaymentsList';
 import { useQuery } from '@tanstack/react-query';
 import { StatsResponse } from './types';
 import { motion } from 'framer-motion';
+import { usePageTitle } from '@/hooks';
 
 export default function HomePage() {
+    usePageTitle("Raporlar");
     const {
         data: stats = null,
         isLoading: loading,

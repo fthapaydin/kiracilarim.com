@@ -2,9 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import { Banknote, Copy, UploadCloud, FileText, Check, X, Loader2, ArrowLeft } from 'lucide-react';
-import { useAppDispatch } from '@/hooks';
+import { Banknote, Copy, UploadCloud, FileText, Check, X, Loader2 } from 'lucide-react';
+import { useAppDispatch, usePageTitle } from '@/hooks';
 import { setHeaderTitle, setHeaderLoading, resetHeader, setShowBackButton } from '@/features/ui';
 import { useToast } from '@/components/Toast';
 import { orderService } from '@/features/order/service';
@@ -13,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { PATHS } from '@/routes/paths';
 
 export default function CheckoutPage() {
+    usePageTitle("Havale / EFT ile Ödeme");
     const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useAppDispatch();

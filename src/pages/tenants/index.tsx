@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Users2,
     Plus,
-    Search,
-    Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { dashboardService } from '@/features/dashboard/service';
@@ -14,9 +12,11 @@ import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { useQuery } from '@tanstack/react-query';
 import { TenantCardSkeleton } from './components/TenantCardSkeleton';
 import { createPortal } from 'react-dom';
-import { Info, Archive, Search as SearchIcon, Filter } from 'lucide-react';
+import { Archive, Search as SearchIcon } from 'lucide-react';
+import { usePageTitle } from '@/hooks';
 
 export default function TenantsPage() {
+    usePageTitle("Kiracılarım");
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
