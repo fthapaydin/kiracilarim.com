@@ -14,10 +14,12 @@ interface MobileMenuProps {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     navItems: NavItem[];
+    user: any;
+    config: any;
     handleLogout: () => void;
 }
 
-const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, handleLogout }) => {
+const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, user, config, handleLogout }) => {
     const location = useLocation();
 
     return (
@@ -35,32 +37,34 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, ha
                         initial={{ x: "-100%" }}
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
-                        transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed inset-y-4 left-4 w-[85%] max-w-xs bg-white/95 dark:bg-[#161922]/95 backdrop-blur-2xl z-[101] lg:hidden flex flex-col p-8 rounded-[32px] shadow-2xl border border-white/20 dark:border-white/5"
+                        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                        className="fixed inset-y-0 left-0 w-[280px] bg-white dark:bg-[#161922] z-[101] lg:hidden flex flex-col border-r border-black/[0.05] dark:border-white/[0.05] shadow-[20px_0_50px_rgba(0,0,0,0.1)]"
                     >
-                        <div className="flex items-center justify-between mb-12">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 flex-shrink-0">
+                        {/* Glassmorphism Header */}
+                        <div className="p-6 pt-10 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-white dark:bg-white/10 rounded-xl flex items-center justify-center shadow-lg border border-black/5 dark:border-white/5">
                                     <img
                                         src="/assets/images/app_icon.png"
                                         alt="Logo"
-                                        className="w-full h-full object-contain rounded-2xl shadow-lg"
+                                        className="w-full h-full rounded-xl  object-contain"
                                     />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-xl font-medium text-app-surface-onLight dark:text-white">Kiranet</span>
-                                    <span className="text-[10px] text-app-light-muted dark:text-white/30 font-medium uppercase">Mülk Yönetimi</span>
+                                    <span className="text-[17px] font-semibold text-app-surface-onLight dark:text-white tracking-tight">Kiranet</span>
+                                    <span className="text-[10px] text-app-light-muted dark:text-white/30  tracking-wider">Mülk Yönetimi</span>
                                 </div>
                             </div>
-                            <button 
+                            <button
                                 onClick={() => setIsOpen(false)}
-                                className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-app-light-muted dark:text-white/40"
+                                className="w-10 h-10 rounded-full bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-colors"
                             >
-                                <X className="w-6 h-6" />
+                                <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <nav className="flex-1 space-y-3">
+                        {/* Navigation */}
+                        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
                             {navItems.map((item) => {
                                 const isActive = location.pathname === item.path;
                                 return (
@@ -69,26 +73,46 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, ha
                                         to={item.path}
                                         onClick={() => setIsOpen(false)}
                                         className={cn(
-                                            "flex items-center gap-5 px-6 py-5 rounded-[24px] transition-all duration-300",
+                                            "flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300",
                                             isActive
-                                                ? "bg-app-primary text-white shadow-xl shadow-app-primary/20 scale-[1.02]"
-                                                : "text-app-light-muted dark:text-white/40 hover:bg-black/5 dark:hover:bg-white/5"
+                                                ? "bg-app-primary text-white shadow-lg shadow-app-primary/20"
+                                                : "text-app-light-muted dark:text-white/50 hover:bg-black/[0.03] dark:hover:bg-white/[0.03]"
                                         )}
                                     >
-                                        <item.icon className={cn("w-5 h-5", isActive ? "text-white" : "text-app-light-subtle dark:text-white/30")} />
-                                        <span className="font-medium text-[16px]">{item.name}</span>
+                                        <item.icon className={cn("w-5 h-5", isActive ? "text-white" : "opacity-70")} />
+                                        <span className="font-medium text-[15px]">{item.name}</span>
                                     </Link>
                                 );
                             })}
                         </nav>
 
-                        <button
-                            onClick={handleLogout}
-                            className="mt-auto flex items-center gap-5 px-6 py-5 rounded-[24px] text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all font-medium text-[16px] group"
-                        >
-                            <LogOut className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-                            <span>Oturumu Kapat</span>
-                        </button>
+                        {/* User Profile & Actions */}
+                        <div className="p-4 space-y-2 border-t border-black/[0.05] dark:border-white/[0.05] bg-black/[0.01] dark:bg-white/[0.01]">
+                            {/* Profile Info */}
+                            <div className="flex items-center gap-3.5 p-3.5">
+                                <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[15px] font-medium text-white shadow-md flex-shrink-0">
+                                    {user?.name?.[0]}{user?.surname?.[0]}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
+                                        {user?.name} {user?.surname}
+                                    </p>
+                                    {config?.subscription && (
+                                        <p className="text-[10px] text-app-primary font-medium mt-0.5">
+                                            {config.subscription.active_subscription?.name || "Ücretsiz Plan"}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={handleLogout}
+                                className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-red-500 hover:bg-red-500/10 transition-all font-medium text-[15px] group"
+                            >
+                                <LogOut className="w-5 h-5" />
+                                <span>Oturumu Kapat</span>
+                            </button>
+                        </div>
                     </motion.aside>
                 </>
             )}

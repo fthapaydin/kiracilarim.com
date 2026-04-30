@@ -107,6 +107,8 @@ const PrivateLayout: React.FC = () => {
                 isOpen={isMobileMenuOpen}
                 setIsOpen={setIsMobileMenuOpen}
                 navItems={navItems}
+                user={user}
+                config={config}
                 handleLogout={handleLogout}
             />
         </div>
