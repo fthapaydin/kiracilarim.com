@@ -24,10 +24,26 @@ export interface User {
     };
 }
 
+export interface AppConfig {
+    subscription: {
+        has_active_subscription: boolean;
+        active_subscription: {
+            id: number;
+            starts_at: string;
+            expires_at: string;
+            is_active: boolean;
+        } | null;
+        is_on_free_plan: boolean;
+        action_need: boolean;
+    };
+    unread_notifications_count: number;
+}
+
 export interface AuthState {
     user: User | null;
     token: string | null;
     isAuthenticated: boolean;
     loading: boolean;
     error: string | null;
+    config: AppConfig | null;
 }

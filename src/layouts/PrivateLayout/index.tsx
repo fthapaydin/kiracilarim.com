@@ -3,7 +3,7 @@ import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
 import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-import { logout, setAuthSuccess } from "@/features/auth";
+import { logout, setAuthSuccess, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 
@@ -21,14 +21,26 @@ const PrivateLayout: React.FC = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {
-        if (isAuthenticated && !user) {
-            authService.getUser()
-                .then(userData => {
-                    dispatch(setAuthSuccess({ user: userData, token: localStorage.getItem('token') || '' }));
+        if (isAuthenticated) {
+            // Fetch User
+            if (!user) {
+                authService.getUser()
+                    .then(userData => {
+                        dispatch(setAuthSuccess({ user: userData, token: localStorage.getItem('token') || '' }));
+                    })
+                    .catch(() => {
+                        dispatch(logout());
+                    });
+            }
+            
+            // Fetch Config
+            authService.getConfig()
+                .then(configResponse => {
+                    if (configResponse.success) {
+                        dispatch(setConfig(configResponse.payload));
+                    }
                 })
-                .catch(() => {
-                    dispatch(logout());
-                });
+                .catch(err => console.error("Config fetch error:", err));
         }
     }, [isAuthenticated, user, dispatch]);
 

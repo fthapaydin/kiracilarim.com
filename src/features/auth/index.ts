@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { AuthState, User } from "./types";
+import { AppConfig, AuthState, User } from "./types";
 
 const initialState: AuthState = {
     user: null,
@@ -7,6 +7,7 @@ const initialState: AuthState = {
     isAuthenticated: !!localStorage.getItem('token'),
     loading: false,
     error: null,
+    config: null,
 };
 
 const authSlice = createSlice({
@@ -16,6 +17,9 @@ const authSlice = createSlice({
         setAuthStart: (state) => {
             state.loading = true;
             state.error = null;
+        },
+        setConfig: (state, action: PayloadAction<AppConfig>) => {
+            state.config = action.payload;
         },
         setAuthSuccess: (state, action: PayloadAction<{ user: User; token: string }>) => {
             state.loading = false;
@@ -58,6 +62,7 @@ export const {
     logout,
     updateUser,
     updateToken,
+    setConfig,
 } = authSlice.actions;
 
 export default authSlice.reducer;

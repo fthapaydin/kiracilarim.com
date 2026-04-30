@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { LucideIcon, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/hooks";
 import { User } from "@/features/auth/types";
 
 interface NavItem {
@@ -23,6 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
     const location = useLocation();
     const navigate = useNavigate();
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const { config } = useAppSelector((state) => state.auth);
 
     return (
         <aside
@@ -173,10 +175,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                             <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
                                 {user?.name} {user?.surname}
                             </p>
-                            {user?.subscription_plan && (
+                            {config?.subscription && (
                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[10px]  text-app-primary">
-                                        {user.subscription_plan.name}
+                                    <span className="text-[10px] text-app-primary">
+                                        {config.subscription.has_active_subscription ? "Pro Plan" : "Ücretsiz Plan"}
                                     </span>
                                 </div>
                             )}

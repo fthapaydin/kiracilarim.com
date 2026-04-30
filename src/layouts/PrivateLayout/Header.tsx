@@ -17,9 +17,10 @@ interface HeaderProps {
     onLogout: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onProfileClick, onLogout }) => {
+const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMenuOpen, onLogout }) => {
     const location = useLocation();
     const navigate = useNavigate();
+    const { config } = useAppSelector((state) => state.auth);
     const { headerTitle, showBackButton, isHeaderLoading } = useAppSelector((state) => state.ui);
     const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
     const [isProfileOpen, setIsProfileOpen] = React.useState(false);
@@ -111,7 +112,9 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                             )}
                         >
                             <Bell className="w-5 h-5" />
-                            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
+                            {config && config.unread_notifications_count > 0 && (
+                                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-app-primary rounded-full border-2 border-white dark:border-[#0F1117] shadow-sm" />
+                            )}
                         </button>
 
                         <NotificationsPanel
