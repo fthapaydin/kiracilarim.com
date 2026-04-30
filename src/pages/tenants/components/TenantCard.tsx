@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { PlayCircle } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tenant } from '../types';
 import { formatCurrency } from '@/utils/format';
@@ -56,10 +56,16 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                 {/* Lock Overlay */}
                 {isLocked && (
                     <div className="absolute inset-0 z-10 backdrop-blur-[4px] bg-[#0F1117]/20 flex items-center justify-center">
-                        <div className="bg-app-light-elevated/90 dark:bg-[#161922]/90 border border-app-light-border dark:border-white/10 rounded-xl px-4 py-2 flex items-center gap-3 shadow-2xl">
-                            <PlayCircle className="w-5 h-5 text-[#1DA1F2]" />
-                            <span className="text-xs font-medium text-app-surface-onLight dark:text-white">Reklam İzle & Aç</span>
-                        </div>
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate('/subscription');
+                            }}
+                            className="cursor-pointer bg-app-light-elevated/90 dark:bg-[#161922]/90 border border-app-light-border dark:border-white/10 rounded-xl px-4 py-2 flex items-center gap-3 shadow-2xl hover:bg-app-primary hover:text-white hover:border-app-primary transition-all group/btn"
+                        >
+                            <Zap className="w-5 h-5 text-amber-500 group-hover/btn:text-white" />
+                            <span className="text-xs font-medium">Planınızı Yükseltin</span>
+                        </button>
                     </div>
                 )}
 
