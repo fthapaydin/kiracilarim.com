@@ -43,6 +43,10 @@ const authSlice = createSlice({
         },
         updateUser: (state, action: PayloadAction<User>) => {
             state.user = action.payload;
+        },
+        updateToken: (state, action: PayloadAction<string>) => {
+            state.token = action.payload;
+            localStorage.setItem('token', action.payload);
         }
     },
 });
@@ -53,6 +57,7 @@ export const {
     setAuthFailure,
     logout,
     updateUser,
+    updateToken,
 } = authSlice.actions;
 
 export default authSlice.reducer;

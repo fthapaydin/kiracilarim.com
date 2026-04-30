@@ -61,7 +61,7 @@ export const authService = {
     },
 
     updatePassword: async (data: { current_password?: string; password?: string; password_confirmation?: string }) => {
-        const response = await apiClient.post('/user/change-password', data);
+        const response = await apiClient.post('/change-password', data);
         return response.data;
     }
 };

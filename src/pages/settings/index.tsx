@@ -3,20 +3,20 @@ import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    User, 
-    Lock, 
-    Bell, 
-    Palette, 
-    ShieldCheck, 
-    Camera, 
-    Check, 
+import {
+    User,
+    Lock,
+    Bell,
+    Palette,
+    ShieldCheck,
+    Camera,
+    Check,
     Moon,
-    Loader2 
+    Loader2
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { authService } from '@/features/auth/service';
-import { updateUser } from '@/features/auth';
+import { updateUser, updateToken } from '@/features/auth';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/Toast/useToast';
 import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } from '@/types/auth';
@@ -25,13 +25,12 @@ import { cn, formatPhoneNumber } from '@/lib/utils';
 type SettingsTab = 'profile' | 'security' | 'notifications' | 'appearance';
 
 // ─── Settings Sidebar Component ───────────────────────────────────────────────
-function SettingsSidebar({ activeTab, onTabChange }: { 
-    activeTab: SettingsTab; 
-    onTabChange: (tab: SettingsTab) => void 
+function SettingsSidebar({ activeTab, onTabChange }: {
+    activeTab: SettingsTab;
+    onTabChange: (tab: SettingsTab) => void
 }) {
     const tabs = [
-        { id: 'profile', label: 'Profil Bilgileri', icon: User },
-        { id: 'security', label: 'Güvenlik & Şifre', icon: Lock },
+        { id: 'profile', label: 'Hesap Bilgileri', icon: User },
         { id: 'notifications', label: 'Bildirimler', icon: Lock, isTodo: true },
         { id: 'appearance', label: 'Görünüm', icon: Palette },
     ];
@@ -57,8 +56,8 @@ function SettingsSidebar({ activeTab, onTabChange }: {
                             onClick={() => !tab.isTodo && onTabChange(tab.id as SettingsTab)}
                             className={cn(
                                 "cursor-pointer w-full flex items-center gap-3 px-5 py-3 rounded-full transition-all group",
-                                isActive 
-                                    ? "bg-app-primary text-white shadow-lg shadow-app-primary/20" 
+                                isActive
+                                    ? "bg-app-primary text-white shadow-lg shadow-app-primary/20"
                                     : "text-app-surface-onLight/60 dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]",
                                 tab.isTodo && "opacity-60 cursor-not-allowed"
                             )}
@@ -127,11 +126,16 @@ export default function SettingsPage() {
     const onPasswordSubmit = async (data: PasswordFormValues) => {
         try {
             setIsSubmitting(true);
-            await authService.updatePassword(data);
+            const response = await authService.updatePassword(data);
+            if (response.token) {
+                dispatch(updateToken(response.token));
+            }
             passwordForm.reset();
             showToast('Şifreniz başarıyla değiştirildi.', 'success');
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Şifre değiştirilemedi.', 'error');
+            const apiError = error.response?.data;
+            const message = apiError?.errors?.[0] || apiError?.message || 'Şifre değiştirilemedi.';
+            showToast(message, 'error');
         } finally {
             setIsSubmitting(false);
         }
@@ -155,142 +159,114 @@ export default function SettingsPage() {
                             transition={{ duration: 0.3, ease: "easeOut" }}
                         >
                             {activeTab === 'profile' && (
-                                <div className="space-y-10">
+                                <div className="space-y-12">
+                                    {/* ── Read-only Profile Section ── */}
                                     <section>
-                                        <div className="flex items-center gap-6 mb-8">
-                                            <div className="relative group">
+                                        <div className="flex items-center gap-6 mb-10">
+                                            <div className="relative">
                                                 <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[28px] font-medium text-white shadow-xl ring-4 ring-white dark:ring-[#0F1117]">
                                                     {user?.name?.[0]}{user?.surname?.[0]}
                                                 </div>
-                                                <button className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white dark:bg-[#1a1d25] border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-[#0F1117] dark:text-white shadow-lg hover:scale-110 transition-transform">
+                                                <div className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-black/10 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-white/40">
                                                     <Camera className="w-4 h-4" />
-                                                </button>
+                                                </div>
                                             </div>
                                             <div>
-                                                <h3 className="text-[18px] font-medium text-[#0F1117] dark:text-white">{user?.name} {user?.surname}</h3>
-                                                <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40">Profil fotoğrafınızı değiştirin.</p>
+                                                <h3 className="text-[20px] font-medium text-[#0F1117] dark:text-white">{user?.name} {user?.surname}</h3>
+                                                <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40">Kişisel hesap bilgileriniz</p>
                                             </div>
                                         </div>
 
-                                        <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                                <div className="space-y-2">
-                                                    <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Ad</label>
-                                                    <input 
-                                                        {...profileForm.register('name')}
-                                                        className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                                    />
-                                                    {profileForm.formState.errors.name && (
-                                                        <p className="text-xs text-red-500 ml-1">{profileForm.formState.errors.name.message}</p>
-                                                    )}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            {[
+                                                { label: 'Ad', value: user?.name },
+                                                { label: 'Soyad', value: user?.surname },
+                                                { label: 'E-posta', value: user?.email },
+                                                { label: 'Telefon', value: user?.phone ? formatPhoneNumber(user.phone) : 'Belirtilmemiş' },
+                                            ].map((item, idx) => (
+                                                <div key={idx} className="space-y-2">
+                                                    <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">{item.label}</label>
+                                                    <div className="w-full px-5 py-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] text-[15px] text-[#0F1117]/60 dark:text-white/60">
+                                                        {item.value}
+                                                    </div>
                                                 </div>
-                                                <div className="space-y-2">
-                                                    <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Soyad</label>
-                                                    <input 
-                                                        {...profileForm.register('surname')}
-                                                        className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                                    />
-                                                    {profileForm.formState.errors.surname && (
-                                                        <p className="text-xs text-red-500 ml-1">{profileForm.formState.errors.surname.message}</p>
-                                                    )}
-                                                </div>
-                                            </div>
+                                            ))}
+                                        </div>
+                                    </section>
 
+                                    <div className="h-px bg-black/[0.08] dark:bg-white/[0.08]" />
+
+                                    {/* ── Active Security Section ── */}
+                                    <section className="space-y-8">
+                                        <div>
+                                            <h3 className="text-[18px] font-medium text-[#0F1117] dark:text-white">Şifre Değiştir</h3>
+                                            <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40 mt-1">Hesap güvenliğiniz için şifrenizi buradan güncelleyebilirsiniz.</p>
+                                        </div>
+
+                                        <div className="p-6 rounded-[24px] bg-[#1DA1F2]/[0.05] border border-[#1DA1F2]/10 flex gap-4">
+                                            <ShieldCheck className="w-6 h-6 text-[#1DA1F2] shrink-0" />
+                                            <div>
+                                                <h4 className="text-[15px] font-medium text-[#0F1117] dark:text-white">Güvenlik Önerisi</h4>
+                                                <p className="text-[13px] text-[#0F1117]/50 dark:text-white/40 mt-1 leading-relaxed">
+                                                    Şifreniz en az 8 karakter olmalı ve harf, rakam ve özel karakter içermelidir.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-6">
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">E-posta</label>
-                                                <input 
-                                                    {...profileForm.register('email')}
+                                                <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Mevcut Şifre</label>
+                                                <input
+                                                    {...passwordForm.register('current_password')}
+                                                    type="password"
+                                                    placeholder="••••••••"
                                                     className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
                                                 />
-                                                {profileForm.formState.errors.email && (
-                                                    <p className="text-xs text-red-500 ml-1">{profileForm.formState.errors.email.message}</p>
+                                                {passwordForm.formState.errors.current_password && (
+                                                    <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.current_password.message}</p>
                                                 )}
                                             </div>
 
-                                            <div className="space-y-2">
-                                                <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Telefon</label>
-                                                <input 
-                                                    {...profileForm.register('phone')}
-                                                    onChange={(e) => profileForm.setValue('phone', formatPhoneNumber(e.target.value))}
-                                                    className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                                />
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Yeni Şifre</label>
+                                                    <input
+                                                        {...passwordForm.register('password')}
+                                                        type="password"
+                                                        placeholder="••••••••"
+                                                        className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
+                                                    />
+                                                    {passwordForm.formState.errors.password && (
+                                                        <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.password.message}</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="space-y-2">
+                                                    <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Yeni Şifre Tekrar</label>
+                                                    <input
+                                                        {...passwordForm.register('password_confirmation')}
+                                                        type="password"
+                                                        placeholder="••••••••"
+                                                        className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
+                                                    />
+                                                    {passwordForm.formState.errors.password_confirmation && (
+                                                        <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.password_confirmation.message}</p>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             <div className="pt-4">
-                                                <button 
+                                                <button
                                                     type="submit"
                                                     disabled={isSubmitting}
-                                                    className="px-8 py-3.5 bg-app-primary text-white rounded-full font-medium shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50"
+                                                    className="cursor-pointer px-8 py-3.5 bg-app-primary text-white rounded-full shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50"
                                                 >
                                                     {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                                                    Değişiklikleri Kaydet
+                                                    Şifreyi Güncelle
                                                 </button>
                                             </div>
                                         </form>
                                     </section>
-                                </div>
-                            )}
-
-                            {activeTab === 'security' && (
-                                <div className="space-y-8">
-                                    <div className="p-6 rounded-[24px] bg-[#1DA1F2]/[0.05] border border-[#1DA1F2]/10 flex gap-4">
-                                        <ShieldCheck className="w-6 h-6 text-[#1DA1F2] shrink-0" />
-                                        <div>
-                                            <h4 className="text-[15px] font-medium text-[#0F1117] dark:text-white">Güvenliğiniz bizim için önemli</h4>
-                                            <p className="text-[13px] text-[#0F1117]/50 dark:text-white/40 mt-1 leading-relaxed">
-                                                Güçlü bir şifre kullanmanız ve şifrenizi düzenli aralıklarla güncellemeniz hesabınızın güvenliği için önerilir.
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-6">
-                                        <div className="space-y-2">
-                                            <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Mevcut Şifre</label>
-                                            <input 
-                                                {...passwordForm.register('current_password')}
-                                                type="password"
-                                                className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                            />
-                                            {passwordForm.formState.errors.current_password && (
-                                                <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.current_password.message}</p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Yeni Şifre</label>
-                                            <input 
-                                                {...passwordForm.register('password')}
-                                                type="password"
-                                                className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                            />
-                                            {passwordForm.formState.errors.password && (
-                                                <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.password.message}</p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Yeni Şifre Tekrar</label>
-                                            <input 
-                                                {...passwordForm.register('password_confirmation')}
-                                                type="password"
-                                                className="w-full px-5 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-transparent focus:border-app-primary/30 focus:bg-white dark:focus:bg-[#1a1d25] outline-none transition-all text-[15px] dark:text-white"
-                                            />
-                                            {passwordForm.formState.errors.password_confirmation && (
-                                                <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.password_confirmation.message}</p>
-                                            )}
-                                        </div>
-
-                                        <div className="pt-4">
-                                            <button 
-                                                type="submit"
-                                                disabled={isSubmitting}
-                                                className="px-8 py-3.5 bg-app-primary text-white rounded-full font-medium shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50"
-                                            >
-                                                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                                                Şifreyi Güncelle
-                                            </button>
-                                        </div>
-                                    </form>
                                 </div>
                             )}
 
@@ -343,12 +319,12 @@ export default function SettingsPage() {
                             {activeTab === 'appearance' && (
                                 <div className="space-y-8">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                        <div 
+                                        <div
                                             onClick={() => theme !== 'light' && toggleTheme()}
                                             className={cn(
                                                 "p-6 rounded-[32px] border transition-all group cursor-pointer",
-                                                theme === 'light' 
-                                                    ? "bg-white border-app-primary shadow-lg shadow-app-primary/5" 
+                                                theme === 'light'
+                                                    ? "bg-white border-app-primary shadow-lg shadow-app-primary/5"
                                                     : "bg-white border-transparent opacity-50 grayscale hover:opacity-100 hover:grayscale-0"
                                             )}
                                         >
@@ -363,12 +339,12 @@ export default function SettingsPage() {
                                             <span className="text-[15px] font-medium text-[#0F1117] block text-center">Aydınlık Tema</span>
                                         </div>
 
-                                        <div 
+                                        <div
                                             onClick={() => theme !== 'dark' && toggleTheme()}
                                             className={cn(
                                                 "p-6 rounded-[32px] border transition-all group cursor-pointer",
-                                                theme === 'dark' 
-                                                    ? "bg-[#0F1117] border-app-primary shadow-lg shadow-app-primary/20" 
+                                                theme === 'dark'
+                                                    ? "bg-[#0F1117] border-app-primary shadow-lg shadow-app-primary/20"
                                                     : "bg-[#0F1117] border-transparent opacity-50 grayscale hover:opacity-100 hover:grayscale-0"
                                             )}
                                         >
