@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://kiracilarim.com/api';
+const BASE_URL = 'https://api.kira.fatalsoft.com.tr/api';
 
 const apiClient = axios.create({
     baseURL: BASE_URL,

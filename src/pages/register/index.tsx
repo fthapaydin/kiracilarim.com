@@ -3,13 +3,127 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Loader2, Phone, AlertCircle, Eye, EyeOff, ChevronRight, Sun, Moon } from 'lucide-react';
+import {
+    Mail, Loader2, Phone, AlertCircle, Eye, EyeOff,
+    ChevronRight, Sun, Moon, ArrowLeft, TrendingUp, Users
+} from 'lucide-react';
 import { useAppDispatch, useAppSelector, usePageTitle } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { registerSchema, RegisterFormValues } from '@/types/auth';
+
+// ─── Animated Floating Orb ───────────────────────────────────────────────────
+function FloatingOrb({ size, color, x, y, delay, blur }: {
+    size: number; color: string; x: string; y: string; delay: number; blur: number;
+}) {
+    return (
+        <motion.div
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{
+                opacity: [0, 0.6, 0.4, 0.6],
+                scale: [0.6, 1, 0.9, 1],
+                x: [0, 15, -10, 0],
+                y: [0, -20, 10, 0],
+            }}
+            transition={{
+                duration: 12,
+                delay,
+                repeat: Infinity,
+                ease: "easeInOut"
+            }}
+            className="absolute rounded-full pointer-events-none"
+            style={{
+                width: size,
+                height: size,
+                background: color,
+                left: x,
+                top: y,
+                filter: `blur(${blur}px)`,
+            }}
+        />
+    );
+}
+
+// ─── Glass Stat Card ─────────────────────────────────────────────────────────
+function GlassStatCard({ value, label, icon: Icon, delay }: {
+    value: string; label: string; icon: React.ElementType; delay: number;
+}) {
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.6, delay, ease: [0.25, 0.1, 0.25, 1] }}
+            className="flex items-center gap-3.5 px-5 py-4 rounded-2xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.08] shadow-lg shadow-black/5"
+        >
+            <div className="w-10 h-10 rounded-xl bg-white/[0.08] flex items-center justify-center flex-shrink-0">
+                <Icon className="w-5 h-5 text-app-primary" />
+            </div>
+            <div>
+                <p className="text-[20px] font-medium text-white leading-none">{value}</p>
+                <p className="text-[11px] text-white/40 mt-1">{label}</p>
+            </div>
+        </motion.div>
+    );
+}
+
+// ─── Form Input Component ────────────────────────────────────────────────────
+function FormInput({
+    label,
+    error,
+    icon: Icon,
+    children,
+}: {
+    label: string;
+    error?: string;
+    icon?: React.ElementType;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-2">
+            <label className={cn(
+                "text-[11px] font-medium uppercase tracking-wider ml-1 transition-colors",
+                error ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
+            )}>{label}</label>
+            <div className="relative group">
+                {children}
+                {Icon && (
+                    <Icon className={cn(
+                        "absolute right-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] transition-colors pointer-events-none",
+                        error
+                            ? "text-app-semantic-error"
+                            : "text-app-light-muted/50 dark:text-app-dark-subtle group-focus-within:text-app-primary"
+                    )} />
+                )}
+            </div>
+            <AnimatePresence>
+                {error && (
+                    <motion.p
+                        initial={{ opacity: 0, y: -4, height: 0 }}
+                        animate={{ opacity: 1, y: 0, height: 'auto' }}
+                        exit={{ opacity: 0, y: -4, height: 0 }}
+                        className="text-[11px] text-app-semantic-error font-medium ml-1 flex items-center gap-1.5"
+                    >
+                        <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                        {error}
+                    </motion.p>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
+// ─── Input Style ─────────────────────────────────────────────────────────────
+const inputCls = (hasError: boolean) => cn(
+    "w-full px-4 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
+    "bg-black/[0.02] dark:bg-white/[0.04]",
+    "border-black/[0.06] dark:border-white/[0.08]",
+    "focus:border-app-primary dark:focus:border-app-primary focus:ring-[3px] focus:ring-app-primary/[0.08]",
+    "text-app-surface-onLight dark:text-app-surface-onDark",
+    "placeholder:text-app-light-muted/40 dark:placeholder:text-app-dark-muted/30",
+    hasError && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/[0.08]"
+);
 
 export default function RegisterPage() {
     usePageTitle("Kayıt Ol");
@@ -23,7 +137,7 @@ export default function RegisterPage() {
         register,
         handleSubmit,
         setValue,
-        formState: { errors },
+        formState: { errors, isValid },
     } = useForm<RegisterFormValues>({
         resolver: zodResolver(registerSchema),
     });
@@ -50,162 +164,214 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen flex bg-white dark:bg-app-surface-dark transition-colors duration-500 overflow-hidden font-sans">
-            {/* Left Side: Artwork & Branding (Consistent with Login) */}
-            <div className="hidden lg:flex lg:w-1/3 relative bg-app-surface-dark overflow-hidden">
-                <motion.div
-                    initial={{ scale: 1.1, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 1.5, ease: "easeOut" }}
-                    className="absolute inset-0 z-0"
-                >
-                    <img
-                        src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop"
-                        alt="Background"
-                        className="w-full h-full object-cover opacity-60 grayscale-[0.3]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-tr from-app-surface-dark via-app-surface-dark/40 to-transparent" />
-                </motion.div>
 
-                <div className="relative z-10 flex flex-col justify-between p-12 w-full text-white">
+            {/* ─── Left Panel: Branding ─────────────────────────────── */}
+            <div className="hidden lg:flex lg:w-[38%] relative overflow-hidden">
+                {/* Abstract Mesh Gradient Background */}
+                <div className="absolute inset-0 bg-[#080B12]" />
+
+                {/* Animated Orbs */}
+                <FloatingOrb size={500} color="radial-gradient(circle, rgba(29,161,242,0.18) 0%, transparent 70%)" x="-10%" y="-15%" delay={0} blur={80} />
+                <FloatingOrb size={400} color="radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)" x="55%" y="50%" delay={2} blur={90} />
+                <FloatingOrb size={350} color="radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%)" x="20%" y="70%" delay={4} blur={70} />
+                <FloatingOrb size={200} color="radial-gradient(circle, rgba(29,161,242,0.12) 0%, transparent 70%)" x="70%" y="10%" delay={1} blur={60} />
+
+                {/* Grid Pattern Overlay */}
+                <div
+                    className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                    style={{
+                        backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
+                        backgroundSize: '60px 60px',
+                    }}
+                />
+
+                {/* Content */}
+                <div className="relative z-10 flex flex-col justify-between p-14 w-full text-white">
+                    {/* Logo */}
                     <motion.div
-                        initial={{ opacity: 0, y: -20 }}
+                        initial={{ opacity: 0, y: -16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                        className="flex items-center gap-3"
+                        transition={{ duration: 0.7, delay: 0.2 }}
+                        className="flex items-center gap-4"
                     >
-                        <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center shadow-lg shadow-app-primary/20">
-                            <div className="w-4 h-4 bg-white rounded-sm rotate-45" />
+                        <div className="relative">
+                            <div className="absolute inset-0 bg-app-primary/30 blur-2xl rounded-full" />
+                            <div className="relative w-12 h-12 bg-white/[0.08] backdrop-blur-2xl rounded-2xl flex items-center justify-center border border-white/[0.1] shadow-2xl overflow-hidden">
+                                <motion.img
+                                    src="/assets/images/app_icon.png"
+                                    alt="Kiranet Logo"
+                                    whileHover={{ scale: 1.04 }}
+                                    className="w-full h-full object-cover rounded-xl"
+                                />
+                            </div>
                         </div>
-                        <span className="text-lg font-medium">Rent Tracker Pro</span>
+                        <div className="flex flex-col">
+                            <h1 className="text-[22px] font-medium text-white leading-none">Kiranet</h1>
+                            <span className="text-[9px] uppercase text-white/30 font-medium mt-1 tracking-[0.2em]">Mülk Yönetimi</span>
+                        </div>
                     </motion.div>
 
-                    <div className="space-y-4">
-                        <motion.h2
-                            initial={{ opacity: 0, y: 20 }}
+                    {/* Hero Section */}
+                    <div className="space-y-10 -mt-8">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.7 }}
-                            className="text-4xl font-medium leading-[1.1]"
+                            transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+                            className="space-y-5"
                         >
-                            Aramıza <br />
-                            <span className="text-app-primary">Katılın.</span>
-                        </motion.h2>
-                        <p className="text-app-dark-muted font-light">Profesyonel mülk yönetimi için ilk adımı atın.</p>
+                            <h2 className="text-[42px] font-medium leading-[1.05] text-white">
+                                Aramıza <br />
+                                <span className="bg-gradient-to-r from-app-primary via-[#10B981] to-app-primary bg-clip-text text-transparent bg-[length:200%_100%] animate-[gradient-shift_4s_ease-in-out_infinite]">
+                                    Katılın.
+                                </span>
+                            </h2>
+                            <p className="text-white/40 text-[15px] font-normal leading-relaxed max-w-[320px]">
+                                Profesyonel mülk yönetimi dünyasına adım atın. Tüm finansal süreçlerinizi otomatikleştirin.
+                            </p>
+                        </motion.div>
+
+                        {/* Glass Stat Cards */}
+                        <div className="grid grid-cols-1 gap-3 max-w-[280px]">
+                            <GlassStatCard icon={TrendingUp} value="₺2.4M" label="Aylık kira takibi" delay={0.7} />
+                            <GlassStatCard icon={Users} value="1,200+" label="Aktif kiracı" delay={0.85} />
+                        </div>
                     </div>
 
-                    <div className="text-xs text-app-dark-subtle font-light">
-                        © 2026 FatalSoft.
-                    </div>
+                    {/* Footer */}
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 1.2 }}
+                        className="flex items-center gap-3 text-[11px] text-white/20"
+                    >
+                        <span>© 2026 Kiranet.</span>
+                        <div className="w-[3px] h-[3px] rounded-full bg-white/15" />
+                        <span>FatalSoft Inc.</span>
+                    </motion.div>
                 </div>
+
+                {/* Decorative corner accent */}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5, duration: 1 }}
+                    className="absolute top-8 right-8 w-24 h-24 pointer-events-none"
+                >
+                    <div className="w-full h-full rounded-3xl border border-white/[0.06] rotate-12" />
+                    <div className="absolute inset-2 rounded-2xl border border-white/[0.04] rotate-6" />
+                </motion.div>
             </div>
 
-            {/* Right Side: Register Form */}
-            <div className="w-full lg:w-2/3 flex items-center justify-center p-8 sm:p-12 overflow-y-auto relative">
-                {/* Theme Toggle (Top Right) */}
-                <div className="absolute top-8 right-8 z-50">
+            {/* ─── Right Panel: Register Form ──────────────────────── */}
+            <div className="w-full lg:w-[62%] flex items-center justify-center p-6 sm:p-12 overflow-y-auto relative">
+                {/* Background Glow (mobile) */}
+                <div className="lg:hidden absolute top-[-8%] right-[-8%] w-[45%] h-[45%] bg-app-primary/[0.04] rounded-full blur-[100px] pointer-events-none" />
+
+                {/* Theme Toggle */}
+                <div className="absolute top-6 right-6 z-50">
                     <button
                         onClick={toggleTheme}
-                        className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
+                        className={cn(
+                            "p-2.5 rounded-xl transition-all duration-300",
+                            "bg-black/[0.03] dark:bg-white/[0.05]",
+                            "border border-black/[0.04] dark:border-white/[0.06]",
+                            "text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary",
+                            "hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                        )}
                     >
-                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                        {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
                     </button>
+                </div>
+
+                {/* Mobile Logo */}
+                <div className="lg:hidden absolute top-6 left-6 z-50">
+                    <Link to="/landing" className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+                            <img src="/assets/images/app_icon.png" alt="Kiranet" className="w-full h-full object-cover" />
+                        </div>
+                        <span className="text-[16px] font-medium text-app-surface-onLight dark:text-app-surface-onDark">Kiranet</span>
+                    </Link>
                 </div>
 
                 <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="w-full max-w-2xl space-y-10 z-10 py-12"
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                    className="w-full max-w-2xl space-y-8 z-10 py-16 lg:py-8"
                 >
+                    {/* Header */}
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div className="space-y-2">
-                            <h1 className="text-3xl sm:text-4xl font-medium text-app-surface-onLight dark:text-app-surface-onDark">
+                            <h1 className="text-[30px] sm:text-[34px] font-medium text-app-surface-onLight dark:text-app-surface-onDark leading-tight">
                                 Yeni Hesap Oluştur.
                             </h1>
-                            <p className="text-app-light-muted dark:text-app-dark-muted">
+                            <p className="text-[15px] text-app-light-muted dark:text-app-dark-muted font-normal">
                                 Mülklerinizi akıllıca yönetmeye başlayın.
                             </p>
                         </div>
-                        <Link to="/login" className="text-sm font-medium text-app-primary hover:underline underline-offset-4">
-                            Zaten hesabınız var mı?
+                        <Link
+                            to="/login"
+                            className={cn(
+                                "flex items-center gap-1.5 text-[13px] font-medium transition-colors",
+                                "text-app-primary hover:text-app-primary-variant"
+                            )}
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            Giriş Yap
                         </Link>
                     </div>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    {/* Error Display */}
+                    <AnimatePresence>
+                        {error && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 8 }}
+                                className="p-3.5 rounded-2xl flex items-center gap-3 border text-[13px] font-medium bg-app-semantic-error/[0.06] border-app-semantic-error/20 text-app-semantic-error"
+                            >
+                                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                                <span>{error}</span>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Register Form */}
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                             {/* Name */}
-                            <div className="space-y-2">
-                                <label className={cn(
-                                    "text-xs font-medium uppercase transition-colors ml-1",
-                                    errors.name ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                )}> Ad </label>
+                            <FormInput label="Ad" error={errors.name?.message}>
                                 <input
                                     {...register('name')}
                                     placeholder="Adınız"
-                                    className={cn(
-                                        "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                        "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                        "border-app-light-border dark:border-app-dark-border",
-                                        "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
-                                        errors.name && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
-                                    )}
+                                    className={inputCls(!!errors.name)}
                                 />
-                                {errors.name && <p className="text-[10px] text-app-semantic-error font-medium ml-1 mt-1">{errors.name.message}</p>}
-                            </div>
+                            </FormInput>
 
                             {/* Surname */}
-                            <div className="space-y-2">
-                                <label className={cn(
-                                    "text-xs font-medium uppercase transition-colors ml-1",
-                                    errors.surname ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                )}> Soyad </label>
+                            <FormInput label="Soyad" error={errors.surname?.message}>
                                 <input
                                     {...register('surname')}
                                     placeholder="Soyadınız"
-                                    className={cn(
-                                        "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                        "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                        "border-app-light-border dark:border-app-dark-border",
-                                        "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
-                                        errors.surname && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
-                                    )}
+                                    className={inputCls(!!errors.surname)}
                                 />
-                                {errors.surname && <p className="text-[10px] text-app-semantic-error font-medium ml-1 mt-1">{errors.surname.message}</p>}
-                            </div>
+                            </FormInput>
 
                             {/* Email */}
-                            <div className="space-y-2 md:col-span-2">
-                                <label className={cn(
-                                    "text-xs font-medium uppercase transition-colors ml-1",
-                                    errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                )}> E-posta Adresi </label>
-                                <div className="relative">
+                            <div className="md:col-span-2">
+                                <FormInput label="E-posta Adresi" error={errors.email?.message} icon={Mail}>
                                     <input
                                         {...register('email')}
                                         type="email"
-                                        placeholder="fatalsoft.inc@gmail.com"
-                                        className={cn(
-                                            "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                            "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                            "border-app-light-border dark:border-app-dark-border",
-                                            "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
-                                            errors.email && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
-                                        )}
+                                        placeholder="ornek@email.com"
+                                        className={inputCls(!!errors.email)}
                                     />
-                                    <Mail className={cn(
-                                        "absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors",
-                                        errors.email ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                    )} />
-                                </div>
-                                {errors.email && <p className="text-[10px] text-app-semantic-error font-medium ml-1 mt-1">{errors.email.message}</p>}
+                                </FormInput>
                             </div>
 
                             {/* Phone */}
-                            <div className="space-y-2 md:col-span-2">
-                                <label className="text-xs font-medium uppercase text-app-light-subtle dark:text-app-dark-subtle ml-1"> Telefon (Opsiyonel) </label>
-                                <div className="relative">
+                            <div className="md:col-span-2">
+                                <FormInput label="Telefon (Opsiyonel)" error={errors.phone?.message} icon={Phone}>
                                     <input
                                         {...register('phone')}
                                         type="tel"
@@ -214,108 +380,63 @@ export default function RegisterPage() {
                                             const formatted = formatPhoneNumber(e.target.value);
                                             setValue('phone', formatted.slice(0, 16));
                                         }}
-                                        className={cn(
-                                            "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                            "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                            "border-app-light-border dark:border-app-dark-border",
-                                            "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted"
-                                        )}
+                                        className={inputCls(!!errors.phone)}
                                     />
-                                    <Phone className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-app-light-subtle dark:text-app-dark-subtle" />
-                                </div>
+                                </FormInput>
                             </div>
 
                             {/* Password */}
-                            <div className="space-y-2">
-                                <label className={cn(
-                                    "text-xs font-medium uppercase transition-colors ml-1",
-                                    errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                )}> Şifre </label>
-                                <div className="relative">
-                                    <input
-                                        {...register('password')}
-                                        type={showPassword ? 'text' : 'password'}
-                                        placeholder="••••••••"
-                                        className={cn(
-                                            "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                            "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                            "border-app-light-border dark:border-app-dark-border",
-                                            "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                            "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
-                                            errors.password && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
-                                        )}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className={cn(
-                                            "absolute right-5 top-1/2 -translate-y-1/2 transition-colors",
-                                            errors.password ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary"
-                                        )}
-                                    >
-                                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                                    </button>
-                                </div>
-                                {errors.password && <p className="text-[10px] text-app-semantic-error font-medium ml-1 mt-1">{errors.password.message}</p>}
-                            </div>
+                            <FormInput label="Şifre" error={errors.password?.message}>
+                                <input
+                                    {...register('password')}
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder="••••••••"
+                                    className={inputCls(!!errors.password)}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className={cn(
+                                        "absolute right-4 top-1/2 -translate-y-1/2 transition-colors",
+                                        errors.password
+                                            ? "text-app-semantic-error"
+                                            : "text-app-light-muted/50 dark:text-app-dark-subtle hover:text-app-primary"
+                                    )}
+                                >
+                                    {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
+                                </button>
+                            </FormInput>
 
                             {/* Confirm Password */}
-                            <div className="space-y-2">
-                                <label className={cn(
-                                    "text-xs font-medium uppercase transition-colors ml-1",
-                                    errors.confirmPassword ? "text-app-semantic-error" : "text-app-light-subtle dark:text-app-dark-subtle"
-                                )}> Şifre Tekrar </label>
+                            <FormInput label="Şifre Tekrar" error={errors.confirmPassword?.message}>
                                 <input
                                     {...register('confirmPassword')}
                                     type={showPassword ? 'text' : 'password'}
                                     placeholder="••••••••"
-                                    className={cn(
-                                        "w-full px-5 py-3.5 rounded-2xl border transition-all duration-300 outline-none text-[15px]",
-                                        "bg-app-light-variant dark:bg-app-dark-variant/30",
-                                        "border-app-light-border dark:border-app-dark-border",
-                                        "focus:border-app-primary dark:focus:border-app-primary focus:ring-4 focus:ring-app-primary/5",
-                                        "text-app-surface-onLight dark:text-app-surface-onDark placeholder:text-app-light-muted dark:placeholder:text-app-dark-muted",
-                                        errors.confirmPassword && "border-app-semantic-error focus:border-app-semantic-error focus:ring-app-semantic-error/5"
-                                    )}
+                                    className={inputCls(!!errors.confirmPassword)}
                                 />
-                                {errors.confirmPassword && <p className="text-[10px] text-app-semantic-error font-medium ml-1 mt-1">{errors.confirmPassword.message}</p>}
-                            </div>
+                            </FormInput>
                         </div>
 
-                        <div className="space-y-6">
-                            <motion.button
-                                whileHover={{ scale: 1.01 }}
-                                whileTap={{ scale: 0.99 }}
-                                type="submit"
-                                disabled={loading}
-                                className={cn(
-                                    "w-full md:w-auto md:min-w-[200px] py-4 px-8 rounded-2xl font-medium text-white transition-all duration-300 text-base flex items-center justify-center gap-2 group shadow-xl shadow-app-primary/20",
-                                    "bg-app-primary hover:bg-app-primary-variant active:scale-[0.98]",
-                                    "disabled:opacity-70 disabled:cursor-not-allowed"
-                                )}
-                            >
-                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
-                                    <>
-                                        Kayıt Ol
-                                        <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                                    </>
-                                )}
-                            </motion.button>
-
-                            <AnimatePresence>
-                                {error && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        className="flex items-center gap-3 p-4 rounded-2xl bg-app-semantic-error/10 border border-app-semantic-error/20 text-app-semantic-error"
-                                    >
-                                        <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                                        <p className="text-sm font-medium">{error}</p>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
+                        <motion.button
+                            whileHover={{ scale: 1.005 }}
+                            whileTap={{ scale: 0.995 }}
+                            type="submit"
+                            disabled={loading || !isValid}
+                            className={cn(
+                                "w-full md:w-auto md:min-w-[220px] py-3.5 px-8 rounded-2xl font-medium transition-all duration-300 text-[15px] flex items-center justify-center gap-2 cursor-pointer group",
+                                "bg-app-primary hover:bg-app-primary-variant text-white",
+                                "shadow-lg shadow-app-primary/20",
+                                "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                            )}
+                        >
+                            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
+                                <>
+                                    Kayıt Ol
+                                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                </>
+                            )}
+                        </motion.button>
                     </form>
                 </motion.div>
             </div>
