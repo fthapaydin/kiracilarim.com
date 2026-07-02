@@ -11,8 +11,7 @@ RUN npm ci
 COPY . .
 
 # Build-time ortam değişkenleri (gerekirse Coolify'dan aktarılabilir)
-ARG VITE_APP_ENCRYPTION_KEY
-ENV VITE_APP_ENCRYPTION_KEY=$VITE_APP_ENCRYPTION_KEY
+ENV VITE_APP_ENCRYPTION_KEY="hVmYq3t6w9y$B&E)H@McQfTjWnZr4u7x"
 
 RUN npm run build
 
