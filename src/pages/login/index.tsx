@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Mail, AlertCircle, Loader2, Eye, EyeOff, ChevronRight,
-    Sun, Moon, Phone, MessageCircleQuestion, TrendingUp, Users, Zap
+    Sun, Moon, Phone, MessageCircleQuestion
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector, usePageTitle } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
@@ -43,28 +43,6 @@ function FloatingOrb({ size, color, x, y, delay, blur }: {
                 filter: `blur(${blur}px)`,
             }}
         />
-    );
-}
-
-// ─── Glass Stat Card ─────────────────────────────────────────────────────────
-function GlassStatCard({ value, label, icon: Icon, delay }: {
-    value: string; label: string; icon: React.ElementType; delay: number;
-}) {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, delay, ease: [0.25, 0.1, 0.25, 1] }}
-            className="flex items-center gap-3.5 px-5 py-4 rounded-2xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.08] shadow-lg shadow-black/5"
-        >
-            <div className="w-10 h-10 rounded-xl bg-white/[0.08] flex items-center justify-center flex-shrink-0">
-                <Icon className="w-5 h-5 text-app-primary" />
-            </div>
-            <div>
-                <p className="text-[20px] font-medium text-white leading-none">{value}</p>
-                <p className="text-[11px] text-white/40 mt-1">{label}</p>
-            </div>
-        </motion.div>
     );
 }
 

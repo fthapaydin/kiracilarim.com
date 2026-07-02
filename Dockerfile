@@ -10,8 +10,10 @@ RUN npm ci
 # Proje dosyalarını kopyala ve production derlemesini yap
 COPY . .
 
-# Build-time ortam değişkenleri (gerekirse Coolify'dan aktarılabilir)
-ENV VITE_APP_ENCRYPTION_KEY="hVmYq3t6w9y$B&E)H@McQfTjWnZr4u7x"
+# Coolify'dan gelecek olan build-time değişkenini kabul etmesi için ARG ekliyoruz
+ARG VITE_APP_ENCRYPTION_KEY
+# ARG'den gelen değeri ENV'ye aktarıyoruz (Vite'ın okuyabilmesi için)
+ENV VITE_APP_ENCRYPTION_KEY=$VITE_APP_ENCRYPTION_KEY
 
 RUN npm run build
 
