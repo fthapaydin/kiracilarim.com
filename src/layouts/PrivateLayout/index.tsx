@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, setAuthSuccess, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -20,6 +20,15 @@ const PrivateLayout: React.FC = () => {
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    // The stored user may predate fields like `modules` (Aidatlar menu); refresh it once per visit.
+    useEffect(() => {
+        if (!isAuthenticated || !user) return;
+        authService.getUser()
+            .then(userData => dispatch(setAuthSuccess({ user: userData, token: localStorage.getItem('token') || '' })))
+            .catch(() => { /* keep the stored user; a dead session is handled by the API client */ });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthenticated]);
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -55,6 +64,10 @@ const PrivateLayout: React.FC = () => {
 
     const navItems = [
         { name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
+        { name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
+        { name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
+        // Spec: docs/specs/panel-mulk-gider-aidat.md §3 — only with the DUES module.
+        ...(user?.modules?.includes('DUES') ? [{ name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText }] : []),
         { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
         { name: "Siparişlerim", path: PATHS.ORDERS, icon: ShoppingBag },
         { name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },

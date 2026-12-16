@@ -6,6 +6,10 @@ export interface User {
     email: string;
     phone: string;
     token?: string;
+    /** Java API: active module (LANDLORD, TENANT, DUES). */
+    user_type?: string;
+    /** Java API: enabled modules; the dues pages need DUES. */
+    modules?: string[];
     subscription_plan?: {
         id: number;
         name: string;

@@ -1,0 +1,174 @@
+// Aidatlar (DUES module). Spec: docs/specs/panel-mulk-gider-aidat.md §4.3
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { Building2, ChevronLeft, ChevronRight, CircleAlert, ListFilter, Rows3 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useAppSelector, usePageTitle } from '@/hooks';
+import { formatCurrency } from '@/utils/format';
+import {
+    ActionSidebar, EmptyState, ErrorBox, PageHeader, SidebarLabel, SidebarTab, cardBase, mutedText,
+} from '@/components/shared/PanelKit';
+import { DuesApartment, duesService, unitName } from '@/features/dues/service';
+import { PATHS } from '@/routes/paths';
+import { ApartmentDuesDrawer } from './ApartmentDuesDrawer';
+
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+export default function DuesPage() {
+    usePageTitle('Aidatlar');
+    const user = useAppSelector(s => s.auth.user);
+    const enabled = (user?.modules ?? []).includes('DUES');
+
+    const now = new Date();
+    const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
+    const [onlyUnpaid, setOnlyUnpaid] = useState(false);
+    const [selected, setSelected] = useState<{ apartment: DuesApartment; propertyName: string } | null>(null);
+
+    const query = useQuery({
+        queryKey: ['dues', ym.year, ym.month],
+        queryFn: () => duesService.getOverview(ym.year, ym.month),
+        enabled,
+    });
+
+    const shift = (d: number) => setYm(({ year, month }) => {
+        const m = month + d;
+        return m < 1 ? { year: year - 1, month: 12 } : m > 12 ? { year: year + 1, month: 1 } : { year, month: m };
+    });
+
+    if (!enabled) {
+        return (
+            <div className="space-y-8">
+                <PageHeader title="Aidatlar" subtitle="Bina ve dairelerin aylık aidat takibi" />
+                <div className={cn(cardBase, 'mx-2')}>
+                    <EmptyState icon={CircleAlert} title="Aidat modülü hesabınızda açık değil." text="Aidat modülünü mobil uygulamada Ayarlar bölümünden açabilirsiniz." />
+                </div>
+            </div>
+        );
+    }
+
+    const data = query.data;
+    const properties = data?.properties ?? [];
+    const apartmentCount = properties.reduce((s, p) => s + p.apartments.length, 0);
+    const isUnpaid = (a: DuesApartment) => a.monthlyAmount != null && a.monthlyAmount > 0 && !a.paid;
+    const unpaidCount = properties.reduce((s, p) => s + p.apartments.filter(isUnpaid).length, 0);
+    const progress = data && data.expectedTotal > 0 ? Math.min(100, Math.round((data.collectedTotal / data.expectedTotal) * 100)) : 0;
+    const label = `${MONTHS[ym.month - 1]} ${ym.year}`;
+
+    return (
+        <div className="space-y-8 pb-32">
+            <PageHeader title="Aidatlar" subtitle="Bina ve dairelerin aylık aidat takibi">
+                <div className={cn(cardBase, 'flex items-center gap-1 p-1')}>
+                    <button onClick={() => shift(-1)} aria-label="Önceki ay" title="Önceki ay" className="cursor-pointer w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.06]">
+                        <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="min-w-[120px] text-center text-[15px] font-medium" aria-live="polite">{label}</span>
+                    <button onClick={() => shift(1)} aria-label="Sonraki ay" title="Sonraki ay" className="cursor-pointer w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.06]">
+                        <ChevronRight className="w-4 h-4" />
+                    </button>
+                </div>
+            </PageHeader>
+
+            <ActionSidebar>
+                {(close) => (
+                    <>
+                        <SidebarLabel>Filtreleme</SidebarLabel>
+                        <div className="px-2 space-y-1">
+                            <SidebarTab icon={Rows3} label="Tümü" active={!onlyUnpaid} onClick={() => { setOnlyUnpaid(false); close(); }} />
+                            <SidebarTab icon={ListFilter} label={`Ödemeyenler (${unpaidCount})`} active={onlyUnpaid} onClick={() => { setOnlyUnpaid(true); close(); }} />
+                        </div>
+                    </>
+                )}
+            </ActionSidebar>
+
+            {query.isError && <ErrorBox text="Aidatlar yüklenemedi" onRetry={() => query.refetch()} />}
+
+            {query.isLoading && <div className={cn(cardBase, 'mx-2 h-40 animate-pulse')} />}
+
+            {data && (
+                <section className={cn(cardBase, 'mx-2 p-5')} aria-label="Bu ay özeti">
+                    <p className={cn('text-[12px]', mutedText)}>Bu ay toplanan</p>
+                    <p className="mt-1 text-2xl font-medium tabular-nums">
+                        {formatCurrency(data.collectedTotal)} <span className={cn('text-base', mutedText)}>/ {formatCurrency(data.expectedTotal)}</span>
+                    </p>
+                    <div className="mt-4 h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.06] overflow-hidden" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${progress}%` }} />
+                    </div>
+                    <div className={cn('mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]', mutedText)}>
+                        <span>{data.paidCount} ödedi</span>
+                        <span>{data.unpaidCount} bekliyor</span>
+                        {data.overdueTotal > 0 && <span className="text-rose-500">Toplam borç {formatCurrency(data.overdueTotal)}</span>}
+                    </div>
+                </section>
+            )}
+
+            {data && apartmentCount === 0 && (
+                <div className={cn(cardBase, 'mx-2')}>
+                    <EmptyState icon={Building2} title="Önce bina ve dairelerinizi ekleyin" text="Aidatlar, mülklerinizdeki daireler üzerinden takip edilir. Ev sahibi modülündeki mülkleriniz burada da görünür.">
+                        <Link to={PATHS.PROPERTIES} className="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90">Mülklerime git</Link>
+                    </EmptyState>
+                </div>
+            )}
+
+            {data && apartmentCount > 0 && onlyUnpaid && unpaidCount === 0 && (
+                <EmptyState icon={Rows3} title="Bu ay ödemeyen daire yok" text="Tüm aidatlar tahsil edilmiş." />
+            )}
+
+            <div className="space-y-5 px-2">
+                {properties.map(p => {
+                    const rows = onlyUnpaid ? p.apartments.filter(isUnpaid) : p.apartments;
+                    if (rows.length === 0) return null;
+                    return (
+                        <section key={p.propertyId} aria-label={p.propertyName}>
+                            <h3 className="text-[15px] font-medium mb-2 px-1">{p.propertyName}</h3>
+                            <ul className={cn(cardBase, 'divide-y divide-app-light-border dark:divide-white/5')}>
+                                {rows.map(a => {
+                                    const tracked = a.monthlyAmount != null && a.monthlyAmount > 0;
+                                    return (
+                                        <li key={a.apartmentId}>
+                                            <button
+                                                onClick={() => setSelected({ apartment: a, propertyName: p.propertyName })}
+                                                className="cursor-pointer w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                                            >
+                                                <span className="w-10 h-10 shrink-0 rounded-xl bg-app-primary/10 text-app-primary flex items-center justify-center text-[13px] font-medium">
+                                                    {a.doorNumber}
+                                                </span>
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="block text-[14px] font-medium truncate">{a.residentName || unitName(a.doorNumber)}</span>
+                                                    <span className={cn('block text-[12px] mt-0.5 truncate', a.overdueMonths > 1 ? 'text-rose-500' : mutedText)}>
+                                                        {[
+                                                            unitName(a.doorNumber),
+                                                            tracked && formatCurrency(a.monthlyAmount!),
+                                                            a.overdueMonths > 0 && `${a.overdueMonths} ay ödenmemiş`,
+                                                        ].filter(Boolean).join(' · ')}
+                                                    </span>
+                                                </span>
+                                                <span className={cn(
+                                                    'shrink-0 px-2.5 py-1 rounded-full text-[12px]',
+                                                    !tracked ? 'bg-black/[0.05] dark:bg-white/[0.06] text-app-light-muted dark:text-white/50'
+                                                        : a.paid ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                                )}>
+                                                    {!tracked ? 'Aidat tanımla' : a.paid ? 'Ödendi' : 'Bekliyor'}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    );
+                })}
+            </div>
+
+            <ApartmentDuesDrawer
+                open={!!selected}
+                apartment={selected?.apartment}
+                propertyName={selected?.propertyName ?? ''}
+                year={ym.year}
+                month={ym.month}
+                onClose={() => setSelected(null)}
+            />
+        </div>
+    );
+}

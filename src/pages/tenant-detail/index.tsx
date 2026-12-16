@@ -24,6 +24,8 @@ import {
 import { LiaUserEditSolid } from "react-icons/lia";
 
 import { dashboardService } from '@/features/dashboard/service';
+import { openContractPreview } from '@/features/contract/service';
+import { useToast } from '@/components/Toast';
 import { useAppDispatch, usePageTitle, usePortalTarget } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from '@/features/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -67,6 +69,20 @@ export default function TenantDetailPage() {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const portalTarget = usePortalTarget();
+    const { showToast } = useToast();
+    const [isContractLoading, setIsContractLoading] = useState(false);
+
+    const handleContractPreview = async () => {
+        if (!id || isContractLoading) return;
+        setIsContractLoading(true);
+        try {
+            await openContractPreview(id);
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : 'Sözleşme yüklenemedi.', 'error');
+        } finally {
+            setIsContractLoading(false);
+        }
+    };
 
     const [activeTab, setActiveTab] = useState<'info' | 'payments' | 'files'>('info');
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
@@ -362,6 +378,15 @@ export default function TenantDetailPage() {
             <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3 tracking-wider">İşlemler</p>
             
             <div className="px-2 space-y-1">
+                {/* Spec: docs/specs/panel-mulk-gider-aidat.md §4.4 — preview does not spend credit. */}
+                <button
+                    onClick={handleContractPreview}
+                    disabled={isContractLoading}
+                    className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200 disabled:opacity-60"
+                >
+                    {isContractLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
+                    <span className="font-medium">Sözleşmeyi Görüntüle</span>
+                </button>
                 <button
                     onClick={() => { setIsEditOpen(true); setIsMobileDrawerOpen(false); }}
                     className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200"

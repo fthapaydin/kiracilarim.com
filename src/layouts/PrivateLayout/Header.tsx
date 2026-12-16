@@ -32,6 +32,9 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
         const pathSegments = location.pathname.split('/').filter(Boolean);
         const mainPages: Record<string, string> = {
             [PATHS.HOME]: "Kiracılarım",
+            [PATHS.PROPERTIES]: "Mülklerim",
+            [PATHS.EXPENSES]: "Gelir ve giderler",
+            [PATHS.DUES]: "Aidatlar",
             [PATHS.SUBSCRIPTION]: "Abonelik",
             [PATHS.REPORTS]: "Raporlar",
             [PATHS.SETTINGS]: "Ayarlar",

@@ -75,6 +75,9 @@ export interface JavaUser {
     subscriptionExpiresAt?: string | null;
     tenantCount?: number | null;
     archivedTenantCount?: number | null;
+    /** Enabled modules: LANDLORD, TENANT, DUES. */
+    modules?: string[] | null;
+    maxModules?: number | null;
 }
 
 export interface JavaPayment {
@@ -99,6 +102,8 @@ export interface JavaProperty {
     id: number;
     name: string;
     address?: string | null;
+    apartmentCount?: number | null;
+    apartments?: JavaApartment[] | null;
 }
 
 export interface JavaApartment {
@@ -165,6 +170,8 @@ export function toWebUser(u: JavaUser): User {
         surname: u.surname,
         email: u.email,
         phone: u.phone ?? '',
+        user_type: u.userType ?? 'LANDLORD',
+        modules: u.modules ?? [u.userType ?? 'LANDLORD'],
         subscription_plan: plan
             ? { id: plan.id, name: plan.name, slug: String(plan.id) }
             : null,
