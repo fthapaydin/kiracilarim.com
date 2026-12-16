@@ -8,7 +8,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { subscriptionService } from '@/features/subscription/service';
 import { color, control, line, radius, space, surface, type } from '../design';
 import * as c from '../content';
-import { Button, Card, CardTitle, Container, Heading, NumberLabel, Panel, PointList, Section, SectionHeader, Text, TextLink } from './primitives';
+import { Button, Card, CardTitle, Container, Heading, NumberLabel, Panel, PointList, Section, SectionHeader, StepList, Text, TextLink } from './primitives';
 import { FeatureMock, PhoneMockup } from './mockups';
 import { Faq } from './Faq';
 
@@ -70,7 +70,7 @@ export function Nav() {
 // ─── 2. Hero ──────────────────────────────────────────────────────────────────
 export function Hero() {
     return (
-        <section id="top" data-section="top" className={cn(space.heroTop, 'pb-16 md:pb-24', surface.page)}>
+        <section id="top" data-section="top" className={cn(space.heroTop, space.heroBottom, surface.page)}>
             <Container className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-10 items-center">
                 <div className="text-center lg:text-left">
                     <Text size="small" tone="accent" className="font-medium mb-4">{c.hero.kicker}</Text>
@@ -94,17 +94,9 @@ export function Hero() {
 // ─── 3. Steps ─────────────────────────────────────────────────────────────────
 export function Steps() {
     return (
-        <Section id="baslarken" tone="brand">
-            <SectionHeader title={c.steps.title} onBrand />
-            <ol className={cn('grid sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6')}>
-                {c.steps.items.map((s, i) => (
-                    <li key={s.title} className={cn('border-t pt-5', line.onBrand)}>
-                        <p className={cn(type.numeral, 'text-white/45 mb-4')} aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-                        <h3 className={cn(type.title, 'mb-2')}>{s.title}</h3>
-                        <p className={cn(type.body, color.onBrandMuted)}>{s.text}</p>
-                    </li>
-                ))}
-            </ol>
+        <Section id="baslarken">
+            <SectionHeader title={c.steps.title} />
+            <StepList items={c.steps.items} />
         </Section>
     );
 }

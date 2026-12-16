@@ -30,7 +30,7 @@ Sıra bu şekildedir. Her bölümün kimliği (`id`) menü bağlantıları için
 |---|---|---|---|
 | 1 | Üst menü | – | Logo + "Kiranet", bölüm bağlantıları (masaüstü), tema düğmesi (yazılı; 640 px altında alt bilgiye iner), "Giriş yap", "Uygulamayı indir". |
 | 2 | Giriş | `top` | Başlık, kısa açıklama, Google Play ve web paneli düğmeleri, ücret notu, telefon ekranı örneği. |
-| 3 | Nasıl başlanır | `baslarken` | Dört numaralı adım: indir, mülk ve kiracı ekle, ödemeleri işaretle, istersen paylaş. Marka renginde bant. |
+| 3 | Nasıl başlanır | `baslarken` | Dört numaralı adım: indir, mülk ve kiracı ekle, ödemeleri işaretle, istersen paylaş. Tek panelde, numaralı daireler ve aralarında çizgiyle. |
 | 4 | Öne çıkanlar | `ozellikler` | Dört satır; her satırda metin ve yanında ekran örneği, satırlar sağ-sol dönüşümlü: ödeme planı, hatırlatmalar, gelir-gider ve raporlar, kiracı hesabı ve davet kodu. |
 | 5 | Diğer araçlar | – | Metin kartları: sözleşme ve belgeler, kira artışı hesaplayıcı, beyan asistanı, web paneli, gizlilik ve uygulama kilidi. |
 | 6 | Paketler | `paketler` | API'deki paket listesi (`subscriptionService.getPlans`). |
@@ -67,7 +67,7 @@ Sıra bu şekildedir. Her bölümün kimliği (`id`) menü bağlantıları için
 |---|---|
 | G1 | 375 px genişlikte yatay kaydırma oluşmaz; bölümler tek sütuna iner, ekran örnekleri metnin altına geçer. |
 | G2 | 1366 px genişlikte içerik en fazla `max-w-6xl` genişliğindedir. |
-| G3 | Açık ve koyu temada bütün metinler okunur; kartlar ve bant arka planla ayrışır. |
+| G3 | Açık ve koyu temada bütün metinler okunur; kartlar ve paneller arka planla ayrışır. |
 | G4 | Renkler projenin `app-*` tema değişkenlerinden gelir (`app-primary`, `app-semantic-*`, `app-dark-*`, `app-surface-*`). |
 
 ## 6. Kabul kriterleri

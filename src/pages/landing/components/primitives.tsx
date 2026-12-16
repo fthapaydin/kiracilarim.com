@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { color, control, line, radius, space, surface, type } from '../design';
 
-type Tone = 'page' | 'soft' | 'brand';
+type Tone = 'page' | 'soft';
 
 const toneSurface: Record<Tone, string> = {
     page: surface.page,
     soft: surface.soft,
-    brand: cn(surface.brand, color.onBrand),
 };
 
 export function LandingShell({ children }: { children: React.ReactNode }) {
@@ -40,12 +39,32 @@ export function Text({ size = 'body', tone = 'muted', children, className }: {
     return <p className={cn(type[size], toneClass, className)}>{children}</p>;
 }
 
-export function SectionHeader({ title, intro, onBrand }: { title: string; intro?: string; onBrand?: boolean }) {
+export function SectionHeader({ title, intro }: { title: string; intro?: string }) {
     return (
         <div className={space.sectionHeader}>
             <Heading level={2} className={intro ? 'mb-4' : undefined}>{title}</Heading>
-            {intro && <Text tone={onBrand ? 'inherit' : 'muted'} className={onBrand ? color.onBrandMuted : undefined}>{intro}</Text>}
+            {intro && <Text>{intro}</Text>}
         </div>
+    );
+}
+
+// Spec §5 StepList: one soft panel, numbered circles joined by a line on wide screens.
+export function StepList({ items }: { items: readonly { title: string; text: string }[] }) {
+    return (
+        <ol className={cn('grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8', radius.panel, surface.soft, 'p-6 md:p-8')}>
+            {items.map((s, i) => (
+                <li key={s.title} data-step>
+                    <div className="flex items-center gap-3 mb-4">
+                        <span data-step-number className={cn('w-9 h-9 shrink-0 rounded-full flex items-center justify-center', surface.brand, color.onBrand, type.step)}>
+                            {i + 1}
+                        </span>
+                        {i < items.length - 1 && <span aria-hidden="true" className={cn('hidden lg:block h-px flex-1 border-t', line.border)} />}
+                    </div>
+                    <h3 className={cn(type.title, 'mb-1.5')}>{s.title}</h3>
+                    <p className={cn(type.body, color.muted)}>{s.text}</p>
+                </li>
+            ))}
+        </ol>
     );
 }
 

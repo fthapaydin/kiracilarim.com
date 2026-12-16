@@ -6,8 +6,6 @@ export const color = {
     muted: 'text-app-light-muted dark:text-app-dark-muted',
     accent: 'text-app-primary-ink dark:text-app-primary',
     onBrand: 'text-white',
-    // white/80 on brand-ink measured 4.3:1; white/90 keeps it above 4.5:1 (design spec DK6).
-    onBrandMuted: 'text-white/90',
     onInverse: 'text-white',
     onInverseMuted: 'text-white/75',
     onInverseAccent: 'text-app-primary-muted',
@@ -26,7 +24,6 @@ export const line = {
     border: 'border-app-light-border dark:border-app-dark-border',
     accent: 'border-app-primary-ink dark:border-app-primary',
     brand: 'border-app-primary-ink',
-    onBrand: 'border-white/30',
 } as const;
 
 export const type = {
@@ -38,17 +35,18 @@ export const type = {
     body: 'text-[15.5px] leading-[1.65]',
     small: 'text-[13.5px] leading-[1.5]',
     label: 'text-[13px] leading-[1.4] font-medium',
-    numeral: 'text-[44px] leading-none font-medium',
+    step: 'text-[15px] leading-none font-medium',
     brand: 'text-[17px] leading-none font-medium',
 } as const;
 
 export const space = {
     container: 'max-w-6xl mx-auto px-4 sm:px-6',
-    section: 'py-16 md:py-24',
-    heroTop: 'pt-28 md:pt-36',
-    sectionHeader: 'max-w-2xl mb-10 md:mb-12',
+    section: 'py-12 md:py-14',
+    heroBottom: 'pb-12 md:pb-14',
+    heroTop: 'pt-24 md:pt-28',
+    sectionHeader: 'max-w-2xl mb-8 md:mb-10',
     gap: 'gap-4 md:gap-5',
-    stack: 'space-y-16 md:space-y-24',
+    stack: 'space-y-12 md:space-y-16',
     cardPad: 'p-6',
     panelPad: 'p-4 sm:p-8',
     inversePad: 'p-8 md:p-12',
