@@ -8,6 +8,8 @@
     --color-app-primary: #1DA1F2;
     --color-app-primary-variant: #1991DA;
     --color-app-primary-muted: #A5D7F9;
+    /* Darker brand blue for text and filled surfaces that need 4.5:1 contrast (landing design spec). */
+    --color-app-primary-ink: #0A6AA8;
     --color-app-primary-on: #FFFFFF;
 
     --color-app-semantic-error: #FF4B4B;

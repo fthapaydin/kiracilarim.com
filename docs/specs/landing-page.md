@@ -1,6 +1,6 @@
 # Spec: Tanıtım sayfası (`/landing`)
 
-Durum: uygulandı · Dosya: `src/pages/landing/index.tsx` · Rota: `PATHS.LANDING`
+Durum: uygulandı · Kod: `src/pages/landing/` (metinler `content.ts`) · Görünüm: [landing-design.md](landing-design.md) · Rota: `PATHS.LANDING`
 
 Bu belge sayfanın ne içermesi ve nasıl davranması gerektiğini tanımlar. Sayfada bir değişiklik yapılacaksa önce bu belge güncellenir, sonra kod; iş, "Kabul kriterleri" bölümündeki maddelerin hepsi sağlandığında bitmiş sayılır.
 
