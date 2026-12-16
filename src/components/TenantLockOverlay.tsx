@@ -35,8 +35,7 @@ export const TenantLockOverlay: React.FC = () => {
     const { data: tenants = [], isLoading } = useQuery({
         queryKey: ['tenants-all'],
         queryFn: async () => {
-            const data = await dashboardService.getTenants();
-            return Array.isArray(data) ? data : (data.payload || data.data || []);
+            return dashboardService.getTenants();
         }
     });
 

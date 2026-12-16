@@ -10,7 +10,7 @@ export interface Payment {
 }
 
 export interface TenantFile {
-    file_id: number;
+    file_id: number | string;
     accessible_url: string;
     file_name: string;
     file_size: number;
@@ -37,6 +37,8 @@ export interface Tenant {
     updated_at?: string;
     payments?: Payment[];
     files?: TenantFile[];
+    /** Java API: the apartment this tenant lives in (property → apartment → tenant). */
+    apartment_id?: number | null;
 }
 
 export interface TenantDetail extends Tenant {

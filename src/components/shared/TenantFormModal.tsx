@@ -5,8 +5,9 @@ import {
     User, FileText, MessageSquare
 } from 'lucide-react';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
-import { dashboardService } from '@/features/dashboard/service';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { dashboardService, TenantFormPayload } from '@/features/dashboard/service';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apartmentLabel } from '@/lib/java-api';
 import { Tenant } from '@/types/tenant';
 import { useToast } from '../Toast';
 import { formatNumericInput, parseNumericInput } from '@/utils/format';
@@ -18,6 +19,9 @@ interface TenantFormModalProps {
 }
 
 type TenantType = 1 | 2;
+
+/** Value of the apartment select that means "type a new address". */
+const NEW_ADDRESS = 'new';
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -116,6 +120,8 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
     const [surname, setSurname] = useState('');
     const [phone, setPhone] = useState('');
     const [address, setAddress] = useState('');
+    // Java API: a tenant lives in an apartment. '' = not chosen yet, NEW_ADDRESS = create one from `address`.
+    const [apartmentChoice, setApartmentChoice] = useState<string>('');
     const [rentAmount, setRentAmount] = useState('');
     const [depositAmount, setDepositAmount] = useState('');
     const [contractDuration, setContractDuration] = useState('');
@@ -150,13 +156,32 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
         }
     }, [isOpen, initialData]);
 
+    const { data: apartments = [], isLoading: isLoadingApartments } = useQuery({
+        queryKey: ['apartments', 'available', initialData?.tenant_id ?? 'new'],
+        queryFn: () => dashboardService.getAvailableApartments(initialData?.tenant_id),
+        enabled: isOpen,
+    });
+
+    // Pick the tenant's own apartment when editing; with no apartment to pick, go to "new address".
+    useEffect(() => {
+        if (!isOpen || isLoadingApartments) return;
+        if (initialData?.apartment_id) {
+            setApartmentChoice(String(initialData.apartment_id));
+        } else if (apartments.length === 0) {
+            setApartmentChoice(NEW_ADDRESS);
+        } else {
+            setApartmentChoice('');
+        }
+    }, [isOpen, isLoadingApartments, apartments.length, initialData]);
+
     const mutation = useMutation({
-        mutationFn: (data: object) =>
+        mutationFn: (data: TenantFormPayload) =>
             isEdit
                 ? dashboardService.updateTenant(initialData!.tenant_id, data)
                 : dashboardService.createTenant(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['apartments'] });
             queryClient.invalidateQueries({ queryKey: ['stats'] });
             if (isEdit) {
                 queryClient.invalidateQueries({ queryKey: ['tenant', String(initialData.tenant_id)] });
@@ -178,6 +203,15 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
             showToast('Ad ve soyad zorunludur.', 'error');
             return;
         }
+        const isNewAddress = apartmentChoice === NEW_ADDRESS;
+        if (!isEdit && !apartmentChoice) {
+            showToast('Lütfen kiracının oturduğu daireyi seçin.', 'error');
+            return;
+        }
+        if (isNewAddress && !address.trim()) {
+            showToast('Yeni daire için adres giriniz.', 'error');
+            return;
+        }
         if (!rentAmount || isNaN(Number(rentAmount))) {
             showToast('Geçerli bir kira bedeli giriniz.', 'error');
             return;
@@ -188,7 +222,9 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
             name: name.trim(),
             surname: surname.trim(),
             phone: cleanPhoneNumber(phone) || null,
-            address: address.trim() || null,
+            // Either an existing apartment or a new address (the service creates the apartment).
+            apartment_id: !isNewAddress && apartmentChoice ? Number(apartmentChoice) : null,
+            address: isNewAddress ? address.trim() : null,
             rent_amount: Number(parseNumericInput(rentAmount)),
             deposit_amount: Number(parseNumericInput(depositAmount || '0')),
             contract_duration: Number(contractDuration || 12),
@@ -244,9 +280,26 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                     <Field label="Telefon">
                         <input className={inputBase} value={phone} onChange={e => setPhone(formatPhoneNumber(e.target.value))} placeholder="0(5XX) XXX XX XX" type="tel" maxLength={16} />
                     </Field>
-                    <Field label="Adres">
-                        <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="Mülk adresi veya kiracı adresi" />
+                    <Field label="Daire">
+                        <select
+                            className={inputBase}
+                            value={apartmentChoice}
+                            onChange={e => setApartmentChoice(e.target.value)}
+                            disabled={isLoadingApartments}
+                        >
+                            {isLoadingApartments && <option value="">Daireler yükleniyor...</option>}
+                            {!isLoadingApartments && apartmentChoice === '' && <option value="">Daire seçin</option>}
+                            {apartments.map(a => (
+                                <option key={a.id} value={String(a.id)}>{apartmentLabel(a)}</option>
+                            ))}
+                            <option value={NEW_ADDRESS}>+ Yeni adres ekle</option>
+                        </select>
                     </Field>
+                    {apartmentChoice === NEW_ADDRESS && (
+                        <Field label="Adres">
+                            <input className={inputBase} value={address} onChange={e => setAddress(e.target.value)} placeholder="Mülkün açık adresi" />
+                        </Field>
+                    )}
                 </div>
             </div>
 

@@ -1,4 +1,4 @@
-export type TicketStatus = 'open' | 'closed' | 'answered' | 'customer-reply';
+export type TicketStatus = 'open' | 'in_progress' | 'closed' | 'answered' | 'customer-reply';
 export type TicketPriority = 'low' | 'normal' | 'high' | 'critical';
 
 export interface TicketUser {

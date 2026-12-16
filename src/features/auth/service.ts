@@ -1,5 +1,6 @@
 import apiClient from "../../lib/api-client";
-import { User } from "./types";
+import { JavaUser, JavaSubscriptionPlan, ResultDto, toWebUser, unwrap } from "../../lib/java-api";
+import { AppConfig, User } from "./types";
 
 export interface LoginResponse {
     user: User;
@@ -22,51 +23,124 @@ export interface ResetPasswordData {
     password_confirmation?: string;
 }
 
-export const authService = {
-    login: async (email: string, password: string) => {
-        const response = await apiClient.post<LoginResponse>('/login', {
-            email,
-            password,
-        });
-        return response.data;
-    },
+/** Java: AuthResponse (dto/auth/AuthResponse.java) */
+interface AuthResponse {
+    accessToken: string;
+    refreshToken: string;
+    userId: number;
+    email: string;
+    name: string;
+    role: string;
+    userType: string;
+}
 
-    register: async (data: RegisterData) => {
-        const response = await apiClient.post<LoginResponse>('/register', data);
-        return response.data;
+/** Java: ConfigResponseDto (dto/config/response/ConfigResponseDto.java) */
+interface JavaConfig {
+    userSubscriptionDetail?: {
+        subscriptionStartsAt?: string | null;
+        subscriptionExpiresAt?: string | null;
+        subscriptionPlan?: JavaSubscriptionPlan | null;
+    } | null;
+    actionNeeded?: boolean | null;
+    unReadNotification?: number | null;
+}
+
+const fetchMe = async (token?: string): Promise<User> => {
+    const response = await apiClient.get<ResultDto<JavaUser>>('/auth/me', token
+        ? { headers: { Authorization: `Bearer ${token}` } }
+        : undefined);
+    return toWebUser(unwrap(response.data));
+};
+
+/** Turns a Java AuthResponse into the { user, token } the pages store. */
+const completeAuth = async (auth: AuthResponse): Promise<LoginResponse> => {
+    const user = await fetchMe(auth.accessToken);
+    return { user, token: auth.accessToken };
+};
+
+const login = async (email: string, password: string): Promise<LoginResponse> => {
+    const response = await apiClient.post<ResultDto<AuthResponse>>('/auth/login', { email, password });
+    return completeAuth(unwrap(response.data));
+};
+
+export const authService = {
+    login,
+
+    register: async (data: RegisterData): Promise<LoginResponse> => {
+        const response = await apiClient.post<ResultDto<AuthResponse>>('/auth/register', {
+            name: data.name,
+            surname: data.surname,
+            email: data.email,
+            phone: data.phone || null,
+            password: data.password,
+        });
+        return completeAuth(unwrap(response.data));
     },
 
     forgotPassword: async (email: string) => {
-        const response = await apiClient.post('/forgot-password', { email });
+        const response = await apiClient.post<ResultDto<void>>('/auth/forgot-password', { email });
+        unwrap(response.data);
         return response.data;
     },
 
-    resetPassword: async (data: ResetPasswordData) => {
-        const response = await apiClient.post('/reset-password', data);
-        return response.data;
+    /** Resets the password, then signs in with it (the page expects { user, token }). */
+    resetPassword: async (data: ResetPasswordData): Promise<LoginResponse> => {
+        const response = await apiClient.post<ResultDto<void>>('/auth/reset-password', {
+            verificationCode: data.verification_code,
+            password: data.password,
+            passwordConfirmation: data.password_confirmation,
+        });
+        unwrap(response.data);
+        return login(data.email, data.password || '');
     },
 
     logout: async () => {
-        await apiClient.post('/logout');
+        await apiClient.post('/auth/logout');
     },
 
-    getUser: async () => {
-        const response = await apiClient.get<{ user: User }>('/user');
-        return response.data.user;
-    },
-
-    updateProfile: async (data: Partial<RegisterData>) => {
-        const response = await apiClient.post<{ user: User }>('/user/update', data);
-        return response.data.user;
-    },
+    getUser: async (): Promise<User> => fetchMe(),
 
     updatePassword: async (data: { current_password?: string; password?: string; password_confirmation?: string }) => {
-        const response = await apiClient.post('/change-password', data);
-        return response.data;
+        if (data.password !== data.password_confirmation) {
+            throw new Error('Yeni şifreler eşleşmiyor');
+        }
+        const response = await apiClient.post<ResultDto<void>>('/auth/change-password', {
+            old_password: data.current_password,
+            new_password: data.password,
+        });
+        unwrap(response.data);
+        // The Java API keeps the current session; no new token is issued.
+        return { success: true, message: response.data?.message, token: undefined as string | undefined };
     },
-    
-    getConfig: async () => {
-        const response = await apiClient.get('/config');
-        return response.data;
-    }
+
+    /** Returns { success, payload: AppConfig } like the old API did. */
+    getConfig: async (): Promise<{ success: boolean; payload: AppConfig }> => {
+        const response = await apiClient.get<ResultDto<JavaConfig>>('/v1/config');
+        const cfg = unwrap(response.data) || {};
+        const detail = cfg.userSubscriptionDetail;
+        const plan = detail?.subscriptionPlan ?? null;
+        const expiresAt = detail?.subscriptionExpiresAt ?? null;
+        const isActive = !!plan && (!expiresAt || new Date(expiresAt).getTime() > Date.now());
+        return {
+            success: true,
+            payload: {
+                subscription: {
+                    has_active_subscription: isActive,
+                    active_subscription: plan
+                        ? {
+                            // The lock overlay loads plan details with this id.
+                            id: plan.id,
+                            name: plan.name,
+                            starts_at: detail?.subscriptionStartsAt ?? '',
+                            expires_at: expiresAt ?? '',
+                            is_active: isActive,
+                        }
+                        : null,
+                    is_on_free_plan: !plan || Number(plan.price ?? 0) === 0,
+                    action_need: !!cfg.actionNeeded,
+                },
+                unread_notifications_count: Number(cfg.unReadNotification ?? 0),
+            },
+        };
+    },
 };

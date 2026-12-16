@@ -1,58 +1,62 @@
 import apiClient from '@/lib/api-client';
+import { JavaSubscriptionPlan, ResultDto, toWebPlan, unwrap } from '@/lib/java-api';
 import { SubscriptionPlan, CurrentSubscription } from './types';
 
+/** Java: UserSubscriptionDto (dto/admin/subscription/UserSubscriptionDto.java) */
+interface JavaUserSubscription {
+    id: number;
+    subscriptionPlan?: JavaSubscriptionPlan | null;
+    startsAt?: string | null;
+    expiresAt?: string | null;
+    isActive?: boolean | null;
+    usedTenants?: number | null;
+    usedFiles?: number | null;
+}
+
+const fetchPlans = async (includeInactive = false): Promise<SubscriptionPlan[]> => {
+    const response = await apiClient.get<ResultDto<JavaSubscriptionPlan[]>>('/v1/user/subscription/plans');
+    return (unwrap(response.data) ?? [])
+        .filter(p => includeInactive || p.isActive !== false)
+        .map(toWebPlan);
+};
+
 export const subscriptionService = {
-    getPlans: async (): Promise<SubscriptionPlan[]> => {
-        const response = await apiClient.get('/subscription/plans');
-        
-        // Handle { plans: [...] } based on provided API response
-        if (response.data?.plans && Array.isArray(response.data.plans)) {
-            return response.data.plans;
-        }
-        // Fallbacks for other possible wrappers
-        if (response.data && Array.isArray(response.data.data)) {
-            return response.data.data;
-        }
-        if (Array.isArray(response.data)) {
-            return response.data;
-        }
-        return [];
-    },
+    getPlans: () => fetchPlans(),
 
     getCurrentSubscription: async (): Promise<CurrentSubscription | null> => {
         try {
-            const response = await apiClient.get('/subscription/current');
-            const data = response.data?.data || response.data;
-            
-            // Handle new API structure "subscription_details" similar to mobile app
-            if (data?.subscription_details) {
-                const details = data.subscription_details;
-                // Merge plan info if needed, assuming the backend returns it in a usable format
-                return {
-                    id: details.id || 0,
-                    plan_id: details.plan?.id || data.current_plan?.id || 0,
-                    plan_name: details.plan?.name || data.current_plan?.name || '',
-                    status: details.is_active ? 'active' : 'inactive',
-                    expires_at: details.expires_at,
-                    starts_at: details.starts_at,
-                    max_tenants: data.current_plan?.max_tenants ?? data.quotas?.tenants?.limit ?? 0,
-                    max_files: data.current_plan?.max_files ?? data.quotas?.files?.limit ?? 0,
-                    can_generate_reports: data.features?.can_generate_reports ?? data.current_plan?.can_generate_reports ?? false,
-                    can_export_data: data.features?.can_export_data ?? data.current_plan?.can_export_data ?? false,
-                    show_ads: data.features?.show_ads ?? data.current_plan?.show_ads ?? true,
-                    features: data.current_plan?.features || {},
-                    quotas: data.quotas || {}
-                } as CurrentSubscription;
+            const response = await apiClient.get<ResultDto<JavaUserSubscription | null>>('/v1/user/subscription/current');
+            const sub = unwrap(response.data);
+            if (!sub || !sub.subscriptionPlan) {
+                return null;
             }
-
-            // Fallback for older or simpler structure
-            if (data?.id || data?.plan_id) {
-                 return data as CurrentSubscription;
-            }
-
-            return null;
+            const plan = toWebPlan(sub.subscriptionPlan);
+            const quota = (used: number | null | undefined, limit: number) => ({
+                used: used ?? 0,
+                limit,
+                remaining: limit < 0 ? -1 : Math.max(limit - (used ?? 0), 0),
+                unlimited: limit < 0,
+            });
+            return {
+                id: sub.id,
+                plan_id: plan.id,
+                plan_name: plan.name,
+                status: sub.isActive ? 'active' : 'inactive',
+                expires_at: sub.expiresAt ?? undefined,
+                starts_at: sub.startsAt ?? undefined,
+                max_tenants: plan.max_tenants,
+                max_files: plan.max_files,
+                can_generate_reports: plan.can_generate_reports,
+                can_export_data: plan.can_export_data,
+                show_ads: plan.show_ads,
+                features: {},
+                quotas: {
+                    tenants: quota(sub.usedTenants, plan.max_tenants),
+                    files: quota(sub.usedFiles, plan.max_files),
+                },
+            };
         } catch (error: any) {
-            // 404 or missing subscription might just mean no active subscription
+            // 404 or missing subscription just means no active subscription
             if (error.response?.status === 404) {
                 return null;
             }
@@ -60,9 +64,10 @@ export const subscriptionService = {
         }
     },
 
+    /** The Java API has no single-plan endpoint: pick it from the plan list. */
     getPlanDetails: async (id: number | string): Promise<SubscriptionPlan | null> => {
-        const response = await apiClient.get(`/subscription/plans/${id}`);
-        const data = response.data;
-        return data.plan || data.payload || data.data || data;
+        // The user's own plan may no longer be on sale, so look among all plans.
+        const plans = await fetchPlans(true);
+        return plans.find(p => String(p.id) === String(id)) ?? null;
     }
 };

@@ -33,8 +33,7 @@ export default function TenantsPage() {
     } = useQuery({
         queryKey: ['tenants'],
         queryFn: async () => {
-            const data = await dashboardService.getTenants();
-            return Array.isArray(data) ? data : (data.payload || data.data || []);
+            return dashboardService.getTenants();
         }
     });
 

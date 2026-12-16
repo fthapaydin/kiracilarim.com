@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+// Java API (kira-takip-java-api). Every endpoint lives under /api.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.kira.fatalsoft.com.tr/api';
 
 const apiClient = axios.create({
@@ -25,12 +26,20 @@ apiClient.interceptors.request.use(
     }
 );
 
+/**
+ * The Java API answers a missing, expired or invalid token with a bare 403
+ * from Spring Security (no JSON body). A 403 for a business rule ("you can't
+ * edit this tenant") always carries a ResultDto body with a message, so only
+ * the bare one ends the session.
+ */
+const isSessionError = (status?: number, data?: any) =>
+    status === 401 || (status === 403 && !(data && typeof data === 'object' && data.message));
+
 // Response interceptor for error handling
 apiClient.interceptors.response.use(
     (response) => response,
     async (error) => {
-        if (error.response?.status === 401) {
-            // Handle unauthorized access (e.g., clear token and redirect to login)
+        if (isSessionError(error.response?.status, error.response?.data)) {
             localStorage.removeItem('token');
             if (window.location.pathname !== '/login' && window.location.pathname !== '/landing') {
                 window.location.href = '/landing';

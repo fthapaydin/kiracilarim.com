@@ -1,83 +1,248 @@
 import apiClient from "../../lib/api-client";
+import {
+    JavaApartment,
+    JavaPage,
+    JavaTenant,
+    ResultDto,
+    toWebTenant,
+    unwrap,
+} from "../../lib/java-api";
+import type { StatsResponse } from "../../pages/home/types";
+import type { Tenant, TenantDetail } from "../../types/tenant";
+
+/**
+ * Body the tenant form sends (old API field names). In the Java API a tenant
+ * lives in an apartment, so the form sends either `apartment_id` (an existing
+ * apartment) or `address` (a new address: we create a property and an apartment
+ * for it first).
+ */
+export interface TenantFormPayload {
+    type?: number;
+    name?: string;
+    surname?: string;
+    phone?: string | null;
+    address?: string | null;
+    apartment_id?: number | null;
+    rent_amount?: number;
+    deposit_amount?: number;
+    contract_duration?: number;
+    start_date?: string;
+    description?: string | null;
+    is_archived?: boolean | number;
+}
+
+/** Java: UserReportResponseDto (dto/report/response/UserReportResponseDto.java) */
+interface JavaReport {
+    summary?: {
+        totalIncome?: number; averageRent?: number; activeTenants?: number;
+        collectionRate?: number; totalDeposits?: number;
+    };
+    tenantOverview?: { active?: number; total?: number; archived?: number; locked?: number };
+    monthlyIncome?: Array<{
+        month: string; monthName: string; totalIncome: number; totalDue: number;
+        collectionRate: number; totalPayments: number; paidPayments: number; overduePayments: number;
+    }>;
+    tenantTypeAnalysis?: Array<{
+        type: string; typeName: string; count: number; avgRent: number;
+        totalRentPotential: number; percentage: number;
+    }>;
+    paymentStatusOverview?: Record<'paid' | 'pending' | 'overdue', { count?: number; amount?: number } | undefined>;
+    upcomingPayments?: Array<{
+        id: number; tenantId?: number | null; tenantName: string; amount: number;
+        paymentDate: string; daysUntilDue: number;
+    }>;
+    financialMetrics?: {
+        totalDue?: number; totalPaid?: number; outstandingBalance?: number; monthlyPotentialIncome?: number;
+    };
+}
+
+const n = (v: number | null | undefined) => Number(v ?? 0);
+
+const statusDetail = (d?: { count?: number; amount?: number }) => ({ count: n(d?.count), amount: n(d?.amount) });
+
+/** Creates a property + apartment for a free-text address; returns the apartment id. */
+async function createApartmentForAddress(address: string): Promise<number> {
+    const name = address.length > 60 ? `${address.slice(0, 57)}...` : address;
+    const property = unwrap((await apiClient.post<ResultDto<{ id: number }>>('/v1/property', { name, address })).data);
+    const apartment = unwrap((await apiClient.post<ResultDto<{ id: number }>>('/v1/apartment', {
+        propertyId: property.id,
+        doorNumber: '1',
+        floor: '-',
+        roomCount: '-',
+    })).data);
+    return apartment.id;
+}
+
+/** Maps the form body to Create/UpdateTenantRequest, resolving the apartment. */
+async function toTenantRequest(data: TenantFormPayload, requireApartment: boolean) {
+    let apartmentId = data.apartment_id ?? undefined;
+    if (!apartmentId && data.address && data.address.trim()) {
+        apartmentId = await createApartmentForAddress(data.address.trim());
+    }
+    if (requireApartment && !apartmentId) {
+        throw new Error('Lütfen bir daire seçin ya da yeni bir adres girin.');
+    }
+    const body: Record<string, unknown> = {
+        name: data.name,
+        surname: data.surname,
+        phone: data.phone ?? undefined,
+        contractDuration: data.contract_duration,
+        rentAmount: data.rent_amount,
+        depositAmount: data.deposit_amount,
+        startDate: data.start_date,
+        description: data.description ?? undefined,
+        type: data.type,
+        apartmentId,
+        isArchived: data.is_archived === undefined ? undefined : !!data.is_archived,
+    };
+    // Only send what was given (UpdateTenantRequest is a partial update).
+    Object.keys(body).forEach(k => body[k] === undefined && delete body[k]);
+    return body;
+}
 
 export const dashboardService = {
-    getStats: async () => {
-        const response = await apiClient.get('/user/stats', {
-            params: { version: 'v2' }
-        });
-        return response.data;
+    getStats: async (): Promise<StatsResponse> => {
+        const r = unwrap((await apiClient.get<ResultDto<JavaReport>>('/v1/user/stats')).data) || {};
+        return {
+            summary: {
+                total_income: n(r.summary?.totalIncome),
+                average_rent: n(r.summary?.averageRent),
+                active_tenants: n(r.summary?.activeTenants),
+                collection_rate: n(r.summary?.collectionRate),
+                total_deposits: n(r.summary?.totalDeposits),
+            },
+            tenant_overview: {
+                active: n(r.tenantOverview?.active),
+                total: n(r.tenantOverview?.total),
+                archived: n(r.tenantOverview?.archived),
+                locked: n(r.tenantOverview?.locked),
+            },
+            monthly_income_report: (r.monthlyIncome ?? []).map(m => ({
+                month: m.month,
+                month_name: m.monthName,
+                total_income: n(m.totalIncome),
+                total_due: n(m.totalDue),
+                collection_rate: n(m.collectionRate),
+                total_payments: n(m.totalPayments),
+                paid_payments: n(m.paidPayments),
+                overdue_payments: n(m.overduePayments),
+            })),
+            tenant_type_analysis: (r.tenantTypeAnalysis ?? []).map(t => ({
+                type: t.type,
+                type_name: t.typeName,
+                count: String(t.count ?? 0),
+                avg_rent: n(t.avgRent),
+                total_rent_potential: String(t.totalRentPotential ?? 0),
+                percentage: n(t.percentage),
+            })),
+            payment_status_analysis: {
+                paid: statusDetail(r.paymentStatusOverview?.paid),
+                pending: statusDetail(r.paymentStatusOverview?.pending),
+                overdue: statusDetail(r.paymentStatusOverview?.overdue),
+            },
+            upcoming_payments: (r.upcomingPayments ?? []).map(p => ({
+                id: p.id,
+                tenant_id: p.tenantId ?? 0,
+                tenant_name: p.tenantName,
+                amount: String(p.amount ?? 0),
+                payment_date: p.paymentDate,
+                days_until_due: n(p.daysUntilDue),
+            })),
+            financial_metrics: {
+                total_due: n(r.financialMetrics?.totalDue),
+                total_paid: n(r.financialMetrics?.totalPaid),
+                outstanding_balance: n(r.financialMetrics?.outstandingBalance),
+                monthly_potential_income: n(r.financialMetrics?.monthlyPotentialIncome),
+            },
+        };
     },
 
-    getTenants: async () => {
-        const response = await apiClient.get('/tenant/all');
-        const data = response.data;
-        if (data.tenants) return data.tenants;
-        if (data.payload) return data.payload;
-        if (data.data) return data.data;
-        return data;
+    /** All tenants of the user, archived ones included. */
+    getTenants: async (): Promise<Tenant[]> => {
+        const page = unwrap((await apiClient.get<ResultDto<JavaPage<JavaTenant>>>('/v1/tenant', {
+            params: { page: 0, size: 1000, sort: 'id,desc' },
+        })).data);
+        return (page?.content ?? []).map(toWebTenant);
     },
 
-    getTenantDetails: async (id: number | string) => {
-        const response = await apiClient.get(`/tenant/${id}`);
-        const data = response.data;
-        return data.payload || data.data || data;
+    getTenantDetails: async (id: number | string): Promise<TenantDetail> => {
+        const tenant = unwrap((await apiClient.get<ResultDto<JavaTenant>>(`/v1/tenant/${id}`)).data);
+        return toWebTenant(tenant);
     },
 
-    createTenant: async (data: object) => {
-        const response = await apiClient.post('/tenant', data);
+    /** Apartments a tenant can move into (empty ones, plus the tenant's own). */
+    getAvailableApartments: async (tenantId?: number | string): Promise<JavaApartment[]> => {
+        const list = unwrap((await apiClient.get<ResultDto<JavaApartment[]>>('/v1/apartment/available', {
+            params: tenantId ? { tenantId } : undefined,
+        })).data);
+        return list ?? [];
+    },
+
+    createTenant: async (data: TenantFormPayload) => {
+        const body = await toTenantRequest(data, true);
+        const response = await apiClient.post<ResultDto<JavaTenant>>('/v1/tenant', body);
+        return toWebTenant(unwrap(response.data));
+    },
+
+    updateTenant: async (id: number | string, data: TenantFormPayload) => {
+        const body = await toTenantRequest(data, false);
+        const response = await apiClient.put<ResultDto<JavaTenant>>(`/v1/tenant/${id}`, body);
+        return toWebTenant(unwrap(response.data));
+    },
+
+    deleteTenant: async (id: number | string) => {
+        const response = await apiClient.delete<ResultDto<void>>(`/v1/tenant/${id}`);
+        unwrap(response.data);
         return response.data;
     },
 
     updatePaymentStatus: async (id: number | string, isPaid: boolean, paidAmount?: number, paymentDate?: string) => {
-        const response = await apiClient.put(`/payment/${id}`, {
-            is_paid: isPaid,
-            paid_amount: paidAmount,
-            payment_date: paymentDate
+        const response = await apiClient.put<ResultDto<unknown>>(`/v1/payment/${id}`, {
+            isPaid,
+            paidAmount,
+            paymentDate,
         });
+        unwrap(response.data);
+        return response.data;
+    },
+
+    bulkUpdatePayments: async (ids: number[], isPaid: boolean, paidAmount?: number) => {
+        const response = await apiClient.post<ResultDto<unknown>>('/v1/payment/bulk-update', {
+            ids,
+            isPaid,
+            paidAmount,
+        });
+        unwrap(response.data);
         return response.data;
     },
 
     uploadFile: async (tenantId: number | string, file: File) => {
         const formData = new FormData();
-        formData.append('tenant_id', tenantId.toString());
-        formData.append('files[]', file);
+        formData.append('category', 'TENANT');
+        formData.append('tenantId', tenantId.toString());
+        formData.append('file', file);
 
-        const response = await apiClient.post('/upload', formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
+        const response = await apiClient.post<ResultDto<unknown>>('/files', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: 60000,
         });
+        unwrap(response.data);
         return response.data;
     },
 
     deleteFile: async (fileId: number | string) => {
-        const response = await apiClient.delete(`/upload/${fileId}`);
-        return response.data;
-    },
-
-    updateTenant: async (id: number | string, data: object) => {
-        const response = await apiClient.put(`/tenant/${id}`, data);
-        return response.data;
-    },
-
-    deleteTenant: async (id: number | string) => {
-        const response = await apiClient.delete(`/tenant/${id}`);
-        return response.data;
-    },
-
-    bulkUpdatePayments: async (ids: number[], isPaid: boolean, paidAmount?: number) => {
-        const response = await apiClient.post('/payment/bulk-update', {
-            ids,
-            is_paid: isPaid,
-            paid_amount: paidAmount
+        const response = await apiClient.delete<ResultDto<void>>('/files', {
+            data: { fileId: String(fileId) },
         });
+        unwrap(response.data);
         return response.data;
     },
 
     manageTenantLock: async (selected_tenant_ids: number[]) => {
-        const response = await apiClient.post('/tenant/manage-lock', {
-            selected_tenant_ids
+        const response = await apiClient.post<ResultDto<void>>('/v1/tenant/manage-lock', {
+            selectedTenantIds: selected_tenant_ids,
         });
+        unwrap(response.data);
         return response.data;
-    }
+    },
 };

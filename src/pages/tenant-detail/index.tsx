@@ -184,7 +184,7 @@ export default function TenantDetailPage() {
     });
 
     const deleteFileMutation = useMutation({
-        mutationFn: (fileId: number) => dashboardService.deleteFile(fileId),
+        mutationFn: (fileId: number | string) => dashboardService.deleteFile(fileId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tenant', id] });
             setConfirmModal(prev => ({ ...prev, isOpen: false }));
@@ -248,7 +248,7 @@ export default function TenantDetailPage() {
         }
     };
 
-    const handleDeleteFile = (fileId: number) => {
+    const handleDeleteFile = (fileId: number | string) => {
         setConfirmModal({
             isOpen: true,
             title: 'Dosyayı Sil',
