@@ -11,6 +11,17 @@ import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './components/ThemeProvider';
 import { ToastContainer } from './components/Toast';
 
+// After a new deploy the old chunk files are gone; a tab still holding the old
+// index.html then fails to load a lazy page. Reload once to get the new files.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'chunk-reload-at';
+  const last = Number(sessionStorage.getItem(key) ?? 0);
+  if (Date.now() - last < 10_000) return;
+  sessionStorage.setItem(key, String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 
 root!.render(
