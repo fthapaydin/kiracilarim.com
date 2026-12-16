@@ -1,7 +1,6 @@
 // "Google ile devam et" on the sign-in and sign-up pages.
 // Uses Google Identity Services and sends the ID token to POST /auth/google (Java GoogleAuthRequest).
 // Renders nothing until VITE_GOOGLE_CLIENT_ID is set (the Google Cloud "Web application" client ID).
-// Setup: docs/google-ile-giris-kurulum.md
 import { useEffect, useRef, useState } from 'react';
 import { authService, GOOGLE_CLIENT_ID } from '@/features/auth/service';
 import type { LoginResponse } from '@/features/auth/service';
