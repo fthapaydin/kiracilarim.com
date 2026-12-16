@@ -2,11 +2,23 @@
 
 Kod hazır: Java `POST /api/auth/google`, mobilde "Google ile devam et" (giriş ve kayıt), web panelinde giriş ve kayıt sayfalarında Google düğmesi. Aşağıdaki kimlikler girilene kadar düğmeler **görünmez**, API de Google isteğini reddeder. Bu kimliklerin hiçbiri gizli değildir.
 
-Proje: Firebase / Google Cloud `kira-net` (proje no `318733155603`). Android paket adı `com.fatalsoft.kiratakip`.
+Proje: Firebase / Google Cloud **`kiranet-4c8f4`** ("Kiranet", proje no `1083488430355`), 16 Aralık 2026'da açıldı. Android paket adı `com.fatalsoft.kiratakip`. Eski `google-services.json` dosyasındaki `kira-net` projesi bu hesapta görünmüyordu; ona dokunulmadı.
+
+**WEB_CLIENT_ID** = `1083488430355-v6o7ntua6v4o9bso86hors0bectepfqg.apps.googleusercontent.com`
+(Ekrandan okundu; ilk denemede "invalid_client" hatası çıkarsa Firebase > Authentication > Google > Web SDK configuration alanından kopyalayıp karşılaştırın.)
+
+### Durum
+
+- [x] Proje açıldı (Analytics ve Gemini kapalı)
+- [x] Google sağlayıcısı etkin, herkese görünen ad "Kiranet"
+- [x] Android uygulaması kaydedildi, upload ve debug SHA-1 eklendi
+- [ ] Play uygulama imzalama SHA-1'i (Play Console'dan alınacak)
+- [ ] Web istemcisine JavaScript kaynakları (3. adım)
+- [ ] Kimliğin üç yere girilmesi (4. adım)
 
 ## 1. Firebase'de Google sağlayıcısını aç
 
-Firebase Console > `kira-net` > Authentication > Sign-in method > **Google** > Etkinleştir > destek e-postasını seç > Kaydet.
+Firebase Console > `kiranet-4c8f4` > Authentication > Sign-in method > **Google** > Etkinleştir > destek e-postasını seç > Kaydet.
 
 Bu adım Google Cloud'da otomatik bir **"Web client (auto created by Google Service)"** OAuth istemcisi oluşturur. Onun istemci kimliği (`…apps.googleusercontent.com`) aşağıda **WEB_CLIENT_ID** diye geçiyor.
 
@@ -17,14 +29,14 @@ Firebase Console > Proje ayarları > Uygulamalarınız > Android `com.fatalsoft.
 | Hangisi | Nereden |
 |---|---|
 | Debug (emülatör, `flutter run`) | Bu bilgisayardaki debug anahtarı: `45:FB:FD:CE:53:8E:D4:8D:70:15:B5:28:F3:83:AF:99:1E:A3:BF:2F` |
-| Upload (yükleme anahtarı) | Play Console > Kiranet > Test ve yayınla > Uygulama bütünlüğü > Uygulama imzalama > "Yükleme anahtarı sertifikası" SHA-1 |
+| Upload (yükleme anahtarı) | `E5:64:DF:6B:88:40:F3:D1:C5:9F:4F:10:F6:1D:4D:E4:DA:E6:24:37` (imzalı `kiranet-v1.2.0+56-release.aab` içinden `keytool -printcert -jarfile` ile okundu) |
 | Play uygulama imzalama | Aynı sayfada "Uygulama imzalama anahtarı sertifikası" SHA-1 (Play'den indirilen sürüm bununla imzalanır; bu olmazsa mağazadan inen uygulamada Google girişi çalışmaz) |
 
-Sonra **yeni `google-services.json`'u indir** ve `rent_tracker/android/app/google-services.json` dosyasının yerine koy. Yeni dosyada `oauth_client` listesi dolu olmalı (şu an boş).
+`google-services.json` indirmeye gerek yok: Android derlemesi Google Services eklentisini kullanmıyor, dosya okunmuyor. Google girişi için Android tarafında yalnızca paket adı + SHA-1 eşleşmesi ve koddaki `googleServerClientId` gerekir.
 
 ## 3. Web istemcisinde izinli adresleri ayarla
 
-Google Cloud Console > `kira-net` > API'ler ve Hizmetler > Kimlik bilgileri > **Web client (auto created…)** > düzenle:
+Google Cloud Console > `kiranet-4c8f4` > API'ler ve Hizmetler > Kimlik bilgileri > **Web client (auto created…)** > düzenle:
 
 - **Yetkili JavaScript kaynakları:**
   - `https://kira.fatalsoft.com.tr`
