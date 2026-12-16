@@ -10,10 +10,12 @@ RUN npm ci
 # Proje dosyalarını kopyala ve production derlemesini yap
 COPY . .
 
-# Coolify'dan gelecek olan build-time değişkenini kabul etmesi için ARG ekliyoruz
+# Dokploy'dan (Build-time Arguments) gelecek değişkenleri kabul etmesi için ARG ekliyoruz
 ARG VITE_APP_ENCRYPTION_KEY
-# ARG'den gelen değeri ENV'ye aktarıyoruz (Vite'ın okuyabilmesi için)
+ARG VITE_API_BASE_URL=https://api.kira.fatalsoft.com.tr/api
+# ARG'den gelen değerleri ENV'ye aktarıyoruz (Vite'ın okuyabilmesi için)
 ENV VITE_APP_ENCRYPTION_KEY=$VITE_APP_ENCRYPTION_KEY
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 RUN npm run build
 
