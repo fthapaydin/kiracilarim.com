@@ -15,7 +15,7 @@ Proje: Firebase / Google Cloud **`kiranet-4c8f4`** ("Kiranet", proje no `1083488
 - [x] Play uygulama imzalama SHA-1'i: `7E:BB:02:AE:1B:DA:BD:65:DB:58:73:2B:32:4A:4E:67:24:04:31:69` (Play Console > Uygulama imzalama)
 - [x] Web istemcisine JavaScript kaynakları: `kira.fatalsoft.com.tr`, `localhost:5173`, `localhost:5189` (3. adım)
 - [x] OAuth izin ekranı "In production", tür "External" (yalnızca temel kapsamlar, doğrulama gerekmez)
-- [ ] Kimliğin üç yere girilmesi (4. adım)
+- [x] Kimlik girildi: Dokploy API `GOOGLE_AUTH_CLIENT_IDS`, web `VITE_GOOGLE_CLIENT_ID` (16.12, web girişi canlıda denendi, çalışıyor), mobil `googleServerClientId` (rent_tracker `6e1d8f6`; yeni sürüm gerekiyor)
 
 ## 1. Firebase'de Google sağlayıcısını aç
 
