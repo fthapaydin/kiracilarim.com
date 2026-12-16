@@ -12,7 +12,7 @@ Proje: Firebase / Google Cloud **`kiranet-4c8f4`** ("Kiranet", proje no `1083488
 - [x] Proje açıldı (Analytics ve Gemini kapalı)
 - [x] Google sağlayıcısı etkin, herkese görünen ad "Kiranet"
 - [x] Android uygulaması kaydedildi, upload ve debug SHA-1 eklendi
-- [ ] Play uygulama imzalama SHA-1'i (Play Console'dan alınacak)
+- [x] Play uygulama imzalama SHA-1'i: `7E:BB:02:AE:1B:DA:BD:65:DB:58:73:2B:32:4A:4E:67:24:04:31:69` (Play Console > Uygulama imzalama)
 - [x] Web istemcisine JavaScript kaynakları: `kira.fatalsoft.com.tr`, `localhost:5173`, `localhost:5189` (3. adım)
 - [x] OAuth izin ekranı "In production", tür "External" (yalnızca temel kapsamlar, doğrulama gerekmez)
 - [ ] Kimliğin üç yere girilmesi (4. adım)
