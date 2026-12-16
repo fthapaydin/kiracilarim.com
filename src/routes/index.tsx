@@ -14,7 +14,6 @@ const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
 const SubscriptionPage = lazy(() => import("@/pages/subscription"));
-const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
 const SupportPage = lazy(() => import("@/pages/support"));
 const TicketDetailPage = lazy(() => import("@/pages/support/TicketDetail"));
@@ -69,8 +68,9 @@ export const router = createBrowserRouter([
                         element: <SubscriptionPage />
                     },
                     {
+                        // Plans are bought in the mobile app now; the old IBAN checkout is closed.
                         path: PATHS.CHECKOUT,
-                        element: <CheckoutPage />
+                        element: <Navigate to={PATHS.SUBSCRIPTION} replace />
                     },
                     {
                         path: PATHS.ORDERS,

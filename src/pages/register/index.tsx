@@ -13,6 +13,7 @@ import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { registerSchema, RegisterFormValues } from '@/types/auth';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 
 // ─── Animated Floating Orb ───────────────────────────────────────────────────
 function FloatingOrb({ size, color, x, y, delay, blur }: {
@@ -335,6 +336,12 @@ export default function RegisterPage() {
                             </motion.div>
                         )}
                     </AnimatePresence>
+
+                    <GoogleSignInButton
+                        text="signup_with"
+                        onSession={(result) => { dispatch(setAuthSuccess(result)); navigate('/'); }}
+                        onError={(message) => dispatch(setAuthFailure(message))}
+                    />
 
                     {/* Register Form */}
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">

@@ -58,6 +58,19 @@ const completeAuth = async (auth: AuthResponse): Promise<LoginResponse> => {
     return { user, token: auth.accessToken };
 };
 
+/** Google Cloud "Web application" OAuth client ID; empty hides the Google button. */
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+/**
+ * Sign in, or sign up as a landlord, with a Google ID token (Java POST /auth/google).
+ * The web panel is for landlords, so a new account is created as one; an
+ * existing account keeps its type.
+ */
+const googleSignIn = async (idToken: string): Promise<LoginResponse> => {
+    const response = await apiClient.post<ResultDto<AuthResponse>>('/auth/google', { idToken, userType: 'LANDLORD' });
+    return completeAuth(unwrap(response.data));
+};
+
 const login = async (email: string, password: string): Promise<LoginResponse> => {
     const response = await apiClient.post<ResultDto<AuthResponse>>('/auth/login', { email, password });
     return completeAuth(unwrap(response.data));
@@ -65,6 +78,7 @@ const login = async (email: string, password: string): Promise<LoginResponse> =>
 
 export const authService = {
     login,
+    googleSignIn,
 
     register: async (data: RegisterData): Promise<LoginResponse> => {
         const response = await apiClient.post<ResultDto<AuthResponse>>('/auth/register', {

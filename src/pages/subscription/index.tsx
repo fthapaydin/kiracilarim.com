@@ -9,14 +9,13 @@ import {
 import { SubscriptionPlan, CurrentSubscription } from '@/features/subscription/types';
 import { cn } from '@/lib/utils';
 import { useAppDispatch, usePageTitle } from '@/hooks';
-import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { subscriptionService } from '@/features/subscription/service';
 import { motion } from 'framer-motion';
-import { PATHS } from '@/routes/paths';
 import { createPortal } from 'react-dom';
 import { resetHeader, setHeaderLoading, setHeaderTitle } from '@/features/ui';
+import { AppPurchaseModal } from './components/AppPurchaseModal';
 
 // ─── Quota Bar ────────────────────────────────────────────────────────────────
 function QuotaBar({ label, used, limit, unlimited }: {
@@ -370,8 +369,9 @@ function SidebarSkeleton() {
 export default function SubscriptionPage() {
     usePageTitle("Abonelik")
     const dispatch = useAppDispatch();
-    const navigate = useNavigate();
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');
+    // Plans are bought in the mobile app (Google Play); see AppPurchaseModal.
+    const [planToBuy, setPlanToBuy] = useState<SubscriptionPlan | null>(null);
     const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const { data: currentSub, isLoading: isLoadingCurrent } = useQuery({
@@ -441,13 +441,15 @@ export default function SubscriptionPage() {
                                 key={plan.id}
                                 plan={plan}
                                 isCurrent={currentSub?.plan_id === plan.id}
-                                onPurchase={() => navigate(PATHS.CHECKOUT, { state: { plan } })}
+                                onPurchase={() => setPlanToBuy(plan)}
                                 isLast={idx === displayedPlans.length - 1}
                             />
                         ))}
                     </motion.div>
                 )}
             </div>
+
+            <AppPurchaseModal plan={planToBuy} onClose={() => setPlanToBuy(null)} />
 
             {/* ── Right Sidebar via Portal ── */}
             {portalTarget && createPortal(
