@@ -63,11 +63,11 @@ Yazı tipi projenin genel yazı tipidir (Ubuntu). Kalınlık en fazla `font-medi
 | Token | Değer |
 |---|---|
 | `container` | en fazla 1152 px (`max-w-6xl`), yan boşluk 16 → 24 px |
-| `section` | dikey 48 → 56 px (iki bölüm arası en fazla 112 px; önceki 96 px'lik değer bölümler arasında 192 px boşluk bırakıyordu) |
+| `section` | dikey 24 → 32 px; iki bölüm arası en fazla 64 px (56 px'lik değer bölümler arasında 112 px bırakıyordu, hâlâ fazlaydı) |
 | `heroTop` | giriş bölümü üstü 96 → 112 px (64 px menü dahil) |
-| `heroBottom` | giriş bölümü altı 48 → 56 px |
-| `stack` | öne çıkan satırlar arası 48 → 64 px |
-| `sectionHeader` | başlık bloğu altı 32 → 40 px, en fazla 672 px genişlik |
+| `heroBottom` | giriş bölümü altı 24 → 32 px |
+| `stack` | öne çıkan satırlar arası 40 → 48 px |
+| `sectionHeader` | başlık bloğu altı 24 → 32 px, en fazla 672 px genişlik |
 | `gap` | kart ızgarası 16 → 20 px |
 | `radius.control` | 12 px — düğme |
 | `radius.card` | 16 px — kart, ekran örneği çerçevesi |
@@ -104,7 +104,7 @@ Ekran örnekleri uygulamanın küçültülmüş görüntüsüdür:
 - [x] DK2 · Landing klasöründe onaltılık renk kodu (`#` ile başlayan renk) yoktur.
 - [x] DK3 · `index.tsx` içinde `className` yoktur; sayfa yalnızca bileşenlerden kurulur.
 - [x] DK4 · Bütün düğmeler `Button` bileşeniyle çizilir; sayfadaki düğme görünümlü bağlantıların yüksekliği 48 px'tir.
-- [x] DK5 · Bölümlerin dikey boşluğu aynıdır: 1366 px'te her `Section` için üst ve alt iç boşluk 56 px; giriş bölümünün altı 56 px.
+- [x] DK5 · 1366 px'te her `Section` için üst ve alt iç boşluk 32 px, giriş bölümünün altı 32 px; iki bölümün içeriği arasındaki boşluk 64 px'i geçmez.
 - [x] DK9 · Adımlar tek panelde görünür; 1366 px'te dört adım aynı satırdadır, numara daireleri aynı hizadadır ve 36 px'tir.
 - [x] DK6 · Metin kontrastı: sayfadaki `muted` ve `accent` yazıların zeminle kontrastı açık ve koyu temada en az 4.5:1 (ekran örnekleri hariç).
 - [x] DK7 · Metinlerin tamamı `content.ts` içindedir; `primitives.tsx` ve `Faq.tsx` metin içermez.

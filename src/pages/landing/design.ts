@@ -41,12 +41,12 @@ export const type = {
 
 export const space = {
     container: 'max-w-6xl mx-auto px-4 sm:px-6',
-    section: 'py-12 md:py-14',
-    heroBottom: 'pb-12 md:pb-14',
+    section: 'py-6 md:py-8',
+    heroBottom: 'pb-6 md:pb-8',
     heroTop: 'pt-24 md:pt-28',
-    sectionHeader: 'max-w-2xl mb-8 md:mb-10',
+    sectionHeader: 'max-w-2xl mb-6 md:mb-8',
     gap: 'gap-4 md:gap-5',
-    stack: 'space-y-12 md:space-y-16',
+    stack: 'space-y-10 md:space-y-12',
     cardPad: 'p-6',
     panelPad: 'p-4 sm:p-8',
     inversePad: 'p-8 md:p-12',
