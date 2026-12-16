@@ -30,7 +30,7 @@ Sıra bu şekildedir. Her bölümün kimliği (`id`) menü bağlantıları için
 |---|---|---|---|
 | 1 | Üst menü | – | Logo + "Kiranet", bölüm bağlantıları (masaüstü), tema düğmesi (yazılı; 640 px altında alt bilgiye iner), "Giriş yap", "Uygulamayı indir". |
 | 2 | Giriş | `top` | Başlık, kısa açıklama, Google Play ve web paneli düğmeleri, ücret notu, telefon ekranı örneği. |
-| 3 | Nasıl başlanır | `baslarken` | Dört numaralı adım: indir, mülk ve kiracı ekle, ödemeleri işaretle, istersen paylaş. Tek panelde, numaralı daireler ve aralarında çizgiyle. |
+| 3 | Nasıl başlanır | `baslarken` | Solda başlık, bir cümle açıklama ve Google Play butonu; sağda dört numaralı satır: indir, mülk ve kiracı ekle, ödemeleri işaretle, istersen paylaş. |
 | 4 | Öne çıkanlar | `ozellikler` | Dört satır; her satırda metin ve yanında ekran örneği, satırlar sağ-sol dönüşümlü: ödeme planı, hatırlatmalar, gelir-gider ve raporlar, kiracı hesabı ve davet kodu. |
 | 5 | Diğer araçlar | – | Metin kartları: sözleşme ve belgeler, kira artışı hesaplayıcı, beyan asistanı, web paneli, gizlilik ve uygulama kilidi. |
 | 6 | Paketler | `paketler` | API'deki paket listesi (`subscriptionService.getPlans`). |

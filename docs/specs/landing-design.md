@@ -34,7 +34,7 @@ Bütün renkler projenin `@theme` değişkenlerinden (`src/index.css`) gelir. On
 | `muted` ikincil yazı | `app-light-muted` | `app-dark-muted` | 6.07 / 5.71 |
 | `accent` vurgu yazısı, bağlantı | `app-primary-ink` | `app-primary` | 5.77 / 6.68 |
 | `page` sayfa zemini | beyaz | `app-surface-dark` | – |
-| `soft` ikinci zemin (adım paneli, ekran örneği zemini, araçlar bölümü) | `app-surface-light` | `app-dark-variant` | – |
+| `soft` ikinci zemin (ekran örneği zemini, araçlar bölümü) | `app-surface-light` | `app-dark-variant` | – |
 | `raised` kart | beyaz | `app-dark-variant` | – |
 | `inverse` koyu blok | `app-surface-dark` | `app-dark-elevated` | – |
 | `brand` dolu mavi yüzey | `app-primary-ink` | `app-primary-ink` | beyaz yazı 5.77 |
@@ -56,7 +56,7 @@ Yazı tipi projenin genel yazı tipidir (Ubuntu). Kalınlık en fazla `font-medi
 | `body` | 15.5 px | 1.65 | Paragraf ve liste |
 | `small` | 13.5 px | 1.5 | Not, alt bilgi, menü |
 | `label` | 13 px, medium | 1.4 | Numara etiketi ("01 · Ödeme takibi") |
-| `step` | 15 px, medium | 1 | Adım dairesindeki numara |
+| `step` | 28 px, medium, eşit genişlikte rakam | 1 | Adım numarası (01–04), `accent` renginde |
 
 ## 4. Boşluk, genişlik, köşe
 
@@ -78,7 +78,7 @@ Yazı tipi projenin genel yazı tipidir (Ubuntu). Kalınlık en fazla `font-medi
 | Bileşen | Özellikler | Görünüm kuralı |
 |---|---|---|
 | `Section` | `id?`, `tone: 'page' \| 'soft'` | `section` dikey boşluğu ve `container` her zaman uygulanır. Tam genişlikte dolu mavi bant kullanılmaz (koyu temada sayfadan kopuk, ağır bir blok gibi duruyordu). |
-| `StepList` | `items` | Tek `soft` panel içinde adımlar: mobilde alt alta, 640 px'te 2, 1024 px'te 4 sütun. Her adımda 36 px'lik `brand` daire içinde beyaz numara, yanında 1024 px ve üstünde bir sonraki adıma uzanan 1 px `line` çizgi; altında `title` ve `muted` `body`. |
+| `StepList` | `items` | Zeminsiz, alt alta satırlar; satırlar arasında ve listenin üstünde 1 px `line` çizgi. Her satırda solda `step` numarası (01–04), sağda `title` ve `muted` `body`; 768 px ve üstünde başlık ile açıklama yan yana iki sütundur. Daire, panel ve kart kullanılmaz. |
 | `SectionHeader` | `title`, `intro?` | `h2` + `lead` değil `body` boyutunda `muted` açıklama. |
 | `Heading` | `level: 1 \| 2 \| 3`, `as?` | `display` / `h2` / `h3`. |
 | `Text` | `size: 'lead' \| 'body' \| 'small'`, `tone: 'fg' \| 'muted' \| 'accent'` | – |
@@ -105,7 +105,7 @@ Ekran örnekleri uygulamanın küçültülmüş görüntüsüdür:
 - [x] DK3 · `index.tsx` içinde `className` yoktur; sayfa yalnızca bileşenlerden kurulur.
 - [x] DK4 · Bütün düğmeler `Button` bileşeniyle çizilir; sayfadaki düğme görünümlü bağlantıların yüksekliği 48 px'tir.
 - [x] DK5 · 1366 px'te her `Section` için üst ve alt iç boşluk 32 px, giriş bölümünün altı 32 px; iki bölümün içeriği arasındaki boşluk 64 px'i geçmez.
-- [x] DK9 · Adımlar tek panelde görünür; 1366 px'te dört adım aynı satırdadır, numara daireleri aynı hizadadır ve 36 px'tir.
+- [x] DK9 · 1366 px'te adımlar bölümü iki sütundur: solda başlık, kısa açıklama ve indirme butonu, sağda dört satırlık liste. Adım numaraları aynı hizadadır; bölümde daire, panel ya da kart yoktur. 375 px'te hepsi alt alta gelir ve taşma olmaz.
 - [x] DK6 · Metin kontrastı: sayfadaki `muted` ve `accent` yazıların zeminle kontrastı açık ve koyu temada en az 4.5:1 (ekran örnekleri hariç).
 - [x] DK7 · Metinlerin tamamı `content.ts` içindedir; `primitives.tsx` ve `Faq.tsx` metin içermez.
 - [x] DK8 · landing-page.md'deki KK1–KK11 hâlâ sağlanır.

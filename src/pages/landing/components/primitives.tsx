@@ -48,20 +48,17 @@ export function SectionHeader({ title, intro }: { title: string; intro?: string 
     );
 }
 
-// Spec §5 StepList: one soft panel, numbered circles joined by a line on wide screens.
+// Spec §5 StepList: plain numbered rows divided by lines; no panel, no circles.
 export function StepList({ items }: { items: readonly { title: string; text: string }[] }) {
     return (
-        <ol className={cn('grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8', radius.panel, surface.soft, 'p-6 md:p-8')}>
+        <ol className={cn('border-t', line.border)}>
             {items.map((s, i) => (
-                <li key={s.title} data-step>
-                    <div className="flex items-center gap-3 mb-4">
-                        <span data-step-number className={cn('w-9 h-9 shrink-0 rounded-full flex items-center justify-center', surface.brand, color.onBrand, type.step)}>
-                            {i + 1}
-                        </span>
-                        {i < items.length - 1 && <span aria-hidden="true" className={cn('hidden lg:block h-px flex-1 border-t', line.border)} />}
-                    </div>
-                    <h3 className={cn(type.title, 'mb-1.5')}>{s.title}</h3>
-                    <p className={cn(type.body, color.muted)}>{s.text}</p>
+                <li key={s.title} data-step className={cn('grid grid-cols-[3rem_1fr] md:grid-cols-[4rem_1fr_1.4fr] gap-x-4 md:gap-x-6 gap-y-1 py-5 border-b', line.border)}>
+                    <span data-step-number className={cn(type.step, color.accent, 'row-span-2 md:row-span-1')}>
+                        {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className={cn(type.title, 'md:pt-1')}>{s.title}</h3>
+                    <p className={cn(type.body, color.muted, 'md:pt-0.5')}>{s.text}</p>
                 </li>
             ))}
         </ol>

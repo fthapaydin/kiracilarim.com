@@ -35,7 +35,7 @@ export const type = {
     body: 'text-[15.5px] leading-[1.65]',
     small: 'text-[13.5px] leading-[1.5]',
     label: 'text-[13px] leading-[1.4] font-medium',
-    step: 'text-[15px] leading-none font-medium',
+    step: 'text-[28px] leading-none font-medium tabular-nums',
     brand: 'text-[17px] leading-none font-medium',
 } as const;
 

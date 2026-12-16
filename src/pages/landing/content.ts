@@ -34,7 +34,9 @@ export const hero = {
 } as const;
 
 export const steps = {
-    title: 'Dört adımda başlayın',
+    title: 'Nasıl başlanır',
+    intro: 'İlk kiracınızı eklediğinizde ödeme planı kendiliğinden oluşur. Gerisi kira geldikçe işaretlemekten ibaret.',
+    cta: 'Google Play’den indir',
     items: [
         { title: 'Uygulamayı indirin', text: 'Google Play’den indirip e-posta adresinizle hesap açın.' },
         { title: 'Mülk ve kiracı ekleyin', text: 'Kira tutarı, başlangıç tarihi ve süreyi girin; ödeme planı buna göre oluşur.' },

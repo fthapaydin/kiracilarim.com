@@ -95,8 +95,14 @@ export function Hero() {
 export function Steps() {
     return (
         <Section id="baslarken">
-            <SectionHeader title={c.steps.title} />
-            <StepList items={c.steps.items} />
+            <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16">
+                <div>
+                    <Heading level={2} className="mb-4">{c.steps.title}</Heading>
+                    <Text className="mb-6">{c.steps.intro}</Text>
+                    <Button href={c.links.play}>{c.steps.cta}</Button>
+                </div>
+                <StepList items={c.steps.items} />
+            </div>
         </Section>
     );
 }
