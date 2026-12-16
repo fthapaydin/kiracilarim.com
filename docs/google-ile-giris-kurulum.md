@@ -5,7 +5,7 @@ Kod hazır: Java `POST /api/auth/google`, mobilde "Google ile devam et" (giriş 
 Proje: Firebase / Google Cloud **`kiranet-4c8f4`** ("Kiranet", proje no `1083488430355`), 16 Aralık 2026'da açıldı. Android paket adı `com.fatalsoft.kiratakip`. Eski `google-services.json` dosyasındaki `kira-net` projesi bu hesapta görünmüyordu; ona dokunulmadı.
 
 **WEB_CLIENT_ID** = `1083488430355-v6o7ntua6v4o9bso86hors0bectepfqg.apps.googleusercontent.com`
-(Ekrandan okundu; ilk denemede "invalid_client" hatası çıkarsa Firebase > Authentication > Google > Web SDK configuration alanından kopyalayıp karşılaştırın.)
+(Google Cloud istemci sayfasının adresiyle karşılaştırılıp doğrulandı.)
 
 ### Durum
 
@@ -13,7 +13,8 @@ Proje: Firebase / Google Cloud **`kiranet-4c8f4`** ("Kiranet", proje no `1083488
 - [x] Google sağlayıcısı etkin, herkese görünen ad "Kiranet"
 - [x] Android uygulaması kaydedildi, upload ve debug SHA-1 eklendi
 - [ ] Play uygulama imzalama SHA-1'i (Play Console'dan alınacak)
-- [ ] Web istemcisine JavaScript kaynakları (3. adım)
+- [x] Web istemcisine JavaScript kaynakları: `kira.fatalsoft.com.tr`, `localhost:5173`, `localhost:5189` (3. adım)
+- [x] OAuth izin ekranı "In production", tür "External" (yalnızca temel kapsamlar, doğrulama gerekmez)
 - [ ] Kimliğin üç yere girilmesi (4. adım)
 
 ## 1. Firebase'de Google sağlayıcısını aç
