@@ -21,15 +21,23 @@ export function apiError(err: unknown, fallback: string): string {
     return e?.response?.data?.message || (e?.message && !e.message.startsWith('Request failed') ? e.message : '') || fallback;
 }
 
-function useIsDesktop() {
-    const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+function useMediaMatch(query: string) {
+    const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
     useEffect(() => {
-        const mq = window.matchMedia('(min-width: 768px)');
-        const on = () => setDesktop(mq.matches);
+        const mq = window.matchMedia(query);
+        const on = () => setMatches(mq.matches);
         mq.addEventListener('change', on);
         return () => mq.removeEventListener('change', on);
-    }, []);
-    return desktop;
+    }, [query]);
+    return matches;
+}
+
+function useIsDesktop() {
+    return useMediaMatch('(min-width: 768px)');
+}
+
+function useIsLargeScreen() {
+    return useMediaMatch('(min-width: 1024px)');
 }
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) {
@@ -131,6 +139,7 @@ export function FormDrawer({ open, title, subtitle, formId, submitLabel = 'Kayde
 /** Page actions: in the right column on desktop, in a side drawer opened by a round button on mobile. */
 export function ActionSidebar({ children }: { children: (close: () => void) => React.ReactNode }) {
     const portalTarget = usePortalTarget();
+    const isLarge = useIsLargeScreen();
     const [mobileOpen, setMobileOpen] = useState(false);
     const close = () => setMobileOpen(false);
     const body = (
@@ -173,7 +182,7 @@ export function ActionSidebar({ children }: { children: (close: () => void) => R
                     </>
                 )}
             </AnimatePresence>
-            {portalTarget && window.innerWidth >= 1024 && createPortal(body, portalTarget)}
+            {portalTarget && isLarge && createPortal(body, portalTarget)}
         </>
     );
 }

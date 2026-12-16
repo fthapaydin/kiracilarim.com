@@ -422,7 +422,15 @@ export default function TenantDetailPage() {
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-2">
                 <div>
-                    <h2 className="text-2xl font-medium text-app-surface-onLight dark:text-white tracking-tight">Kiracı Detayı</h2>
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="text-2xl font-medium text-app-surface-onLight dark:text-white tracking-tight">Kiracı Detayı</h2>
+                        {!!tenant?.is_archived && (
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+                                <Archive className="w-3 h-3" />
+                                Arşivlenmiş
+                            </span>
+                        )}
+                    </div>
                     <p className="text-[13px] text-app-light-muted dark:text-white/30 mt-1 font-normal">Kiracı bilgileri, ödemeleri ve dosyaları yönetin</p>
                 </div>
             </div>

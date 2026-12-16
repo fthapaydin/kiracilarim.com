@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Zap } from 'lucide-react';
+import { Archive, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tenant } from '../types';
 import { formatCurrency } from '@/utils/format';
@@ -17,7 +17,8 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
     const propType = getPropertyType(tenant.type);
     const accentColor = isBusiness ? 'text-fuchsia-400' : 'text-sky-400';
     const accentBg = isBusiness ? 'bg-fuchsia-400/10' : 'bg-sky-400/10';
-    const isLocked = !!tenant.locked;
+    const isArchived = tenant.is_archived === true || tenant.is_archived === 1;
+    const isLocked = !!tenant.locked && !isArchived;
 
     const name = tenant.tenant_name;
     const surname = tenant.tenant_surname;
@@ -40,6 +41,7 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
             onClick={() => {
                 if (isLocked) {
                     navigate('/subscription');
+                    return;
                 }
 
                 if (tenant.tenant_id) {
@@ -77,9 +79,17 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                             <h3 className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{name} {surname}</h3>
                             <p className="text-[11px] text-app-light-muted dark:text-white/40 truncate mt-0.5">{address}</p>
                         </div>
-                        <div className={cn("px-2 py-1 rounded-md flex items-center gap-1.5", accentBg)}>
-                            <propType.icon className={cn("w-3 h-3 opacity-70", accentColor)} />
-                            <span className={cn("text-[10px] font-medium uppercase", accentColor)}>{propType.label}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                            {isArchived && (
+                                <div className="px-2 py-1 rounded-md flex items-center gap-1 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                    <Archive className="w-3 h-3 opacity-80" />
+                                    <span className="text-[10px] font-medium uppercase">Arşiv</span>
+                                </div>
+                            )}
+                            <div className={cn("px-2 py-1 rounded-md flex items-center gap-1.5", accentBg)}>
+                                <propType.icon className={cn("w-3 h-3 opacity-70", accentColor)} />
+                                <span className={cn("text-[10px] font-medium uppercase", accentColor)}>{propType.label}</span>
+                            </div>
                         </div>
                     </div>
 

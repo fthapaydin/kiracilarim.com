@@ -4,6 +4,7 @@ import {
     JavaPage,
     JavaTenant,
     ResultDto,
+    pageInfo,
     toWebTenant,
     unwrap,
 } from "../../lib/java-api";
@@ -100,6 +101,25 @@ async function toTenantRequest(data: TenantFormPayload, requireApartment: boolea
     return body;
 }
 
+async function fetchTenantsByArchiveState(isArchived: boolean): Promise<JavaTenant[]> {
+    const size = 200;
+    const items: JavaTenant[] = [];
+    for (let page = 0; page < 50; page++) {
+        const res = unwrap((await apiClient.get<ResultDto<JavaPage<JavaTenant>>>('/v1/tenant', {
+            params: { page, size, isArchived, sort: 'id,desc' },
+        })).data);
+        const batch = res?.content ?? [];
+        for (const t of batch) {
+            items.push({ ...t, isArchived: t.isArchived ?? isArchived });
+        }
+        const info = res ? pageInfo(res) : { number: page, totalPages: 1 };
+        if (batch.length < size || info.number + 1 >= info.totalPages) {
+            break;
+        }
+    }
+    return items;
+}
+
 export const dashboardService = {
     getStats: async (): Promise<StatsResponse> => {
         const r = unwrap((await apiClient.get<ResultDto<JavaReport>>('/v1/user/stats')).data) || {};
@@ -157,12 +177,17 @@ export const dashboardService = {
         };
     },
 
-    /** All tenants of the user, archived ones included. */
+    /** All tenants of the user, both active and archived across all pages. */
     getTenants: async (): Promise<Tenant[]> => {
-        const page = unwrap((await apiClient.get<ResultDto<JavaPage<JavaTenant>>>('/v1/tenant', {
-            params: { page: 0, size: 1000, sort: 'id,desc' },
-        })).data);
-        return (page?.content ?? []).map(toWebTenant);
+        // Java API defaults omitted `isArchived` to active-only, so query both explicitly.
+        const [active, archived] = await Promise.all([
+            fetchTenantsByArchiveState(false),
+            fetchTenantsByArchiveState(true),
+        ]);
+        const byId = new Map<number, JavaTenant>();
+        for (const t of active) byId.set(t.id, t);
+        for (const t of archived) byId.set(t.id, { ...t, isArchived: true });
+        return [...byId.values()].map(toWebTenant);
     },
 
     getTenantDetails: async (id: number | string): Promise<TenantDetail> => {

@@ -125,6 +125,7 @@ export interface JavaTenant {
     surname: string;
     contractDuration: number;
     apartment?: JavaApartment | null;
+    address?: string | null;
     phone?: string | null;
     rentAmount: number;
     depositAmount?: number | null;
@@ -222,7 +223,7 @@ export function apartmentLabel(a?: JavaApartment | null): string {
 }
 
 export function toWebTenant(t: JavaTenant): TenantDetail {
-    const address = t.apartment?.property?.address || apartmentLabel(t.apartment) || null;
+    const address = t.apartment?.property?.address || apartmentLabel(t.apartment) || t.address || null;
     return {
         tenant_id: t.id,
         type: t.type,

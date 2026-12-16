@@ -32,12 +32,16 @@ export const TenantLockOverlay: React.FC = () => {
 
     const maxTenants = plan?.max_tenants || 0;
 
-    const { data: tenants = [], isLoading } = useQuery({
+    const { data: allTenants = [], isLoading } = useQuery({
         queryKey: ['tenants-all'],
         queryFn: async () => {
             return dashboardService.getTenants();
         }
     });
+
+    const tenants = allTenants.filter(
+        (t) => !(t.is_archived === true || t.is_archived === 1)
+    );
 
     const mutation = useMutation({
         mutationFn: (ids: number[]) => dashboardService.manageTenantLock(ids),
