@@ -25,7 +25,8 @@ export const profileSchema = z.object({
 });
 
 export const passwordSchema = z.object({
-    current_password: z.string().min(1, 'Mevcut şifrenizi girin'),
+    // Optional here; required in the settings page when the account has a password.
+    current_password: z.string().optional(),
     password: z.string().min(6, 'Yeni şifre en az 6 karakter olmalıdır'),
     password_confirmation: z.string()
 }).refine((data) => data.password === data.password_confirmation, {

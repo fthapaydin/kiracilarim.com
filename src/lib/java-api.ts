@@ -78,6 +78,8 @@ export interface JavaUser {
     /** Enabled modules: LANDLORD, TENANT, DUES. */
     modules?: string[] | null;
     maxModules?: number | null;
+    /** False for an account created with Google that has no password yet. */
+    hasPassword?: boolean | null;
 }
 
 export interface JavaPayment {
@@ -172,6 +174,7 @@ export function toWebUser(u: JavaUser): User {
         phone: u.phone ?? '',
         user_type: u.userType ?? 'LANDLORD',
         modules: u.modules ?? [u.userType ?? 'LANDLORD'],
+        has_password: u.hasPassword !== false,
         subscription_plan: plan
             ? { id: plan.id, name: plan.name, slug: String(plan.id) }
             : null,

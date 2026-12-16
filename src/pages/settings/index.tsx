@@ -18,7 +18,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/Toast/useToast';
 import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } from '@/types/auth';
 import { cn, formatPhoneNumber } from '@/lib/utils';
-import { updateToken } from '@/features/auth';
+import { setAuthSuccess, updateToken } from '@/features/auth';
 
 type SettingsTab = 'profile' | 'security' | 'notifications' | 'appearance';
 
@@ -111,15 +111,25 @@ export default function SettingsPage() {
         }
     }, [user, profileForm]);
 
+    // An account created with Google has no password of its own: it sets one without the current password.
+    const hasPassword = user?.has_password !== false;
+
     const onPasswordSubmit = async (data: PasswordFormValues) => {
+        if (hasPassword && !data.current_password) {
+            passwordForm.setError('current_password', { message: 'Mevcut şifrenizi girin' });
+            return;
+        }
         try {
             setIsSubmitting(true);
-            const response = await authService.updatePassword(data);
+            const response = await authService.updatePassword(hasPassword ? data : { ...data, current_password: undefined });
             if (response.token) {
                 dispatch(updateToken(response.token));
             }
             passwordForm.reset();
-            showToast('Şifreniz başarıyla değiştirildi.', 'success');
+            if (!hasPassword && user) {
+                dispatch(setAuthSuccess({ user: { ...user, has_password: true }, token: localStorage.getItem('token') || '' }));
+            }
+            showToast(hasPassword ? 'Şifreniz başarıyla değiştirildi.' : 'Şifreniz belirlendi. Artık e-posta ve şifreyle de giriş yapabilirsiniz.', 'success');
         } catch (error: any) {
             const apiError = error.response?.data;
             const message = apiError?.errors?.[0] || apiError?.message || 'Şifre değiştirilemedi.';
@@ -187,8 +197,12 @@ export default function SettingsPage() {
                                     {/* ── Active Security Section ── */}
                                     <section className="space-y-8">
                                         <div>
-                                            <h3 className="text-[18px] font-medium text-[#0F1117] dark:text-white">Şifre Değiştir</h3>
-                                            <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40 mt-1">Hesap güvenliğiniz için şifrenizi buradan güncelleyebilirsiniz.</p>
+                                            <h3 className="text-[18px] font-medium text-[#0F1117] dark:text-white">{hasPassword ? 'Şifre Değiştir' : 'Şifre Belirle'}</h3>
+                                            <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40 mt-1">
+                                                {hasPassword
+                                                    ? 'Hesap güvenliğiniz için şifrenizi buradan güncelleyebilirsiniz.'
+                                                    : 'Hesabınızı Google ile açtınız, henüz şifreniz yok. Şifre belirlerseniz e-posta ve şifreyle de giriş yapabilirsiniz; Google ile giriş çalışmaya devam eder.'}
+                                            </p>
                                         </div>
 
                                         <div className="p-6 rounded-[24px] bg-[#1DA1F2]/[0.05] border border-[#1DA1F2]/10 flex gap-4">
@@ -202,6 +216,7 @@ export default function SettingsPage() {
                                         </div>
 
                                         <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-6">
+                                            {hasPassword && (
                                             <div className="space-y-2">
                                                 <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">Mevcut Şifre</label>
                                                 <input
@@ -214,6 +229,7 @@ export default function SettingsPage() {
                                                     <p className="text-xs text-red-500 ml-1">{passwordForm.formState.errors.current_password.message}</p>
                                                 )}
                                             </div>
+                                            )}
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div className="space-y-2">
@@ -250,7 +266,7 @@ export default function SettingsPage() {
                                                     className="cursor-pointer px-8 py-3.5 bg-app-primary text-white rounded-full shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50"
                                                 >
                                                     {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                                                    Şifreyi Güncelle
+                                                    {hasPassword ? 'Şifreyi Güncelle' : 'Şifreyi Belirle'}
                                                 </button>
                                             </div>
                                         </form>

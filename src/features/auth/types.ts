@@ -10,6 +10,8 @@ export interface User {
     user_type?: string;
     /** Java API: enabled modules; the dues pages need DUES. */
     modules?: string[];
+    /** False for a Google account without a password: setting one needs no current password. */
+    has_password?: boolean;
     subscription_plan?: {
         id: number;
         name: string;
