@@ -5,6 +5,7 @@ import {
     Plus,
     Archive,
     Search as SearchIcon,
+    Building2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { dashboardService } from '@/features/dashboard/service';
@@ -23,6 +24,33 @@ import { TenantCardSkeleton } from './components/TenantCardSkeleton';
 import { usePageTitle } from '@/hooks';
 
 const isTenantArchived = (t: Tenant) => t.is_archived === true || t.is_archived === 1;
+
+const NO_PROPERTY = 'Mülke bağlı olmayan';
+
+interface PropertyGroup {
+    key: string;
+    name: string;
+    tenants: Tenant[];
+}
+
+/** Groups tenants by property, A→Z, with tenants that have no property last. */
+function groupByProperty(list: Tenant[]): PropertyGroup[] {
+    const groups = new Map<string, PropertyGroup>();
+    for (const t of list) {
+        const key = t.property_id != null ? `p${t.property_id}` : 'none';
+        let g = groups.get(key);
+        if (!g) {
+            g = { key, name: t.property_id != null ? (t.property_name || 'Mülk') : NO_PROPERTY, tenants: [] };
+            groups.set(key, g);
+        }
+        g.tenants.push(t);
+    }
+    return [...groups.values()].sort((a, b) => {
+        if (a.key === 'none') return 1;
+        if (b.key === 'none') return -1;
+        return a.name.localeCompare(b.name, 'tr');
+    });
+}
 
 export default function TenantsPage() {
     usePageTitle("Kiracılarım");
@@ -63,16 +91,23 @@ export default function TenantsPage() {
             const surname = (tenant.tenant_surname || '').toLocaleLowerCase('tr');
             const fullName = `${name} ${surname}`.trim();
             const address = (tenant.tenant_address || '').toLocaleLowerCase('tr');
+            const property = (tenant.property_name || '').toLocaleLowerCase('tr');
             return (
                 name.includes(q) ||
                 surname.includes(q) ||
                 fullName.includes(q) ||
-                address.includes(q)
+                address.includes(q) ||
+                property.includes(q)
             );
         });
 
         return { activeCount: active, archivedCount: archived, filteredTenants: filtered };
     }, [tenants, activeTab, searchQuery]);
+
+    const archivedGroups = useMemo(
+        () => (activeTab === 'archived' ? groupByProperty(filteredTenants) : []),
+        [activeTab, filteredTenants]
+    );
 
     const emptyMessage = searchQuery.trim()
         ? `"${searchQuery.trim()}" aramasına uygun kiracı bulunamadı`
@@ -165,7 +200,7 @@ export default function TenantsPage() {
                                 <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-app-light-muted/40 dark:text-white/20 group-focus-within:text-app-primary transition-colors" />
                                 <input
                                     type="search"
-                                    placeholder="Kiracı veya adres ara..."
+                                    placeholder="Kiracı, mülk veya adres ara..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] rounded-full py-2.5 pl-10 pr-4 text-[13px] outline-none focus:border-app-primary/40 transition-all placeholder:text-app-light-muted/40 dark:placeholder:text-white/15 font-normal"
@@ -198,7 +233,30 @@ export default function TenantsPage() {
                 </div>
             )}
 
-            {/* Tenants Grid */}
+            {/* Archived tenants, grouped by property */}
+            {!loading && activeTab === 'archived' && archivedGroups.length > 0 ? (
+                <div className="space-y-8 px-2">
+                    {archivedGroups.map((group) => (
+                        <section key={group.key} className="space-y-3">
+                            <div className="flex items-center gap-2 px-1">
+                                <Building2 className="w-4 h-4 text-app-light-muted dark:text-white/35" />
+                                <h3 className="text-[14px] font-medium text-app-surface-onLight dark:text-white/85 truncate">
+                                    {group.name}
+                                </h3>
+                                <span className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums bg-black/[0.05] dark:bg-white/[0.06] text-app-light-muted dark:text-white/45">
+                                    {group.tenants.length}
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                {group.tenants.map((tenant, i) => (
+                                    <TenantCard key={tenant.tenant_id} tenant={tenant} index={i} />
+                                ))}
+                            </div>
+                        </section>
+                    ))}
+                </div>
+            ) : (
+            /* Tenants Grid */
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-2 relative">
                 {loading ? (
                     [...Array(6)].map((_, i) => <TenantCardSkeleton key={i} />)
@@ -221,6 +279,7 @@ export default function TenantsPage() {
                     </AnimatePresence>
                 )}
             </div>
+            )}
 
             <TenantFormModal
                 isOpen={isAddModalOpen}

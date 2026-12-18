@@ -39,6 +39,9 @@ export interface Tenant {
     files?: TenantFile[];
     /** Java API: the apartment this tenant lives in (property → apartment → tenant). */
     apartment_id?: number | null;
+    /** The property that apartment belongs to; kept on archived tenants too. */
+    property_id?: number | null;
+    property_name?: string | null;
 }
 
 export interface TenantDetail extends Tenant {

@@ -241,5 +241,7 @@ export function toWebTenant(t: JavaTenant): TenantDetail {
         payments: (t.payments ?? []).map(toWebPayment),
         files: (t.files ?? []).map(toWebFile),
         apartment_id: t.apartment?.id ?? null,
+        property_id: t.apartment?.property?.id ?? null,
+        property_name: t.apartment?.property?.name || t.apartment?.property?.address || null,
     };
 }
