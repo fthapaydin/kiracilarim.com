@@ -4,7 +4,7 @@
 export const links = {
     play: 'https://play.google.com/store/apps/details?id=com.fatalsoft.kiratakip&hl=tr',
     email: 'fatalsoft.inc@gmail.com',
-    privacy: 'https://kiracilarim.com/gizlilik-politikasi',
+    privacy: '/gizlilik-politikasi/',
 } as const;
 
 export const brand = { name: 'Kiranet', owner: 'FatalSoft', logo: '/assets/images/app_icon.png' } as const;
