@@ -5,7 +5,7 @@ import { useAppDispatch, usePageTitle } from '@/hooks';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { FileText, ShoppingBag, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, safeHttpsUrl } from '@/lib/utils';
 import { Order } from '@/features/order/types';
 import { setHeaderTitle, resetHeader } from '@/features/ui';
 
@@ -188,7 +188,7 @@ const OrdersPage: React.FC = () => {
 
                         {order.has_receipt && order.receipt_url ? (
                             <a
-                                href={order.receipt_url}
+                                href={safeHttpsUrl(order.receipt_url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 mt-0 text-[12px] font-bold text-app-primary opacity-80 hover:opacity-100 transition-all"

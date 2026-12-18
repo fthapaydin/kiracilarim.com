@@ -53,7 +53,9 @@ const PrivateLayout: React.FC = () => {
         }
     }, [isAuthenticated, user, dispatch]);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        // End the session on the server too, so a copied token stops working at once.
+        try { await authService.logout(); } catch { /* already gone: log out locally anyway */ }
         dispatch(logout());
         navigate('/landing');
     };

@@ -31,7 +31,7 @@ import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Payment, TenantDetail } from './types';
-import { cn } from '@/lib/utils';
+import { cn, safeHttpsUrl } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
@@ -846,7 +846,7 @@ export default function TenantDetailPage() {
 
                                                     <div className="flex items-center gap-2">
                                                         <a
-                                                            href={file.accessible_url}
+                                                            href={safeHttpsUrl(file.accessible_url)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="w-10 h-10 rounded-xl bg-app-light-elevated dark:bg-white/5 flex items-center justify-center text-app-light-muted dark:text-white/40 hover:bg-app-primary hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"

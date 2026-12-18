@@ -34,3 +34,12 @@ export function formatPhoneNumber(value: string) {
 export function cleanPhoneNumber(value: string) {
   return value.replace(/\D/g, '');
 }
+/** The URL if it is https, otherwise undefined: keeps javascript: or data: links from API data out of href. */
+export function safeHttpsUrl(url?: string | null): string | undefined {
+    if (!url) return undefined;
+    try {
+        return new URL(url).protocol === 'https:' ? url : undefined;
+    } catch {
+        return undefined;
+    }
+}
