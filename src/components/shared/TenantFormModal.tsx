@@ -12,6 +12,11 @@ import { Tenant } from '@/types/tenant';
 import { useToast } from '../Toast';
 import { formatNumericInput, parseNumericInput } from '@/utils/format';
 
+// YYYY-MM-DD in the user's local time zone (toISOString is UTC and shows
+// yesterday in Turkey between 00:00 and 03:00).
+const localDateString = (d: Date = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 interface TenantFormModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -125,7 +130,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
     const [rentAmount, setRentAmount] = useState('');
     const [depositAmount, setDepositAmount] = useState('');
     const [contractDuration, setContractDuration] = useState('');
-    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+    const [startDate, setStartDate] = useState(localDateString());
     const [description, setDescription] = useState('');
 
     useEffect(() => {
@@ -139,7 +144,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                 setRentAmount(formatNumericInput(initialData.rent_amount || ''));
                 setDepositAmount(formatNumericInput(initialData.deposit_amount || ''));
                 setContractDuration(String(initialData.contract_duration || ''));
-                setStartDate(initialData.start_date ? new Date(initialData.start_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+                setStartDate(initialData.start_date ? localDateString(new Date(initialData.start_date)) : localDateString());
                 setDescription(initialData.description && initialData.description !== '-' ? initialData.description : '');
             } else {
                 setType(1);
@@ -150,7 +155,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                 setRentAmount('');
                 setDepositAmount('');
                 setContractDuration('');
-                setStartDate(new Date().toISOString().split('T')[0]);
+                setStartDate(localDateString());
                 setDescription('');
             }
         }
@@ -212,7 +217,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
             showToast('Yeni daire için adres giriniz.', 'error');
             return;
         }
-        if (!rentAmount || isNaN(Number(rentAmount))) {
+        if (!rentAmount || !(Number(parseNumericInput(rentAmount)) > 0)) {
             showToast('Geçerli bir kira bedeli giriniz.', 'error');
             return;
         }
