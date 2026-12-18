@@ -1,3 +1,4 @@
+import { AUTH_COOKIE_MODE, COOKIE_MARKER } from '@/lib/auth-mode';
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { SessionReplay } from "@session-replay/browser";
 import { AppConfig, AuthState, User } from "./types";
@@ -26,9 +27,10 @@ const authSlice = createSlice({
             state.loading = false;
             state.isAuthenticated = true;
             state.user = action.payload.user;
-            state.token = action.payload.token;
+            const token = AUTH_COOKIE_MODE ? COOKIE_MARKER : action.payload.token;
+            state.token = token;
             state.error = null;
-            localStorage.setItem('token', action.payload.token);
+            localStorage.setItem('token', token);
         },
         setAuthFailure: (state, action: PayloadAction<string>) => {
             state.loading = false;
@@ -51,6 +53,7 @@ const authSlice = createSlice({
             state.user = action.payload;
         },
         updateToken: (state, action: PayloadAction<string>) => {
+            if (AUTH_COOKIE_MODE || !action.payload) return;
             state.token = action.payload;
             localStorage.setItem('token', action.payload);
         }
