@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { SessionReplay } from '@session-replay/browser';
 
 // Java API (kira-takip-java-api). Every endpoint lives under /api.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.kira.fatalsoft.com.tr/api';
@@ -41,6 +42,7 @@ apiClient.interceptors.response.use(
     async (error) => {
         if (isSessionError(error.response?.status, error.response?.data)) {
             localStorage.removeItem('token');
+            SessionReplay.reset();
             if (window.location.pathname !== '/login' && window.location.pathname !== '/landing') {
                 window.location.href = '/landing';
             }
