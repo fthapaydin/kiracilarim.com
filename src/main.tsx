@@ -10,6 +10,7 @@ import { queryClient } from './lib/queryClient';
 
 import { ThemeProvider } from './components/ThemeProvider';
 import { ToastContainer } from './components/Toast';
+import { SessionReplay } from "@session-replay/browser"
 
 // After a new deploy the old chunk files are gone; a tab still holding the old
 // index.html then fails to load a lazy page. Reload once to get the new files.
@@ -21,6 +22,11 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+SessionReplay.init({
+  projectKey: "pk_FZilCU5SFfeCSgvJZpKUWo7H",
+  endpoint: "https://replay-collector.cloudkit.com.tr",
+})
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 

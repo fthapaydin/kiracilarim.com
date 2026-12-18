@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { SessionReplay } from "@session-replay/browser";
 import { AppConfig, AuthState, User } from "./types";
 
 const initialState: AuthState = {
@@ -44,6 +45,7 @@ const authSlice = createSlice({
             state.loading = false;
             state.error = null;
             localStorage.removeItem('token');
+            SessionReplay.reset();
         },
         updateUser: (state, action: PayloadAction<User>) => {
             state.user = action.payload;
