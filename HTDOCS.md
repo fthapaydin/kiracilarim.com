@@ -29,6 +29,7 @@ Betik, `index.html`, `.htaccess` ve `assets/` dosyalarının olduğunu ve kaynak
 - `mod_headers` önerilir: güvenlik başlıkları (CSP Report-Only, HSTS, X-Frame-Options vb.) ve önbellek ayarları.
 - `mod_deflate` isteğe bağlı: sıkıştırma.
 - HTTPS zorunlu. Let's Encrypt / AutoSSL açık olmalı. HSTS `includeSubDomains` içerdiği için alan adının tüm alt alan adları HTTPS sunmalı; sunmuyorsa `.htaccess`'teki bu ifade kaldırılmalı.
+- `.htaccess` http isteklerini https'e yönlendirir (301). Sitede SSL yoksa ya da düz http ile denenecekse `.htaccess`'in başındaki HTTP -> HTTPS bloğu yorum satırı yapılmalı; yoksa tarayıcı https adresine gider ve sayfa açılmaz.
 - Uygulama alan adının **kökünde** çalışacak şekilde derlenir. Alt klasöre (ör. `/panel/`) kurulacaksa `vite build --base=/panel/` ve `.htaccess`'teki `RewriteBase` buna göre değiştirilmeli.
 
 ## 4. Yeni alan adında yapılması gerekenler
