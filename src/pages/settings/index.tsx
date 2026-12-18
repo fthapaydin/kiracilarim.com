@@ -5,10 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     User,
-    Lock,
     Palette,
     ShieldCheck,
-    Camera,
     Check,
     Loader2
 } from 'lucide-react';
@@ -20,7 +18,7 @@ import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } 
 import { cn, formatPhoneNumber } from '@/lib/utils';
 import { setAuthSuccess, updateToken } from '@/features/auth';
 
-type SettingsTab = 'profile' | 'security' | 'notifications' | 'appearance';
+type SettingsTab = 'profile' | 'security' | 'appearance';
 
 // ─── Settings Sidebar Component ───────────────────────────────────────────────
 function SettingsSidebar({ activeTab, onTabChange }: {
@@ -29,7 +27,6 @@ function SettingsSidebar({ activeTab, onTabChange }: {
 }) {
     const tabs = [
         { id: 'profile', label: 'Hesap Bilgileri', icon: User },
-        { id: 'notifications', label: 'Bildirimler', icon: Lock, isTodo: true },
         { id: 'appearance', label: 'Görünüm', icon: Palette },
     ];
 
@@ -52,13 +49,12 @@ function SettingsSidebar({ activeTab, onTabChange }: {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => !tab.isTodo && onTabChange(tab.id as SettingsTab)}
+                                onClick={() => onTabChange(tab.id as SettingsTab)}
                                 className={cn(
                                     "cursor-pointer w-full flex items-center gap-3 px-5 py-3 rounded-full transition-all group",
                                     isActive
                                         ? "bg-app-primary text-white shadow-lg shadow-app-primary/20"
-                                        : "text-app-surface-onLight/60 dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]",
-                                    tab.isTodo && "opacity-60 cursor-not-allowed"
+                                        : "text-app-surface-onLight/60 dark:text-white/40 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
                                 )}
                             >
                                 <Icon className={cn("w-[18px] h-[18px] flex-shrink-0 transition-all", isActive ? "text-white" : "text-app-light-muted dark:text-white/30 group-hover:text-app-surface-onLight dark:group-hover:text-white")} />
@@ -160,9 +156,6 @@ export default function SettingsPage() {
                                             <div className="relative">
                                                 <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-app-primary to-app-primary-muted flex items-center justify-center text-[28px] font-medium text-white shadow-xl ring-4 ring-white dark:ring-[#0F1117]">
                                                     {user?.name?.[0]}{user?.surname?.[0]}
-                                                </div>
-                                                <div className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-black/10 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-white/40">
-                                                    <Camera className="w-4 h-4" />
                                                 </div>
                                             </div>
                                             <div>
@@ -267,52 +260,6 @@ export default function SettingsPage() {
                                             </div>
                                         </form>
                                     </section>
-                                </div>
-                            )}
-
-                            {activeTab === 'notifications' && (
-                                <div className="space-y-6">
-                                    <div className="p-8 rounded-[32px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04]">
-                                        <h4 className="text-[17px] font-medium mb-6 text-[#0F1117] dark:text-white">E-posta Bildirimleri</h4>
-                                        <div className="space-y-6">
-                                            {[
-                                                { title: 'Kira Hatırlatmaları', desc: 'Kiracılarınıza gönderilen kira hatırlatmaları hakkında bilgi alın.', enabled: true },
-                                                { title: 'Sözleşme Bitişleri', desc: 'Yaklaşan sözleşme bitiş tarihleri için bildirim alın.', enabled: true },
-                                                { title: 'Destek Talepleri', desc: 'Destek taleplerinize verilen yanıtlar için bildirim alın.', enabled: true },
-                                            ].map((item, idx) => (
-                                                <div key={idx} className="flex items-center justify-between">
-                                                    <div className="flex-1 pr-8">
-                                                        <p className="text-[15px] font-medium text-[#0F1117] dark:text-white">{item.title}</p>
-                                                        <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40 mt-1">{item.desc}</p>
-                                                    </div>
-                                                    <div className={cn(
-                                                        "w-11 h-6 rounded-full relative cursor-pointer transition-colors duration-200",
-                                                        item.enabled ? "bg-app-primary" : "bg-black/[0.1] dark:bg-white/[0.1]"
-                                                    )}>
-                                                        <div className={cn(
-                                                            "absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-200",
-                                                            item.enabled ? "right-1" : "left-1"
-                                                        )} />
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div className="p-8 rounded-[32px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04]">
-                                        <h4 className="text-[17px] font-medium mb-6 text-[#0F1117] dark:text-white">Push Bildirimleri</h4>
-                                        <div className="space-y-6">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex-1 pr-8">
-                                                    <p className="text-[15px] font-medium text-[#0F1117] dark:text-white">Mobil Bildirimler</p>
-                                                    <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40 mt-1">Uygulama içi önemli güncellemeleri anlık olarak alın.</p>
-                                                </div>
-                                                <div className="w-11 h-6 rounded-full bg-black/[0.1] dark:bg-white/[0.1] relative cursor-pointer">
-                                                    <div className="absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-sm" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
                             )}
 

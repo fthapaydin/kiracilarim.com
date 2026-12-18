@@ -396,7 +396,13 @@ export default function SubscriptionPage() {
     const yearlyPlans = plans.filter(p =>
         p.duration_unit === 'year' || (!p.duration_unit && parseFloat(String(p.price)) >= 100)
     );
-    const displayedPlans = billingCycle === 'month' ? monthlyPlans : yearlyPlans;
+    // Only yearly plans are sold today: show the toggle only when both kinds exist,
+    // and never land on an empty list.
+    const showToggle = monthlyPlans.length > 0 && yearlyPlans.length > 0;
+    const effectiveCycle: 'month' | 'year' = showToggle
+        ? billingCycle
+        : (yearlyPlans.length > 0 ? 'year' : 'month');
+    const displayedPlans = effectiveCycle === 'month' ? monthlyPlans : yearlyPlans;
 
     return (
         <>
@@ -410,7 +416,7 @@ export default function SubscriptionPage() {
                         </div>
                         <h2 className="text-[17px] font-medium text-app-surface-onLight dark:text-white">Planlar</h2>
                     </div>
-                    <BillingToggle value={billingCycle} onChange={setBillingCycle} />
+                    {showToggle && <BillingToggle value={billingCycle} onChange={setBillingCycle} />}
                 </div>
 
                 {/* Plan Columns */}
@@ -426,7 +432,7 @@ export default function SubscriptionPage() {
                     </div>
                 ) : (
                     <motion.div
-                        key={billingCycle}
+                        key={effectiveCycle}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}

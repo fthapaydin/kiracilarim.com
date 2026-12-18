@@ -8,6 +8,7 @@ interface NavItem {
     name: string;
     path: string;
     icon: LucideIcon;
+    badge?: string;
 }
 
 interface MobileMenuProps {
@@ -81,6 +82,9 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                                     >
                                         <item.icon className={cn("w-5 h-5", isActive ? "text-white" : "opacity-70")} />
                                         <span className="font-medium text-[15px]">{item.name}</span>
+                                        {item.badge && (
+                                            <span className="ml-auto px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold">{item.badge}</span>
+                                        )}
                                     </Link>
                                 );
                             })}

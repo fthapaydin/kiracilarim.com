@@ -35,6 +35,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
             [PATHS.PROPERTIES]: "Mülklerim",
             [PATHS.EXPENSES]: "Gelir ve giderler",
             [PATHS.DUES]: "Aidatlar",
+            [PATHS.TENANT_MODE]: "Kiracı modu",
             [PATHS.SUBSCRIPTION]: "Abonelik",
             [PATHS.REPORTS]: "Raporlar",
             [PATHS.SETTINGS]: "Ayarlar",

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText, KeyRound } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, setAuthSuccess, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -68,8 +68,9 @@ const PrivateLayout: React.FC = () => {
         { name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
         { name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
         { name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
-        // Spec: docs/specs/panel-mulk-gider-aidat.md §3 — only with the DUES module.
-        ...(user?.modules?.includes('DUES') ? [{ name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText }] : []),
+        // Always listed: without the DUES module the page explains how to turn it on.
+        { name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText, badge: user?.modules?.includes('DUES') ? undefined : "Kapalı" },
+        { name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound, badge: "Yakında" },
         { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
         { name: "Siparişlerim", path: PATHS.ORDERS, icon: ShoppingBag },
         { name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },

@@ -10,6 +10,7 @@ const TenantDetailPage = lazy(() => import("@/pages/tenant-detail"));
 const PropertiesPage = lazy(() => import("@/pages/properties"));
 const ExpensesPage = lazy(() => import("@/pages/expenses"));
 const DuesPage = lazy(() => import("@/pages/dues"));
+const TenantModePage = lazy(() => import("@/pages/tenant-mode"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password"));
@@ -62,6 +63,10 @@ export const router = createBrowserRouter([
                     {
                         path: PATHS.DUES,
                         element: <DuesPage />
+                    },
+                    {
+                        path: PATHS.TENANT_MODE,
+                        element: <TenantModePage />
                     },
                     {
                         path: PATHS.SUBSCRIPTION,

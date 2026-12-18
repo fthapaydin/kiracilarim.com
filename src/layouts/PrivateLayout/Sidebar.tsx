@@ -10,6 +10,7 @@ interface NavItem {
     name: string;
     path: string;
     icon: LucideIcon;
+    badge?: string;
 }
 
 interface SidebarProps {
@@ -114,6 +115,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                                         : "font-normal"
                                 )}>
                                     {item.name}
+                                    {item.badge && (
+                                        <span className="ml-2 align-middle px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold">{item.badge}</span>
+                                    )}
                                 </span>
                             )}
                         </Link>

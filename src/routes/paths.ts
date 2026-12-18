@@ -10,6 +10,7 @@ export const PATHS = {
     PROPERTIES: "/properties",
     EXPENSES: "/expenses",
     DUES: "/dues",
+    TENANT_MODE: "/tenant-mode",
     REPORTS: "/reports",
     SUBSCRIPTION: "/subscription",
     CHECKOUT: "/checkout",

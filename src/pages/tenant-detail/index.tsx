@@ -133,8 +133,12 @@ export default function TenantDetailPage() {
     });
 
     const bulkUpdateMutation = useMutation({
-        mutationFn: ({ ids, isPaid, paidAmount }: { ids: number[], isPaid: boolean, paidAmount?: number }) =>
-            dashboardService.bulkUpdatePayments(ids, isPaid, paidAmount),
+        // One request per amount: each installment is marked paid with its own amount.
+        mutationFn: async (groups: { ids: number[], isPaid: boolean, paidAmount?: number }[]) => {
+            for (const g of groups) {
+                await dashboardService.bulkUpdatePayments(g.ids, g.isPaid, g.paidAmount);
+            }
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tenant', id] });
             queryClient.invalidateQueries({ queryKey: ['stats'] });
@@ -163,10 +167,16 @@ export default function TenantDetailPage() {
 
     const handleBulkConfirm = () => {
         if (selectedIds.size === 0) return;
-        const firstId = Array.from(selectedIds)[0];
-        const firstPayment = tenant?.payments.find(p => p.payment_id === firstId);
-        const paidAmount = firstPayment ? Number(firstPayment.amount) : undefined;
-        bulkUpdateMutation.mutate({ ids: Array.from(selectedIds), isPaid: true, paidAmount });
+        const byAmount = new Map<string, { ids: number[], isPaid: boolean, paidAmount?: number }>();
+        for (const paymentId of selectedIds) {
+            const payment = tenant?.payments.find(p => p.payment_id === paymentId);
+            const amount = payment ? Number(payment.amount) : undefined;
+            const key = amount === undefined || Number.isNaN(amount) ? 'none' : String(amount);
+            const group = byAmount.get(key) ?? { ids: [], isPaid: true, paidAmount: key === 'none' ? undefined : amount };
+            group.ids.push(paymentId);
+            byAmount.set(key, group);
+        }
+        bulkUpdateMutation.mutate(Array.from(byAmount.values()));
     };
 
     const handleBulkUpdateClick = () => {
