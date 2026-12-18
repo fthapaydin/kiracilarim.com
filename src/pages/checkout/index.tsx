@@ -1,5 +1,5 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Banknote, Copy, UploadCloud, FileText, Check, X, Loader2 } from 'lucide-react';
@@ -23,7 +23,6 @@ export default function CheckoutPage() {
     const [notes, setNotes] = useState('');
     const [copiedIban, setCopiedIban] = useState(false);
     const [copiedName, setCopiedName] = useState(false);
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { data: paymentInfo, isLoading: isPaymentInfoLoading, error: paymentInfoError } = useQuery({
@@ -58,9 +57,6 @@ export default function CheckoutPage() {
         dispatch(setHeaderLoading(isPaymentInfoLoading || createOrderMutation.isPending));
     }, [isPaymentInfoLoading, createOrderMutation.isPending, dispatch]);
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     // Redirect back if accessed directly without a plan
     if (!plan) {
@@ -239,14 +235,13 @@ export default function CheckoutPage() {
             </form>
 
             {/* Right Sidebar via Portal */}
-            {portalTarget && createPortal(
+            <ResponsiveSidebar mode="inline">
                 <CheckoutSidebar
                     plan={plan}
                     isPending={createOrderMutation.isPending}
                     hasFile={!!file}
-                />,
-                portalTarget
-            )}
+                />
+            </ResponsiveSidebar>
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import { differenceInDays } from 'date-fns';
 import {
     Calendar,
@@ -13,7 +14,6 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { subscriptionService } from '@/features/subscription/service';
 import { motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
 import { resetHeader, setHeaderLoading, setHeaderTitle } from '@/features/ui';
 import { AppPurchaseModal } from './components/AppPurchaseModal';
 
@@ -372,7 +372,6 @@ export default function SubscriptionPage() {
     const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');
     // Plans are bought in the mobile app (Google Play); see AppPurchaseModal.
     const [planToBuy, setPlanToBuy] = useState<SubscriptionPlan | null>(null);
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const { data: currentSub, isLoading: isLoadingCurrent } = useQuery({
         queryKey: ['subscription', 'current'],
@@ -390,9 +389,6 @@ export default function SubscriptionPage() {
         return () => { dispatch(resetHeader()); };
     }, [isLoadingCurrent, isLoadingPlans, dispatch]);
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     const monthlyPlans = plans.filter(p =>
         p.duration_unit === 'month' || (!p.duration_unit && parseFloat(String(p.price)) < 100)
@@ -452,12 +448,11 @@ export default function SubscriptionPage() {
             <AppPurchaseModal plan={planToBuy} onClose={() => setPlanToBuy(null)} />
 
             {/* ── Right Sidebar via Portal ── */}
-            {portalTarget && createPortal(
-                isLoadingCurrent
+            <ResponsiveSidebar mode="inline">
+                {isLoadingCurrent
                     ? <SidebarSkeleton />
-                    : <SubscriptionSidebar sub={currentSub} />,
-                portalTarget
-            )}
+                    : <SubscriptionSidebar sub={currentSub} />}
+            </ResponsiveSidebar>
         </>
     );
 }

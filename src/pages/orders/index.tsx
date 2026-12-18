@@ -7,7 +7,7 @@ import { tr } from 'date-fns/locale';
 import { FileText, ShoppingBag, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Order } from '@/features/order/types';
-import { setHeaderTitle } from '@/features/ui';
+import { setHeaderTitle, resetHeader } from '@/features/ui';
 
 const StatusBadge = ({ color, label }: { color: string; label: string }) => {
     let colors = '';
@@ -80,6 +80,7 @@ const OrdersPage: React.FC = () => {
 
     useEffect(() => {
         dispatch(setHeaderTitle('Siparişlerim'));
+        return () => { dispatch(resetHeader()); };
     }, [dispatch]);
 
     const { data: response, isLoading, error } = useQuery({

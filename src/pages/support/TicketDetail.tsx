@@ -1,3 +1,4 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -71,7 +72,6 @@ const StatusBadge = ({ status }: { status: string }) => {
     );
 };
 
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const MessageSkeleton = () => (
@@ -101,7 +101,6 @@ const TicketDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const dispatch = useAppDispatch();
     const queryClient = useQueryClient();
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
     const [message, setMessage] = useState('');
     const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -140,9 +139,6 @@ const TicketDetailPage: React.FC = () => {
         return () => { dispatch(resetHeader()); };
     }, [isLoading, dispatch, ticket]);
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     useEffect(() => {
         if (scrollRef.current) {
@@ -154,7 +150,7 @@ const TicketDetailPage: React.FC = () => {
     if (isLoading) return (
         <div className="w-full flex flex-col h-[calc(100vh-100px)]">
             <MessageSkeleton />
-            {portalTarget && createPortal(
+            <ResponsiveSidebar mode="desktop">
                 <aside className={cn(
                     "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
                     "bg-white dark:bg-[#0F1117]",
@@ -175,9 +171,8 @@ const TicketDetailPage: React.FC = () => {
                             <div className="h-[46px] w-full rounded-full bg-black/5 dark:bg-white/5" />
                         </div>
                     </div>
-                </aside>,
-                portalTarget
-            )}
+                </aside>
+            </ResponsiveSidebar>
         </div>
     );
 
@@ -317,7 +312,7 @@ const TicketDetailPage: React.FC = () => {
             </div>
 
             {/* Right Sidebar Portal */}
-            {portalTarget && createPortal(
+            <ResponsiveSidebar mode="inline">
                 <aside className={cn(
                     "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col transition-all duration-500",
                     "bg-white dark:bg-[#0F1117]",
@@ -397,9 +392,8 @@ const TicketDetailPage: React.FC = () => {
                             </p>
                         </div>
                     </div>
-                </aside>,
-                portalTarget
-            )}
+                </aside>
+            </ResponsiveSidebar>
         </div>
     );
 };

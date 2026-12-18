@@ -24,6 +24,9 @@ export type RootReducerState = ReturnType<typeof reducers>;
 const persistConfig: PersistConfig<RootReducerState> = {
     key: 'root',
     storage: storage,
+    // Header title, toasts: per page view only. Persisting them left an old
+    // page's title (e.g. "Abonelik") in the header after a reload.
+    blacklist: ['ui'],
     transforms: [encryptor]
 };
 

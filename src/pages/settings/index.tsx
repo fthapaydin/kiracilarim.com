@@ -1,5 +1,5 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -80,7 +80,6 @@ export default function SettingsPage() {
     const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const profileForm = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
@@ -96,9 +95,6 @@ export default function SettingsPage() {
         resolver: zodResolver(passwordSchema),
     });
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     useEffect(() => {
         if (user) {
@@ -371,10 +367,9 @@ export default function SettingsPage() {
             </div>
 
             {/* ── Right Sidebar via Portal ── */}
-            {portalTarget && createPortal(
-                <SettingsSidebar activeTab={activeTab} onTabChange={setActiveTab} />,
-                portalTarget
-            )}
+            <ResponsiveSidebar label="Ayarlar menüsü">
+                <SettingsSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+            </ResponsiveSidebar>
         </div>
     );
 }

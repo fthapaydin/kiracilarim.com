@@ -526,6 +526,34 @@ export default function TenantDetailPage() {
                 )}
             </div>
 
+            {/* Phones/tablets: the tabs live in the drawer there, so show them here too. */}
+            <div role="tablist" aria-label="Kiracı bölümleri" className="lg:hidden flex p-1 gap-1 bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] rounded-full">
+                {tabs.map(tab => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={cn(
+                                "cursor-pointer flex-1 min-w-0 px-2 py-2 rounded-full text-[13px] font-medium transition-all flex items-center justify-center gap-1.5",
+                                isActive
+                                    ? "bg-white dark:bg-white/10 text-app-surface-onLight dark:text-white shadow-sm"
+                                    : "text-app-light-muted dark:text-white/45"
+                            )}
+                        >
+                            <tab.icon className="hidden min-[400px]:block w-3.5 h-3.5 flex-shrink-0" />
+                            <span className="truncate">{tab.label}</span>
+                            {tab.count !== undefined && (
+                                <span className="text-[10px] font-medium bg-red-500 text-white px-1.5 rounded-full">{tab.count}</span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
             {/* Tab Content */}
             {loading || !tenant ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

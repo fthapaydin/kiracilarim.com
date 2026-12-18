@@ -142,7 +142,7 @@ export default function PropertiesPage() {
                 )}
             </ActionSidebar>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 px-2">
                 {loading ? [0, 1, 2].map(i => <StatCardSkeleton key={i} />) : (
                     <>
                         <StatCard label="Mülk / Bina" value={properties.length} icon={Building2} color="text-app-primary" bg="bg-app-primary/10" />

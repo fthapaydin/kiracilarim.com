@@ -1,3 +1,4 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +21,6 @@ import { cn } from '@/lib/utils';
 import { Ticket } from '@/features/support/types';
 import { PATHS } from '@/routes/paths';
 import CreateTicketDrawer from './CreateTicketDrawer';
-import { createPortal } from 'react-dom';
 
 const CATEGORY_MAP: Record<string, string> = {
     technical: 'Teknik Destek',
@@ -100,7 +100,6 @@ const SupportPage: React.FC = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
     const [isCreateOpen, setIsCreateOpen] = useState(false);
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
     const { data, isLoading } = useQuery({
         queryKey: ['tickets'],
@@ -113,9 +112,6 @@ const SupportPage: React.FC = () => {
         return () => { dispatch(resetHeader()); };
     }, [isLoading, dispatch]);
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     const tickets = data?.payload || [];
     const filteredTickets = tickets.filter((t: Ticket) =>
@@ -225,7 +221,7 @@ const SupportPage: React.FC = () => {
                 </div>
             </div>
 
-            {portalTarget && createPortal(
+            <ResponsiveSidebar>
                 <aside className={cn(
                     "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
                     "bg-white dark:bg-[#0F1117]",
@@ -306,9 +302,8 @@ const SupportPage: React.FC = () => {
                             </div>
                         </div>
                     </div>
-                </aside>,
-                portalTarget
-            )}
+                </aside>
+            </ResponsiveSidebar>
         </>
     );
 };

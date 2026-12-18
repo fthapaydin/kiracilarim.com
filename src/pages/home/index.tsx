@@ -57,7 +57,7 @@ export default function HomePage() {
     return (
         <div className="space-y-8 pb-10">
             {/* Quick Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
                 {loading ? (
                     <>
                         <StatCardSkeleton />

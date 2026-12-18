@@ -305,3 +305,75 @@ export function RowMenu({ items }: { items: { label: string; onClick: () => void
         </div>
     );
 }
+
+/**
+ * A page's right column. On large screens it goes into the layout's right
+ * sidebar; below 1024px that sidebar is hidden, so the same content is shown
+ * either in place (`inline`) or in a drawer opened by a round button (`drawer`).
+ * Without this, buttons that live only in the sidebar (Siparişi Tamamla,
+ * Yeni Talep) cannot be reached on a phone or tablet.
+ */
+export function ResponsiveSidebar({ children, mode = 'drawer', icon: Icon = Filter, label = 'İşlemler' }: {
+    children: React.ReactNode;
+    /** `desktop`: large screens only (e.g. a loading skeleton). */
+    mode?: 'drawer' | 'inline' | 'desktop';
+    icon?: React.ElementType;
+    label?: string;
+}) {
+    const isLarge = useIsLargeScreen();
+    const [target, setTarget] = useState<Element | null>(null);
+    const [open, setOpen] = useState(false);
+    useEffect(() => { setTarget(document.getElementById('right-sidebar-portal')); }, []);
+
+    if (isLarge) return target ? createPortal(children, target) : null;
+    if (mode === 'desktop') return null;
+
+    // The sidebar bodies are sized for the desktop column (fixed width, left border, full height).
+    const fit = '[&>aside]:w-full [&>aside]:h-auto [&>aside]:border-l-0 [&>aside]:overflow-visible';
+
+    if (mode === 'inline') {
+        return <div className={cn(fit, cardBase, 'overflow-hidden [&>aside]:bg-transparent [&>aside]:pb-6')}>{children}</div>;
+    }
+
+    return (
+        <>
+            <div className="fixed bottom-10 right-6 z-[60]">
+                <button
+                    onClick={() => setOpen(true)} aria-label={label}
+                    className="cursor-pointer w-14 h-14 rounded-full bg-app-primary text-white shadow-lg flex items-center justify-center border border-white/10"
+                >
+                    <Icon className="w-6 h-6" />
+                </button>
+            </div>
+            <AnimatePresence>
+                {open && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}
+                            className="fixed m-0 inset-0 bg-[#0F1117]/60 backdrop-blur-sm z-[110]"
+                        />
+                        <motion.div
+                            role="dialog" aria-modal="true" aria-label={label}
+                            initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                            className="fixed m-0 inset-y-0 right-0 w-[300px] max-w-[85vw] bg-white dark:bg-[#0F1117] z-[200] flex flex-col shadow-2xl"
+                        >
+                            <div className="flex justify-end p-4">
+                                <button onClick={() => setOpen(false)} aria-label="Kapat" className="cursor-pointer p-2 rounded-full bg-black/5 dark:bg-white/5 text-app-light-muted">
+                                    <ChevronRight className="w-5 h-5" />
+                                </button>
+                            </div>
+                            {/* A tapped action or tab closes the drawer, as on the other pages. */}
+                            <div
+                                className={cn('flex-1 overflow-y-auto', fit)}
+                                onClick={(e) => { if ((e.target as HTMLElement).closest('button:not(:disabled)')) setOpen(false); }}
+                            >
+                                {children}
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
+        </>
+    );
+}

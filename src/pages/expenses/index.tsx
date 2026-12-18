@@ -147,7 +147,7 @@ export default function ExpensesPage() {
                 )}
             </ActionSidebar>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 px-2">
                 {loading ? [0, 1, 2].map(i => <StatCardSkeleton key={i} />) : (
                     <>
                         <StatCard label="Tahsilat" value={formatCurrency(income)} icon={TrendingUp} color="text-emerald-500" bg="bg-emerald-500/10" />

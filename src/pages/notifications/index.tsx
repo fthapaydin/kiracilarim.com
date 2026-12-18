@@ -1,3 +1,4 @@
+import { ResponsiveSidebar } from '@/components/shared/PanelKit';
 import { useState, useEffect } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationService } from '@/features/notifications/service';
@@ -20,7 +21,6 @@ import { parseISO, formatDistanceToNow } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
 import { useInView } from 'react-intersection-observer';
 import { usePageTitle } from '@/hooks';
 
@@ -39,12 +39,8 @@ export default function NotificationsPage() {
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState<string>('all');
-    const [portalTarget, setPortalTarget] = useState<Element | null>(null);
     const { ref: loadMoreRef, inView } = useInView();
 
-    useEffect(() => {
-        setPortalTarget(document.getElementById('right-sidebar-portal'));
-    }, []);
 
     const {
         data,
@@ -221,7 +217,7 @@ export default function NotificationsPage() {
             </div>
 
             {/* Right Sidebar via Portal */}
-            {portalTarget && createPortal(
+            <ResponsiveSidebar label="Filtreler">
                 <aside className={cn(
                     "w-[300px] flex-shrink-0 h-full overflow-y-auto flex flex-col",
                     "bg-white dark:bg-[#0F1117]",
@@ -350,9 +346,8 @@ export default function NotificationsPage() {
                             })}
                         </div>
                     </div>
-                </aside>,
-                portalTarget
-            )}
+                </aside>
+            </ResponsiveSidebar>
         </div>
     );
 }
