@@ -29,6 +29,7 @@ FROM nginx:alpine
 
 # Nginx SPA yapılandırmasını kopyala
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Build çıktılarını Nginx web kök dizinine kopyala
 COPY --from=builder /app/dist /usr/share/nginx/html

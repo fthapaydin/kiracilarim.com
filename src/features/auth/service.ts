@@ -100,6 +100,8 @@ export const authService = {
     /** Resets the password, then signs in with it (the page expects { user, token }). */
     resetPassword: async (data: ResetPasswordData): Promise<LoginResponse> => {
         const response = await apiClient.post<ResultDto<void>>('/auth/reset-password', {
+            // The API checks the code against this account only (brute-force protection).
+            email: data.email,
             verificationCode: data.verification_code,
             password: data.password,
             passwordConfirmation: data.password_confirmation,
