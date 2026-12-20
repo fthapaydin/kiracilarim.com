@@ -156,7 +156,7 @@ export default function RegisterPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(result.user.email || data.email);
+            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { message?: string } } };
@@ -343,7 +343,7 @@ export default function RegisterPage() {
                         text="signup_with"
                         onSession={(result) => {
                             dispatch(setAuthSuccess(result));
-                            SessionReplay.identify(result.user.email);
+                            SessionReplay.identify(`${result.user.id}`);
                             navigate('/');
                         }}
                         onError={(message) => dispatch(setAuthFailure(message))}

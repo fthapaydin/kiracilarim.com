@@ -25,7 +25,6 @@ window.addEventListener('vite:preloadError', (event) => {
 
 SessionReplay.init({
   projectKey: "pk_FZilCU5SFfeCSgvJZpKUWo7H",
-  endpoint: "https://replay-collector.cloudkit.com.tr",
   // Privacy: recordings must not carry tenants' personal data or credentials.
   // Every input is masked, all text inside the panel's <main> (tenant names,
   // phones, amounts, addresses) is masked, and elements marked data-private

@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(result.user.email || userEmail);
+            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { errors?: string[], message?: string } } };
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
 
                 {/* Theme Toggle (Top Right) */}
                 <div className="absolute top-8 right-8 z-50">
-                    <button 
+                    <button
                         onClick={toggleTheme}
                         className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
                     >
