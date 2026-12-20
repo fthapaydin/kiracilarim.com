@@ -34,20 +34,7 @@ SessionReplay.init({
   maskTextSelector: "main, [data-mask]",
   blockSelector: "[data-private]",
   devtools: {
-    bodies: false,
-    headers: [],
-    queryAllowlist: [],
     redactKeys: ["password", "token", "accessToken", "refreshToken", "idToken", "code", "email", "phone", "tc", "iban"],
-  },
-  network: {
-    // Keep only method, path and timing; drop query strings and payloads.
-    beforeRecord: (entry) => ({
-      url: entry.url.split("?")[0],
-      reqHeaders: null,
-      resHeaders: null,
-      reqBody: null,
-      resBody: null,
-    }),
   },
 })
 
