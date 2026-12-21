@@ -2,6 +2,8 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { persistStore, persistReducer, PersistConfig } from 'redux-persist';
 import { encryptTransform } from 'redux-persist-transform-encrypt';
 import storage from 'redux-persist/lib/storage/session';
+import { SessionReplay } from "@session-replay/browser";
+import { queryClient } from "../lib/queryClient";
 import app from "../features/app";
 import auth from "../features/auth";
 import ui from "../features/ui";
@@ -39,6 +41,21 @@ export const store = configureStore({
             serializableCheck: false
         }),
     devTools: import.meta.env.DEV
+});
+
+// Only a signed-in → signed-out transition ends a replay. A late response from
+// an earlier login must never invalidate the current one (even in cookie mode).
+let signedIn = store.getState().auth.isAuthenticated;
+export let authGeneration = 0;
+store.subscribe(() => {
+    const next = store.getState().auth.isAuthenticated;
+    if (next === signedIn) return;
+    signedIn = next;
+    authGeneration++;
+    if (!next) {
+        queryClient.clear();
+        SessionReplay.reset();
+    }
 });
 
 export const persistor = persistStore(store);
