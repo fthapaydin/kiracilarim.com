@@ -429,6 +429,7 @@ export default function RegisterPage() {
                         </div>
 
                         <motion.button
+                            data-sr-name="auth_register"
                             whileHover={{ scale: 1.005 }}
                             whileTap={{ scale: 0.995 }}
                             type="submit"

@@ -248,6 +248,7 @@ const CreateTicketDrawer: React.FC<CreateTicketDrawerProps> = ({ isOpen, onClose
                             <button
                                 form="create-ticket-form"
                                 type="submit"
+                                data-sr-name="support_ticket_create"
                                 disabled={!subject || !message || mutation.isPending}
                                 className={cn(
                                     "w-full py-4 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]",

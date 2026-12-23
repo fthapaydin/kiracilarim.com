@@ -103,6 +103,7 @@ function DrawerFooter({ isEdit, isPending, onClose }: { isEdit: boolean; isPendi
             <button
                 type="submit"
                 form="tenant-form"
+                data-sr-name="tenant_save"
                 disabled={isPending}
                 className="cursor-pointer px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 transition-colors flex items-center gap-2 shadow-lg shadow-app-primary/20 disabled:opacity-70"
             >

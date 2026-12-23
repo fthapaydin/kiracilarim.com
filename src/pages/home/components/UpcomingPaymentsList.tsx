@@ -61,7 +61,7 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                                     <Calendar className="w-6 h-6" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <h4 className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate group-hover:text-app-primary transition-colors">{payment.tenant_name}</h4>
+                                    <h4 data-sr-mask className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate group-hover:text-app-primary transition-colors">{payment.tenant_name}</h4>
                                     <div className="flex items-center gap-2 mt-1">
                                         <Calendar className="w-3 h-3 text-app-light-muted dark:text-white/20" />
                                         <p className="text-[11px] text-app-light-muted dark:text-white/40">{payment.payment_date}</p>

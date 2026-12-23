@@ -58,6 +58,7 @@ export function ExpenseForm({ open, item, year, properties, onClose, onSaved }: 
         <FormDrawer
             open={open} onClose={onClose} pending={mutation.isPending} formId="expense-form"
             title={item ? 'Gideri düzenle' : 'Gider ekle'}
+            submitSrName="expense_save"
         >
             <form id="expense-form" onSubmit={submit} className="space-y-5" noValidate>
                 <Field label="Mülk">

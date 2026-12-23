@@ -196,6 +196,7 @@ export default function ForgotPasswordPage() {
                                     </div>
 
                                     <motion.button
+                                        data-sr-name="auth_forgot_password"
                                         whileHover={{ scale: 1.01 }}
                                         whileTap={{ scale: 0.99 }}
                                         type="submit"
@@ -264,6 +265,7 @@ export default function ForgotPasswordPage() {
                                     </div>
 
                                     <motion.button
+                                        data-sr-name="auth_reset_password"
                                         whileHover={{ scale: 1.01 }}
                                         whileTap={{ scale: 0.99 }}
                                         type="submit"

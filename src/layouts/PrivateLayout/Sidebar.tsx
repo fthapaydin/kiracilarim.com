@@ -151,6 +151,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                                 </button>
                                 <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
                                 <button
+                                    data-sr-name="auth_logout"
                                     onClick={onLogout}
                                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] text-red-500 hover:bg-red-500/[0.05] transition-colors"
                                 >
@@ -176,7 +177,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                     </div>
                     {isOpen && (
                         <div className="flex-1 min-w-0 overflow-hidden">
-                            <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
+                            <p data-sr-mask className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
                                 {user?.name} {user?.surname}
                             </p>
                             {config?.subscription && (

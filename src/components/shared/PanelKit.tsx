@@ -63,9 +63,9 @@ export function Field({ label, error, children }: { label: string; error?: strin
 }
 
 /** Right drawer on desktop, bottom tray on mobile. The submit button posts the form `formId`. */
-export function FormDrawer({ open, title, subtitle, formId, submitLabel = 'Kaydet', pending, onClose, children, footer = true }: {
-    open: boolean; title: string; subtitle?: string; formId?: string; submitLabel?: string;
-    pending?: boolean; onClose: () => void; children: React.ReactNode; footer?: boolean;
+export function FormDrawer({ open, title, titleMask, subtitle, formId, submitLabel = 'Kaydet', submitSrName, pending, onClose, children, footer = true }: {
+    open: boolean; title: string; titleMask?: boolean; subtitle?: string; formId?: string; submitLabel?: string;
+    submitSrName?: string; pending?: boolean; onClose: () => void; children: React.ReactNode; footer?: boolean;
 }) {
     const desktop = useIsDesktop();
     useEffect(() => {
@@ -100,7 +100,7 @@ export function FormDrawer({ open, title, subtitle, formId, submitLabel = 'Kayde
                     >
                         <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] flex-shrink-0">
                             <div className="min-w-0">
-                                <h2 className="text-base font-medium text-app-surface-onLight dark:text-white leading-tight truncate">{title}</h2>
+                                <h2 data-sr-mask={titleMask ? '' : undefined} className="text-base font-medium text-app-surface-onLight dark:text-white leading-tight truncate">{title}</h2>
                                 {subtitle && <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5 truncate">{subtitle}</p>}
                             </div>
                             <button
@@ -120,7 +120,7 @@ export function FormDrawer({ open, title, subtitle, formId, submitLabel = 'Kayde
                                     İptal
                                 </button>
                                 <button
-                                    type="submit" form={formId} disabled={pending}
+                                    type="submit" form={formId} disabled={pending} data-sr-name={submitSrName}
                                     className="cursor-pointer px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90 flex items-center gap-2 disabled:opacity-70"
                                 >
                                     {pending && <Loader2 className="w-4 h-4 animate-spin" />}

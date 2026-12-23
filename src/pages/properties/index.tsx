@@ -176,7 +176,7 @@ export default function PropertiesPage() {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="min-w-0">
                                     <h3 className="text-lg font-medium text-app-surface-onLight dark:text-white truncate">{p.name}</h3>
-                                    <p className={cn('text-[13px] mt-0.5', mutedText)}>{p.address || 'Adres belirtilmemiş'}</p>
+                                    <p data-sr-mask={p.address ? '' : undefined} className={cn('text-[13px] mt-0.5', mutedText)}>{p.address || 'Adres belirtilmemiş'}</p>
                                     <p className={cn('text-[13px] mt-2', mutedText)}>
                                         {units.length} Daire · {full} Dolu • {units.length - full} Boş
                                     </p>
@@ -216,7 +216,7 @@ export default function PropertiesPage() {
                                                     {[shown(u.floor) && `Kat ${shown(u.floor)}`, shown(u.roomCount)].filter(Boolean).join(' · ') || ' '}
                                                 </p>
                                                 <p className={cn('text-[13px] mt-2 truncate', u.isOccupied ? 'text-emerald-600 dark:text-emerald-400' : mutedText)}>
-                                                    {u.isOccupied ? `Dolu · ${u.tenantName ?? ''}` : 'Boş'}
+                                                    {u.isOccupied ? <>Dolu · <span data-sr-mask>{u.tenantName ?? ''}</span></> : 'Boş'}
                                                 </p>
                                             </button>
                                             <RowMenu items={[

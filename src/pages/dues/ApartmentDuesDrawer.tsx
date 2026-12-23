@@ -69,8 +69,8 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
 
     return (
         <FormDrawer
-            open={open} onClose={onClose} title={title} subtitle={propertyName}
-            formId={showForm ? 'dues-form' : undefined} footer={showForm} pending={save.isPending || mark.isPending}
+            open={open} onClose={onClose} title={title} titleMask={!!a?.residentName} subtitle={propertyName}
+            formId={showForm ? 'dues-form' : undefined} footer={showForm} submitSrName="dues_save" pending={save.isPending || mark.isPending}
         >
             {a && showForm && (
                 <form id="dues-form" onSubmit={submit} className="space-y-4" noValidate>
@@ -92,11 +92,11 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                 <div className="space-y-6">
                     <div className="space-y-3">
                         {a.paid ? (
-                            <SecondaryButton className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: false }, { onSuccess: onClose })}>
+                            <SecondaryButton data-sr-name="dues_mark_unpaid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: false }, { onSuccess: onClose })}>
                                 {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödemesini geri al
                             </SecondaryButton>
                         ) : (
-                            <PrimaryButton className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: true }, { onSuccess: onClose })}>
+                            <PrimaryButton data-sr-name="dues_mark_paid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: true }, { onSuccess: onClose })}>
                                 {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödendi ({formatCurrency(a.monthlyAmount!)})
                             </PrimaryButton>
                         )}

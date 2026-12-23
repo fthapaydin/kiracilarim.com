@@ -134,7 +134,7 @@ export default function DuesPage() {
                                                     {a.doorNumber}
                                                 </span>
                                                 <span className="flex-1 min-w-0">
-                                                    <span className="block text-[14px] font-medium truncate">{a.residentName || unitName(a.doorNumber)}</span>
+                                                    <span data-sr-mask={a.residentName ? '' : undefined} className="block text-[14px] font-medium truncate">{a.residentName || unitName(a.doorNumber)}</span>
                                                     <span className={cn('block text-[12px] mt-0.5 truncate', a.overdueMonths > 1 ? 'text-rose-500' : mutedText)}>
                                                         {[
                                                             unitName(a.doorNumber),
