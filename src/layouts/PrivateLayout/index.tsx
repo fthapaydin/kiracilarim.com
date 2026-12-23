@@ -3,7 +3,7 @@ import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
 import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText, KeyRound } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-import { logout, setAuthSuccess, setConfig } from "@/features/auth";
+import { logout, updateUser, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 
@@ -21,37 +21,25 @@ const PrivateLayout: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    // The stored user may predate fields like `modules` (Aidatlar menu); refresh it once per visit.
+    // Refresh the profile once without treating a late response as a new login.
+    const hasProfile = !!user;
     useEffect(() => {
-        if (!isAuthenticated || !user) return;
+        if (!isAuthenticated) return;
+        let active = true;
         authService.getUser()
-            .then(userData => dispatch(setAuthSuccess({ user: userData, token: localStorage.getItem('token') || '' })))
-            .catch(() => { /* keep the stored user; a dead session is handled by the API client */ });
+            .then(profile => { if (active) dispatch(updateUser(profile)); })
+            .catch(() => {
+                if (active && !hasProfile) dispatch(logout());
+            });
+        authService.getConfig()
+            .then(result => {
+                if (active && result.success) dispatch(setConfig(result.payload));
+            })
+            .catch(err => { if (active) console.error("Config fetch error:", err); });
+        return () => { active = false; };
+        // Profile availability is captured when the session starts.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isAuthenticated]);
-
-    useEffect(() => {
-        if (isAuthenticated) {
-            if (!user) {
-                authService.getUser()
-                    .then(userData => {
-                        dispatch(setAuthSuccess({ user: userData, token: localStorage.getItem('token') || '' }));
-                    })
-                    .catch(() => {
-                        dispatch(logout());
-                    });
-            }
-
-            // Fetch Config
-            authService.getConfig()
-                .then(configResponse => {
-                    if (configResponse.success) {
-                        dispatch(setConfig(configResponse.payload));
-                    }
-                })
-                .catch(err => console.error("Config fetch error:", err));
-        }
-    }, [isAuthenticated, user, dispatch]);
+    }, [isAuthenticated, dispatch]);
 
     const handleLogout = async () => {
         // End the session on the server too, so a copied token stops working at once.

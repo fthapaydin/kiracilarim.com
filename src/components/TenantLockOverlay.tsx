@@ -148,7 +148,7 @@ export const TenantLockOverlay: React.FC = () => {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <h4 className={cn(
+                                            <h4 data-sr-mask className={cn(
                                                 "text-xl font-bold truncate transition-colors",
                                                 isSelected ? "text-app-primary" : "text-app-surface-onLight dark:text-white"
                                             )}>
@@ -156,7 +156,7 @@ export const TenantLockOverlay: React.FC = () => {
                                             </h4>
                                             <div className="flex items-center gap-2 text-app-light-muted dark:text-white/30 text-sm">
                                                 <div className="w-1 h-1 rounded-full bg-current" />
-                                                <span className="truncate">{tenant.tenant_address}</span>
+                                                <span data-sr-mask={tenant.tenant_address ? '' : undefined} className="truncate">{tenant.tenant_address}</span>
                                             </div>
                                         </div>
 

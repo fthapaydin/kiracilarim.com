@@ -28,29 +28,14 @@ window.addEventListener('vite:preloadError', (event) => {
 
 SessionReplay.init({
   projectKey: "pk_FZilCU5SFfeCSgvJZpKUWo7H",
-  endpoint: "https://replay-collector.cloudkit.com.tr",
-  // Privacy: recordings must not carry tenants' personal data or credentials.
-  // Every input is masked, all text inside the panel's <main> (tenant names,
-  // phones, amounts, addresses) is masked, and elements marked data-private
-  // are not recorded at all.
+  // Privacy: inputs are masked, SDK 1.8+ auto-masks emails/phones/IBAN/TC/cards,
+  // names and street addresses carry data-sr-mask, and blocked elements carry
+  // data-sr-block or data-private.
   maskAllInputs: true,
-  maskTextSelector: "main, [data-mask]",
-  blockSelector: "[data-private]",
+  maskTextSelector: "[data-mask]",
+  blockSelector: "[data-sr-block], [data-private]",
   devtools: {
-    bodies: false,
-    headers: [],
-    queryAllowlist: [],
     redactKeys: ["password", "token", "accessToken", "refreshToken", "idToken", "code", "email", "phone", "tc", "iban"],
-  },
-  network: {
-    // Keep only method, path and timing; drop query strings and payloads.
-    beforeRecord: (entry) => ({
-      url: entry.url.split("?")[0],
-      reqHeaders: null,
-      resHeaders: null,
-      reqBody: null,
-      resBody: null,
-    }),
   },
 })
 

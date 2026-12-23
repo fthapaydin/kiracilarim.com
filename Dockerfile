@@ -22,7 +22,7 @@ ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
-RUN npm run build
+RUN --mount=type=secret,id=SR_TOKEN,env=SR_TOKEN,required=true npm run build
 
 # 2. Aşama: Production Yayın (Nginx)
 FROM nginx:alpine

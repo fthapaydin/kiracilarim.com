@@ -8,7 +8,6 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
-import { SessionReplay } from '@session-replay/browser';
 
 import { emailSchema, resetSchema, EmailFormValues, ResetFormValues } from './types';
 
@@ -57,7 +56,6 @@ export default function ForgotPasswordPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(result.user.email || userEmail);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { errors?: string[], message?: string } } };
@@ -113,7 +111,7 @@ export default function ForgotPasswordPage() {
 
                 {/* Theme Toggle (Top Right) */}
                 <div className="absolute top-8 right-8 z-50">
-                    <button 
+                    <button
                         onClick={toggleTheme}
                         className="p-3 rounded-2xl bg-app-light-variant dark:bg-app-dark-variant/40 border border-app-light-border dark:border-app-dark-border text-app-light-subtle dark:text-app-dark-subtle hover:text-app-primary transition-all duration-300 group shadow-sm hover:shadow-md"
                     >
@@ -198,6 +196,7 @@ export default function ForgotPasswordPage() {
                                     </div>
 
                                     <motion.button
+                                        data-sr-name="auth_forgot_password"
                                         whileHover={{ scale: 1.01 }}
                                         whileTap={{ scale: 0.99 }}
                                         type="submit"
@@ -266,6 +265,7 @@ export default function ForgotPasswordPage() {
                                     </div>
 
                                     <motion.button
+                                        data-sr-name="auth_reset_password"
                                         whileHover={{ scale: 1.01 }}
                                         whileTap={{ scale: 0.99 }}
                                         type="submit"

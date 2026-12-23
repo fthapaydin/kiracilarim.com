@@ -159,21 +159,21 @@ export default function SettingsPage() {
                                                 </div>
                                             </div>
                                             <div>
-                                                <h3 className="text-[20px] font-medium text-[#0F1117] dark:text-white">{user?.name} {user?.surname}</h3>
+                                                <h3 data-sr-mask className="text-[20px] font-medium text-[#0F1117] dark:text-white">{user?.name} {user?.surname}</h3>
                                                 <p className="text-[13px] text-[#0F1117]/40 dark:text-white/40">Kişisel hesap bilgileriniz</p>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             {[
-                                                { label: 'Ad', value: user?.name },
-                                                { label: 'Soyad', value: user?.surname },
-                                                { label: 'E-posta', value: user?.email },
-                                                { label: 'Telefon', value: user?.phone ? formatPhoneNumber(user.phone) : 'Belirtilmemiş' },
+                                                { label: 'Ad', value: user?.name, mask: true },
+                                                { label: 'Soyad', value: user?.surname, mask: true },
+                                                { label: 'E-posta', value: user?.email, mask: false },
+                                                { label: 'Telefon', value: user?.phone ? formatPhoneNumber(user.phone) : 'Belirtilmemiş', mask: false },
                                             ].map((item, idx) => (
                                                 <div key={idx} className="space-y-2">
                                                     <label className="text-[13px] font-medium text-[#0F1117]/60 dark:text-white/40 ml-1">{item.label}</label>
-                                                    <div className="w-full px-5 py-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] text-[15px] text-[#0F1117]/60 dark:text-white/60">
+                                                    <div data-sr-mask={item.mask ? '' : undefined} className="w-full px-5 py-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] text-[15px] text-[#0F1117]/60 dark:text-white/60">
                                                         {item.value}
                                                     </div>
                                                 </div>
@@ -251,6 +251,7 @@ export default function SettingsPage() {
                                             <div className="pt-4">
                                                 <button
                                                     type="submit"
+                                                    data-sr-name="password_save"
                                                     disabled={isSubmitting}
                                                     className="cursor-pointer px-8 py-3.5 bg-app-primary text-white rounded-full shadow-xl shadow-app-primary/20 hover:bg-app-primary/90 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50"
                                                 >

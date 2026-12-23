@@ -98,7 +98,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                                     {user?.name?.[0]}{user?.surname?.[0]}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
+                                    <p data-sr-mask className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate">
                                         {user?.name} {user?.surname}
                                     </p>
                                     {config?.subscription && (
@@ -110,6 +110,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                             </div>
 
                             <button
+                                data-sr-name="auth_logout"
                                 onClick={handleLogout}
                                 className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-red-500 hover:bg-red-500/10 transition-all font-medium text-[15px] group"
                             >

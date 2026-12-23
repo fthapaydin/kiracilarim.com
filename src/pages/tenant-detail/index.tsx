@@ -55,10 +55,10 @@ const MobileInfoSection = ({ title, icon: Icon, children }: { title: string, ico
     </div>
 );
 
-const MobileInfoRow = ({ label, value }: { label: string, value: string | number }) => (
+const MobileInfoRow = ({ label, value, mask }: { label: string, value: string | number, mask?: boolean }) => (
     <div className="flex items-center justify-between group py-1 pb-3 last:pb-0">
         <span className="text-sm text-app-light-muted dark:text-white/40 font-medium">{label}</span>
-        <span className="text-sm font-medium text-app-surface-onLight dark:text-white text-right">{value}</span>
+        <span data-sr-mask={mask ? '' : undefined} className="text-sm font-medium text-app-surface-onLight dark:text-white text-right">{value}</span>
     </div>
 );
 
@@ -608,9 +608,9 @@ export default function TenantDetailPage() {
                             className="grid grid-cols-1 md:grid-cols-2 gap-4"
                         >
                             <MobileInfoSection title="Kişisel Bilgiler" icon={User}>
-                                <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} />
+                                <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} mask />
                                 <MobileInfoRow label="Telefon" value={tenant.tenant_phone ? formatPhoneNumber(tenant.tenant_phone) : 'N/A'} />
-                                <MobileInfoRow label="Adres" value={tenant.tenant_address || 'N/A'} />
+                                <MobileInfoRow label="Adres" value={tenant.tenant_address || 'N/A'} mask={!!tenant.tenant_address} />
                             </MobileInfoSection>
 
                             <MobileInfoSection title="Sözleşme Bilgileri" icon={FileText}>

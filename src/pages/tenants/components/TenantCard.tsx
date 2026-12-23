@@ -76,8 +76,8 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                             {name?.[0]?.toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h3 className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{name} {surname}</h3>
-                            <p className="text-[11px] text-app-light-muted dark:text-white/40 truncate mt-0.5">{address}</p>
+                            <h3 data-sr-mask className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{name} {surname}</h3>
+                            <p data-sr-mask={tenant.tenant_address ? '' : undefined} className="text-[11px] text-app-light-muted dark:text-white/40 truncate mt-0.5">{address}</p>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                             {isArchived && (

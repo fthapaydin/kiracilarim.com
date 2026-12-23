@@ -40,6 +40,7 @@ export function PropertyForm({ open, item, onClose, onSaved }: {
             open={open} onClose={onClose} pending={mutation.isPending} formId="property-form"
             title={item ? 'Mülk / Bina Düzenle' : 'Yeni Mülk / Bina Ekle'}
             submitLabel={item ? 'Kaydet' : 'Mülk / Bina Kaydet'}
+            submitSrName="property_save"
         >
             <form id="property-form" onSubmit={submit} className="space-y-4" noValidate>
                 <Field label="Mülk / Bina Adı *" error={error}>
@@ -108,6 +109,7 @@ export function ApartmentForm({ open, item, propertyId, properties, onAddPropert
         <FormDrawer
             open={open} onClose={onClose} pending={mutation.isPending} formId="apartment-form" footer={!noProperties}
             title={item ? 'Daire / Dükkan Düzenle' : 'Yeni Daire / Dükkan Ekle'}
+            submitSrName="apartment_save"
             submitLabel={item ? 'Kaydet' : 'Daire / Dükkan Kaydet'}
         >
             {noProperties ? (

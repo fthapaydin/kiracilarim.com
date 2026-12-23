@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { SessionReplay } from '@session-replay/browser';
+import { store, authGeneration } from '../store';
+import { logout } from '../features/auth';
 import { AUTH_COOKIE_MODE, COOKIE_MARKER } from './auth-mode';
 
 // Java API (kira-takip-java-api). Every endpoint lives under /api.
@@ -19,6 +20,7 @@ const apiClient = axios.create({
 // Request interceptor for auth token
 apiClient.interceptors.request.use(
     (config) => {
+        Object.assign(config, { authGeneration, cookieVersion });
         const token = localStorage.getItem('token');
         // A token saved before the switch to cookies keeps working until it expires.
         if (token && token !== COOKIE_MARKER) {
@@ -40,7 +42,22 @@ apiClient.interceptors.request.use(
 const isSessionError = (status?: number, data?: any) =>
     status === 401 || (status === 403 && !(data && typeof data === 'object' && data.message));
 
-// Response interceptor for error handling
+// The refresh request itself must never trigger another refresh or logout.
+const authEndpoint = /\/auth\/(refresh|login|register|google|logout)(?:[/?]|$)/;
+let cookieVersion = 0;
+let refreshing: { generation: number; request: Promise<void> } | undefined;
+
+function refreshCookieSession(generation: number): Promise<void> {
+    if (refreshing?.generation === generation) return refreshing.request;
+    const request = apiClient.post('/auth/refresh', {})
+        .then(() => { if (generation === authGeneration) cookieVersion++; })
+        .finally(() => {
+            if (refreshing?.request === request) refreshing = undefined;
+        });
+    refreshing = { generation, request };
+    return request;
+}
+
 apiClient.interceptors.response.use(
     (response) => response,
     async (error) => {
@@ -52,39 +69,26 @@ apiClient.interceptors.response.use(
                 : 'Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.';
         }
         const original = error.config;
-        // Cookie mode: the short-lived access cookie expired; renew it once with the
-        // refresh cookie and replay the request.
-        if (AUTH_COOKIE_MODE && original && !original._retried && !/\/auth\/(refresh|login|register|google|logout)/.test(String(original.url || ''))
-            && isSessionError(error.response?.status, error.response?.data)) {
+        if (!original || authEndpoint.test(original.url || '') ||
+            !isSessionError(error.response?.status, error.response?.data) ||
+            original.authGeneration !== authGeneration || !store.getState().auth.isAuthenticated) {
+            throw error;
+        }
+        if (AUTH_COOKIE_MODE && !original._retried) {
             original._retried = true;
             try {
-                await refreshCookieSession();
-                return apiClient(original);
+                // A delayed 401 may belong to the cookie we already replaced.
+                if (original.cookieVersion === cookieVersion) {
+                    await refreshCookieSession(original.authGeneration);
+                }
+                if (original.authGeneration === authGeneration) return apiClient(original);
             } catch {
-                // fall through to sign-out
+                // The first waiter signs out. Other waiters now have a stale generation.
             }
         }
-        if (isSessionError(error.response?.status, error.response?.data)) {
-            localStorage.removeItem('token');
-            SessionReplay.reset();
-            if (window.location.pathname !== '/login' && window.location.pathname !== '/landing') {
-                window.location.href = '/landing';
-            }
-        }
-        return Promise.reject(error);
+        if (original.authGeneration === authGeneration) store.dispatch(logout());
+        throw error;
     }
 );
-
-let refreshing: Promise<void> | null = null;
-
-/** One refresh at a time; parallel 401s wait for the same call. */
-function refreshCookieSession(): Promise<void> {
-    if (!refreshing) {
-        refreshing = apiClient.post('/auth/refresh', {})
-            .then(() => undefined)
-            .finally(() => { refreshing = null; });
-    }
-    return refreshing;
-}
 
 export default apiClient;

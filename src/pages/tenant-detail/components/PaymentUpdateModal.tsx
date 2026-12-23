@@ -121,6 +121,7 @@ const PanelContent = ({
             <AmountInput value={paidAmount} onChange={onAmountChange} />
         </div>
         <button
+            data-sr-name="payment_save"
             onClick={onSubmit}
             disabled={isLoading}
             className="cursor-pointer mt-8 w-full py-4 bg-app-primary text-white rounded-2xl text-sm font-medium hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-app-primary/20 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"

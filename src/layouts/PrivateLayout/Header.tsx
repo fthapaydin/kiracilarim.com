@@ -84,7 +84,9 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                         {breadcrumbs.map((crumb, i) => (
                             <React.Fragment key={i}>
                                 {i > 0 && <ChevronRight className="w-4 h-4 text-app-light-muted dark:text-white/20 flex-shrink-0" />}
-                                <h1 className={cn(
+                                <h1
+                                    data-sr-mask={headerTitle && location.pathname.startsWith('/tenant/') ? '' : undefined}
+                                    className={cn(
                                     "text-[16px] md:text-[19px] font-medium truncate",
                                     i === breadcrumbs.length - 1
                                         ? "text-app-surface-onLight dark:text-white"
@@ -165,6 +167,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                                     </button>
                                     <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
                                     <button
+                                        data-sr-name="auth_logout"
                                         onClick={onLogout}
                                         className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[14px] text-red-500 hover:bg-red-500/[0.05] transition-colors"
                                     >
