@@ -14,7 +14,6 @@ import { authService } from '@/features/auth/service';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { loginSchema, registerSchema, LoginFormValues, RegisterFormValues } from '@/types/auth';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
-import { SessionReplay } from '@session-replay/browser';
 
 // ─── Animated Floating Orb ───────────────────────────────────────────────────
 function FloatingOrb({ size, color, x, y, delay, blur }: {
@@ -239,7 +238,6 @@ export default function LoginPage() {
             dispatch(setAuthStart());
             const result = await authService.login(data.email, data.password);
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { errors?: string[], message?: string } } };
@@ -261,7 +259,6 @@ export default function LoginPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { errors?: string[], message?: string } } };
@@ -362,7 +359,6 @@ export default function LoginPage() {
                         text={isLogin ? 'signin_with' : 'signup_with'}
                         onSession={(result) => {
                             dispatch(setAuthSuccess(result));
-                            SessionReplay.identify(`${result.user.id}`);
                             navigate('/');
                         }}
                         onError={(message) => dispatch(setAuthFailure(message))}

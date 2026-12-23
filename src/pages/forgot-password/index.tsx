@@ -8,7 +8,6 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { useTheme } from '@/components/ThemeProvider';
 import { setAuthStart, setAuthSuccess, setAuthFailure } from '@/features/auth';
 import { authService } from '@/features/auth/service';
-import { SessionReplay } from '@session-replay/browser';
 
 import { emailSchema, resetSchema, EmailFormValues, ResetFormValues } from './types';
 
@@ -57,7 +56,6 @@ export default function ForgotPasswordPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { errors?: string[], message?: string } } };

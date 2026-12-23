@@ -31,7 +31,7 @@ SessionReplay.init({
   // are not recorded at all.
   maskAllInputs: true,
   maskTextSelector: "main, [data-mask]",
-  blockSelector: "[data-private]",
+  blockSelector: "[data-sr-block], [data-private]",
   devtools: {
     redactKeys: ["password", "token", "accessToken", "refreshToken", "idToken", "code", "email", "phone", "tc", "iban"],
   },

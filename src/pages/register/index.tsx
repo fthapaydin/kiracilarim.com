@@ -14,7 +14,6 @@ import { authService } from '@/features/auth/service';
 import { cn, formatPhoneNumber, cleanPhoneNumber } from '@/lib/utils';
 import { registerSchema, RegisterFormValues } from '@/types/auth';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
-import { SessionReplay } from '@session-replay/browser';
 
 // ─── Animated Floating Orb ───────────────────────────────────────────────────
 function FloatingOrb({ size, color, x, y, delay, blur }: {
@@ -156,7 +155,6 @@ export default function RegisterPage() {
                 password_confirmation: data.confirmPassword
             });
             dispatch(setAuthSuccess(result));
-            SessionReplay.identify(`${result.user.id}`);
             navigate('/');
         } catch (err: unknown) {
             const error = err as { response?: { data?: { message?: string } } };
@@ -343,7 +341,6 @@ export default function RegisterPage() {
                         text="signup_with"
                         onSession={(result) => {
                             dispatch(setAuthSuccess(result));
-                            SessionReplay.identify(`${result.user.id}`);
                             navigate('/');
                         }}
                         onError={(message) => dispatch(setAuthFailure(message))}
