@@ -18,7 +18,8 @@ export const mutedText = 'text-app-light-muted dark:text-white/40';
 /** Message from a failed API call, or the given fallback. */
 export function apiError(err: unknown, fallback: string): string {
     const e = err as { response?: { data?: { message?: string } }; message?: string };
-    return e?.response?.data?.message || (e?.message && !e.message.startsWith('Request failed') ? e.message : '') || fallback;
+    // With a response but no message, the screen's own fallback says more than the generic text.
+    return e?.response?.data?.message || (!e?.response && e?.message) || fallback;
 }
 
 function useMediaMatch(query: string) {

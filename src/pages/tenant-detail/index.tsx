@@ -192,7 +192,7 @@ export default function TenantDetailPage() {
 
     const uploadFileMutation = useMutation({
         mutationFn: (file: File) => {
-            if (!id) throw new Error("Tenant ID is required");
+            if (!id) throw new Error('Kiracı bulunamadı.');
             return dashboardService.uploadFile(id, file);
         },
         onSuccess: () => {

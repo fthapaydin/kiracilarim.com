@@ -7,10 +7,13 @@ import { RouterProvider } from 'react-router-dom';
 import { router } from './routes';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
+import { installTurkishValidation } from './lib/native-validation';
 
 import { ThemeProvider } from './components/ThemeProvider';
 import { ToastContainer } from './components/Toast';
 import { SessionReplay } from "@session-replay/browser"
+
+installTurkishValidation();
 
 // After a new deploy the old chunk files are gone; a tab still holding the old
 // index.html then fails to load a lazy page. Reload once to get the new files.

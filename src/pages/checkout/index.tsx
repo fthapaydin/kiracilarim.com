@@ -33,7 +33,7 @@ export default function CheckoutPage() {
 
     const createOrderMutation = useMutation({
         mutationFn: () => {
-            if (!plan || !file) throw new Error('Plan and receipt are required');
+            if (!plan || !file) throw new Error('Paket ve dekont seçmelisiniz.');
             return orderService.createOrder(plan.id, file, notes);
         },
         onSuccess: (data) => {

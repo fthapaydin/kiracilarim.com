@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
                 >
                     <img
                         src="https://images.unsplash.com/photo-1554224155-1696413565d3?q=80&w=2070&auto=format&fit=crop"
-                        alt="Background"
+                        alt=""
                         className="w-full h-full object-cover opacity-20 grayscale"
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-[#0F1117]/90 via-[#0F1117]/40 to-[#0F1117]/90" />

@@ -44,6 +44,13 @@ const isSessionError = (status?: number, data?: any) =>
 apiClient.interceptors.response.use(
     (response) => response,
     async (error) => {
+        // Axios' own messages ("Network Error", "Request failed with status code 500")
+        // are English and screens may show error.message, so replace them here.
+        if (error && typeof error === 'object') {
+            error.message = error.response
+                ? 'İşlem gerçekleştirilemedi. Lütfen tekrar deneyin.'
+                : 'Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.';
+        }
         const original = error.config;
         // Cookie mode: the short-lived access cookie expired; renew it once with the
         // refresh cookie and replay the request.
