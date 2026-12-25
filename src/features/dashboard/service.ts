@@ -26,6 +26,8 @@ export interface TenantFormPayload {
     address?: string | null;
     apartment_id?: number | null;
     rent_amount?: number;
+    /** First month a changed rent applies to, YYYY-MM-01. */
+    rent_effective_from?: string;
     deposit_amount?: number;
     contract_duration?: number;
     start_date?: string;
@@ -90,6 +92,7 @@ async function toTenantRequest(data: TenantFormPayload, requireApartment: boolea
         phone: data.phone ?? undefined,
         contractDuration: data.contract_duration,
         rentAmount: data.rent_amount,
+        rentEffectiveFrom: data.rent_effective_from,
         depositAmount: data.deposit_amount,
         startDate: data.start_date,
         description: data.description ?? undefined,

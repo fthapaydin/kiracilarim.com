@@ -11,6 +11,7 @@ import { apartmentLabel } from '@/lib/java-api';
 import { Tenant } from '@/types/tenant';
 import { useToast } from '../Toast';
 import { formatNumericInput, parseNumericInput } from '@/utils/format';
+import { installmentDueDate } from '@/utils/payments';
 
 // YYYY-MM-DD in the user's local time zone (toISOString is UTC and shows
 // yesterday in Turkey between 00:00 and 03:00).
@@ -133,9 +134,23 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
     const [contractDuration, setContractDuration] = useState('');
     const [startDate, setStartDate] = useState(localDateString());
     const [description, setDescription] = useState('');
+    const [rentFrom, setRentFrom] = useState('');
+
+    // Months a new rent can start from: installments with no money entered yet.
+    const rentMonths = (initialData?.payments ?? [])
+        .filter(p => !p.is_paid && !(Number(p.paid_amount) > 0))
+        .map(p => installmentDueDate(initialData?.start_date, p.month))
+        .filter((d): d is Date => d !== null)
+        .sort((a, b) => a.getTime() - b.getTime());
+    const rentChanged = isEdit && Number(parseNumericInput(rentAmount || '0')) !== Number(initialData?.rent_amount ?? 0);
+    const monthValue = (d: Date) => localDateString(new Date(d.getFullYear(), d.getMonth(), 1));
+    // Default: the next installment, so months already due keep their amount.
+    const nextMonth = rentMonths.find(d => d >= new Date(new Date().setHours(0, 0, 0, 0)));
+    const chosenMonth = rentFrom || (nextMonth ? monthValue(nextMonth) : '');
 
     useEffect(() => {
         if (isOpen) {
+            setRentFrom('');
             if (initialData) {
                 setType((initialData.type as TenantType) ?? 1);
                 setName(initialData.tenant_name || '');
@@ -240,6 +255,10 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
 
         if (isEdit) {
             payload.is_archived = initialData!.is_archived;
+            // The server keeps both as they are; a new period is a renewal.
+            delete payload.contract_duration;
+            delete payload.start_date;
+            if (rentChanged && chosenMonth) payload.rent_effective_from = chosenMonth;
         }
 
         mutation.mutate(payload);
@@ -340,17 +359,31 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                             </div>
                         </Field>
                     </div>
+                    {rentChanged && rentMonths.length > 0 && (
+                        <Field label="Yeni kira hangi aydan başlasın?">
+                            <select className={inputBase} value={chosenMonth} onChange={e => setRentFrom(e.target.value)}>
+                                {!chosenMonth && <option value="">Vadesi gelmemiş taksitler</option>}
+                                {rentMonths.map(d => (
+                                    <option key={monthValue(d)} value={monthValue(d)}>
+                                        {d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}
+                                    </option>
+                                ))}
+                            </select>
+                            <p className="text-xs text-app-light-muted dark:text-white/40 ml-1">Önceki aylar eski tutarda kalır. Ödeme girilmiş taksitler değişmez.</p>
+                        </Field>
+                    )}
                     <div className="grid grid-cols-2 gap-3">
                         <Field label="Süre (Ay)">
-                            <input className={inputBase} value={contractDuration} onChange={e => setContractDuration(e.target.value)} placeholder="12" type="number" min="1" max="120" />
+                            <input disabled={isEdit} className={cn(inputBase, isEdit && 'opacity-60 cursor-not-allowed')} value={contractDuration} onChange={e => setContractDuration(e.target.value)} placeholder="12" type="number" min="1" max="120" />
                         </Field>
                         <Field label="Başlangıç Tarihi">
                             <div className="relative">
                                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-app-light-muted dark:text-white/30 pointer-events-none" />
-                                <input className={cn(inputBase, 'pl-8')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" required />
+                                <input disabled={isEdit} className={cn(inputBase, 'pl-8', isEdit && 'opacity-60 cursor-not-allowed')} value={startDate} onChange={e => setStartDate(e.target.value)} type="date" required />
                             </div>
                         </Field>
                     </div>
+                    {isEdit && <p className="text-xs text-app-light-muted dark:text-white/40 ml-1">Süre ve başlangıç tarihi sonradan değişmez; yeni dönem için sözleşmeyi yenileyin.</p>}
                 </div>
             </div>
 
