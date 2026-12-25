@@ -19,6 +19,7 @@ import {
     Clock,
     X,
     Settings,
+    UserPlus,
     ChevronRight
 } from 'lucide-react';
 import { LiaUserEditSolid } from "react-icons/lia";
@@ -37,6 +38,7 @@ import { DOCUMENT_TYPES, DocumentCode, FILE_ACCEPT, describeFile, fileProblem, f
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { ReceiptModal } from './components/ReceiptModal';
+import { InviteDrawer } from './components/InviteDrawer';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { formatCurrency, formatDate, formatMoney } from '@/utils/format';
 import { installmentDueDate, isOverdue, overdueInstallments } from '@/utils/payments';
@@ -95,6 +97,7 @@ export default function TenantDetailPage() {
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isInviteOpen, setIsInviteOpen] = useState(false);
     const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
     // Modal State
@@ -439,6 +442,15 @@ export default function TenantDetailPage() {
                     <LiaUserEditSolid className="w-5 h-5" />
                     <span className="font-medium">Düzenle</span>
                 </button>
+                {tenant && !tenant.is_archived && (
+                    <button
+                        onClick={() => { setIsInviteOpen(true); setIsMobileDrawerOpen(false); }}
+                        className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200"
+                    >
+                        <UserPlus className="w-5 h-5" />
+                        <span className="font-medium">{tenant.account_linked ? 'Hesap bağlantısı' : 'Kiracıyı davet et'}</span>
+                    </button>
+                )}
                 <button
                     onClick={() => { handleArchiveTenant(); setIsMobileDrawerOpen(false); }}
                     className={cn(
@@ -998,6 +1010,8 @@ export default function TenantDetailPage() {
                     onClose={() => setReceiptPayment(null)}
                 />
             )}
+
+            {isInviteOpen && tenant && <InviteDrawer tenant={tenant} onClose={() => setIsInviteOpen(false)} />}
 
             <TenantFormModal
                 isOpen={isEditOpen}

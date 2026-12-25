@@ -60,9 +60,14 @@ const PrivateLayout: React.FC = () => {
     const modules = user?.modules ?? [];
     const isTenant = user?.user_type === 'TENANT' || modules.includes('TENANT');
     const tenantItems = isTenant ? [{ group: "Kiracı olarak", name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound }] : [];
+    // "/" is the rent list; without that module the first page is the user's own one.
+    const hasRent = modules.length === 0 || modules.includes('LANDLORD');
+    if (pathname === PATHS.HOME && !hasRent) {
+        return <Navigate to={modules.includes('DUES') ? PATHS.DUES : PATHS.TENANT_MODE} replace />;
+    }
     const navItems = [
         ...(modules.includes('LANDLORD') ? [] : tenantItems),
-        { group: "Kira takibi", name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
+        { group: "Kira takibi", name: "Kiracılarım", path: hasRent ? PATHS.HOME : PATHS.TENANTS, icon: Users2 },
         { group: "Kira takibi", name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
         { group: "Kira takibi", name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
         { group: "Kira takibi", name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },

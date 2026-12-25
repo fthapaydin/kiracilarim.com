@@ -219,6 +219,20 @@ export const dashboardService = {
         return toWebTenant(unwrap(response.data));
     },
 
+    /** Ends contract `id` and opens the next one; the tenant's account stays linked. */
+    renewTenant: async (id: number | string, data: TenantFormPayload) => {
+        const body = await toTenantRequest(data, true);
+        return toWebTenant(unwrap((await apiClient.post<ResultDto<JavaTenant>>(`/v1/tenant/${id}/renew`, body)).data));
+    },
+
+    /** One-time code the tenant enters in Kiracı modu. */
+    createInvite: async (id: number | string) =>
+        unwrap((await apiClient.post<ResultDto<{ code: string; expiresAt: string }>>(`/v1/tenant/${id}/invite`)).data),
+
+    unlinkTenant: async (id: number | string) => {
+        unwrap((await apiClient.delete<ResultDto<unknown>>(`/v1/tenant/${id}/tenant-link`)).data);
+    },
+
     deleteTenant: async (id: number | string) => {
         const response = await apiClient.delete<ResultDto<void>>(`/v1/tenant/${id}`);
         unwrap(response.data);

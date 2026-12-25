@@ -4,6 +4,7 @@ export interface PaymentClaim {
     amount: number;
     paid_on: string;
     note: string | null;
+    reject_reason: string | null;
     receipt_url: string | null;
 }
 
@@ -47,6 +48,8 @@ export interface Tenant {
     updated_at?: string;
     payments?: Payment[];
     files?: TenantFile[];
+    /** The tenant sees this record in their own account. */
+    account_linked?: boolean;
     /** Java API: the apartment this tenant lives in (property → apartment → tenant). */
     apartment_id?: number | null;
     /** The property that apartment belongs to; kept on archived tenants too. */

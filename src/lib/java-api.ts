@@ -94,6 +94,7 @@ export interface JavaPayment {
         amount: number;
         paidOn: string;
         note: string | null;
+        rejectReason?: string | null;
         receiptUrl: string | null;
     } | null;
 }
@@ -145,6 +146,7 @@ export interface JavaTenant {
     paymentMethod?: string | null;
     payments?: JavaPayment[];
     files?: JavaFile[];
+    tenantUserLinked?: boolean | null;
 }
 
 // ─── Mappers to the web's (Laravel-era) shapes ─────────────────────────────
@@ -212,6 +214,7 @@ export function toWebPayment(p: JavaPayment): Payment {
             amount: p.claim.amount,
             paid_on: p.claim.paidOn,
             note: p.claim.note,
+            reject_reason: p.claim.rejectReason ?? null,
             receipt_url: p.claim.receiptUrl?.startsWith('https://') ? p.claim.receiptUrl : null,
         },
     };
@@ -255,6 +258,7 @@ export function toWebTenant(t: JavaTenant): TenantDetail {
         locked: !!t.isLocked,
         payments: (t.payments ?? []).map(toWebPayment),
         files: (t.files ?? []).map(toWebFile),
+        account_linked: t.tenantUserLinked === true,
         apartment_id: t.apartment?.id ?? null,
         property_id: t.apartment?.property?.id ?? null,
         property_name: t.apartment?.property?.name || t.apartment?.property?.address || null,
