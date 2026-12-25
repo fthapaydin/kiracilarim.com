@@ -15,7 +15,6 @@ npm run build:htdocs
 |---|---|
 | `VITE_API_BASE_URL` | API adresi, ör. `https://api.kira.fatalsoft.com.tr/api` |
 | `VITE_GOOGLE_CLIENT_ID` | Google ile giriş için Web OAuth istemci kimliği; boşsa Google düğmesi görünmez |
-| `VITE_APP_ENCRYPTION_KEY` | Tarayıcıdaki oturum verisini karartma anahtarı (gizli değildir, bundle'a girer) |
 
 Betik, `index.html`, `.htaccess` ve `assets/` dosyalarının olduğunu ve kaynak haritası (`.map`) yayınlanmadığını kontrol eder.
 

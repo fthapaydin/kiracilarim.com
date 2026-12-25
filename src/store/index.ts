@@ -1,41 +1,13 @@
-import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import { persistStore, persistReducer, PersistConfig } from 'redux-persist';
-import { encryptTransform } from 'redux-persist-transform-encrypt';
-import storage from 'redux-persist/lib/storage/session';
+import { configureStore } from "@reduxjs/toolkit";
 import { SessionReplay } from "@session-replay/browser";
 import { queryClient } from "../lib/queryClient";
-import app from "../features/app";
 import auth from "../features/auth";
 import ui from "../features/ui";
 
-const encryptor = encryptTransform({
-    secretKey: import.meta.env.VITE_APP_ENCRYPTION_KEY || 'modify-this-secret-key',
-    onError: function (error) {
-        console.error('An error occurred during encryption:', error);
-    },
-});
-
-const reducers = combineReducers({
-    app,
-    auth,
-    ui
-});
-
-export type RootReducerState = ReturnType<typeof reducers>;
-
-const persistConfig: PersistConfig<RootReducerState> = {
-    key: 'root',
-    storage: storage,
-    // Header title, toasts: per page view only. Persisting them left an old
-    // page's title (e.g. "Abonelik") in the header after a reload.
-    blacklist: ['ui'],
-    transforms: [encryptor]
-};
-
-const persistedReducer = persistReducer<RootReducerState>(persistConfig, reducers);
-
+// Nothing is kept in browser storage except the "signed in" marker (features/auth):
+// the profile is fetched again on every page load.
 export const store = configureStore({
-    reducer: persistedReducer,
+    reducer: { auth, ui },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({
             serializableCheck: false
@@ -76,8 +48,6 @@ store.subscribe(() => {
         }
     }
 });
-
-export const persistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

@@ -1,7 +1,7 @@
 // Builds the web panel into ./htdocs for Apache / cPanel shared hosting.
 // Upload the *contents* of htdocs/ to the site's document root (public_html or htdocs).
 // Build-time settings come from .env / .env.production(.local) or the shell:
-//   VITE_API_BASE_URL, VITE_GOOGLE_CLIENT_ID, VITE_APP_ENCRYPTION_KEY
+//   VITE_API_BASE_URL, VITE_GOOGLE_CLIENT_ID
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

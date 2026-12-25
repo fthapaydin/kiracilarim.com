@@ -9,7 +9,7 @@ async function app(cookie) {
             resolveDir: process.cwd(),
             contents: `
             export { default as api } from './src/lib/api-client';
-            export { store, persistor } from './src/store';
+            export { store } from './src/store';
             export { setAuthSuccess, logout } from './src/features/auth';
         `,
         },
@@ -24,20 +24,12 @@ async function app(cookie) {
                 name: 'mock-replay',
                 setup(b) {
                     b.onResolve(
-                        { filter: /redux-persist.*storage.session$/ },
-                        () => ({ path: 'storage', namespace: 'session' }),
-                    );
-                    b.onLoad({ filter: /.*/, namespace: 'session' }, () => ({
-                        contents:
-                            'export default {getItem: async k=>self.sessionStorage.getItem(k), setItem: async(k,v)=>self.sessionStorage.setItem(k,v), removeItem: async k=>self.sessionStorage.removeItem(k)}',
-                    }));
-                    b.onResolve(
                         { filter: /^@session-replay\/browser$/ },
                         () => ({ path: 'mock', namespace: 'mock' }),
                     );
                     b.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({
                         contents:
-                            'export const SessionReplay = { reset: onReset }',
+                            'export const SessionReplay = { reset: onReset, identify() {} }',
                     }));
                 },
             },
@@ -57,7 +49,6 @@ async function app(cookie) {
         'exports',
         'require',
         'localStorage',
-        'self',
         'onReset',
         outputFiles[0].text,
     )(
@@ -65,20 +56,14 @@ async function app(cookie) {
         module.exports,
         createRequire(import.meta.url),
         storage,
-        { sessionStorage: storage },
         () => resets++,
     );
-    const { store, api, persistor, setAuthSuccess, logout } = module.exports;
-    await new Promise((resolve) =>
-        persistor.subscribe(() => {
-            if (persistor.getState().bootstrapped) resolve();
-        }),
-    );
+    const { store, api, setAuthSuccess, logout } = module.exports;
     return {
         api,
         store,
-        persistor,
         resets: () => resets,
+        marker: () => storage.getItem('token'),
         logout: () => store.dispatch(logout()),
         login: () =>
             store.dispatch(setAuthSuccess({ user: { id: 7 }, token: 'test' })),
@@ -87,7 +72,7 @@ async function app(cookie) {
 const fail = (config, status = 401, data) =>
     Promise.reject({ config, response: { status, data } });
 
-test('parallel expiry ends one session, clears persisted auth, and ignores anonymous failures', async () => {
+test('parallel expiry ends one session, clears the stored marker, and ignores anonymous failures', async () => {
     const a = await app(true);
     let refresh = 0;
     a.api.defaults.adapter = (config) => {
@@ -100,9 +85,9 @@ test('parallel expiry ends one session, clears persisted auth, and ignores anony
     await Promise.allSettled(
         ['/auth/me', '/v1/config', '/tenants'].map((url) => a.api.get(url)),
     );
-    await a.persistor.flush();
     assert.equal(refresh, 1);
     assert.equal(a.store.getState().auth.isAuthenticated, false);
+    assert.equal(a.marker(), null);
     a.logout();
     await assert.rejects(a.api.get('/tenants'));
     assert.equal(a.resets(), 1);

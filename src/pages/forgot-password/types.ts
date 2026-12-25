@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import { z } from '@/lib/zod';
 
 export const emailSchema = z.object({
     email: z.string().email('Geçerli bir e-posta adresi girin'),

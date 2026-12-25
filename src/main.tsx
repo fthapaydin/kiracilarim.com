@@ -1,8 +1,7 @@
 import ReactDOM from 'react-dom/client'
 import './index.css'
 import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
-import { persistor, store } from './store';
+import { store } from './store';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './routes';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -14,6 +13,8 @@ import { ToastContainer } from './components/Toast';
 import { SessionReplay } from "@session-replay/browser"
 
 installTurkishValidation();
+// Left by versions that kept the session here.
+try { sessionStorage.removeItem('persist:root'); } catch { /* storage blocked */ }
 
 // After a new deploy the old chunk files are gone; a tab still holding the old
 // index.html then fails to load a lazy page. Reload once to get the new files.
@@ -44,12 +45,10 @@ const root = ReactDOM.createRoot(document.getElementById('root')!);
 root!.render(
   <QueryClientProvider client={queryClient}>
     <Provider store={store}>
-      <PersistGate persistor={persistor} loading={null}>
-        <ThemeProvider>
-          <ToastContainer />
-          <RouterProvider router={router} />
-        </ThemeProvider>
-      </PersistGate>
+      <ThemeProvider>
+        <ToastContainer />
+        <RouterProvider router={router} />
+      </ThemeProvider>
     </Provider>
   </QueryClientProvider>
 );

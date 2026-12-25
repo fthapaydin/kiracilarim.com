@@ -11,10 +11,7 @@ RUN npm ci
 COPY . .
 
 # Dokploy'dan (Build-time Arguments) gelecek değişkenleri kabul etmesi için ARG ekliyoruz
-ARG VITE_APP_ENCRYPTION_KEY
 ARG VITE_API_BASE_URL=https://api.kira.fatalsoft.com.tr/api
-# ARG'den gelen değerleri ENV'ye aktarıyoruz (Vite'ın okuyabilmesi için)
-ENV VITE_APP_ENCRYPTION_KEY=$VITE_APP_ENCRYPTION_KEY
 
 # Google ile giriş: Google Cloud'daki "Web uygulaması" OAuth istemci kimliği (gizli değildir).
 # Boş kalırsa giriş sayfasında Google düğmesi görünmez. Kurulum: docs/google-ile-giris-kurulum.md
