@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Clock, Copy, KeyRound, Loader2, Phone, Plus, Receipt } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Copy, FileText, KeyRound, Loader2, Phone, Plus, Receipt } from 'lucide-react';
 import { useAppSelector, usePageTitle } from '@/hooks';
 import {
     EmptyState, ErrorBox, PageHeader, PrimaryButton, SecondaryButton, apiError, cardBase, mutedText,
@@ -16,7 +16,8 @@ import { MaintenanceSection } from '@/features/maintenance/MaintenanceSection';
 import { useOpenModule } from '@/features/modules/useOpenModule';
 import { Home, PortalData, PortalDues, tenantPortalService } from '@/features/tenant-portal/service';
 import type { Payment } from '@/types/tenant';
-import { cn } from '@/lib/utils';
+import { describeFile } from '@/features/files/documents';
+import { cn, safeHttpsUrl } from '@/lib/utils';
 import { formatDate, formatMoney } from '@/utils/format';
 import { installmentDueDate } from '@/utils/payments';
 import { PaymentUpdateModal } from '../tenant-detail/components/PaymentUpdateModal';
@@ -204,6 +205,16 @@ function HomeDetail({ current, onBack, open }: { current: Current; onBack: () =>
                 {payments.map(p => <PaymentRow key={p.payment_id} home={home} payment={p} open={open} />)}
                 {payments.length === 0 && <p className={cn('p-5 text-sm', mutedText)}>Ödeme kaydı yok.</p>}
             </Section>
+
+            {!home.own && !!home.files?.length && (
+                <Section title="Belgeler">
+                    {home.files.map(f => (
+                        <a key={f.file_id} href={safeHttpsUrl(f.accessible_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 px-5 py-3.5 text-sm font-medium text-app-primary">
+                            <FileText className="w-5 h-5 flex-shrink-0" /> <span data-sr-mask className="truncate">{describeFile(f.file_name).name}</span>
+                        </a>
+                    ))}
+                </Section>
+            )}
 
             {(home.own || dues.length > 0) && (
                 <Section title="Aidat" action={home.own && <SecondaryButton onClick={() => open({ kind: 'dues', dues: null })}><Plus className="w-4 h-4" /> Aidat ekle</SecondaryButton>}>

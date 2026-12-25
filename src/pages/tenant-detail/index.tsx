@@ -253,6 +253,15 @@ export default function TenantDetailPage() {
         }
     });
 
+    const shareFileMutation = useMutation({
+        mutationFn: ({ fileId, visible }: { fileId: number | string; visible: boolean }) => dashboardService.shareFile(fileId, visible),
+        onSuccess: (_, { visible }) => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            showToast(visible ? 'Kiracınız artık bu belgeyi görebilir.' : 'Belge kiracınıza kapatıldı.', 'success');
+        },
+        onError: (err) => showToast(apiError(err, 'İşlem yapılamadı. Lütfen tekrar deneyin.'), 'error'),
+    });
+
     const deleteFileMutation = useMutation({
         mutationFn: (fileId: number | string) => dashboardService.deleteFile(fileId),
         onSuccess: () => {
@@ -966,6 +975,15 @@ export default function TenantDetailPage() {
                                                         <p className="text-xs text-app-light-muted dark:text-white/40 mt-1">
                                                             {[doc.type, formatFileSize(file.file_size), file.created_at && formatDate(file.created_at)].filter(Boolean).join(' · ')}
                                                         </p>
+                                                        {(tenant.account_linked || file.tenant_visible) && (
+                                                            <label className="mt-2 inline-flex items-center gap-2 text-xs text-app-surface-onLight dark:text-white/70 cursor-pointer">
+                                                                <input
+                                                                    type="checkbox" className="w-4 h-4" checked={file.tenant_visible} disabled={shareFileMutation.isPending}
+                                                                    onChange={e => shareFileMutation.mutate({ fileId: file.file_id, visible: e.target.checked })}
+                                                                />
+                                                                Kiracım görebilsin
+                                                            </label>
+                                                        )}
                                                     </div>
 
                                                     <div className="flex items-center gap-2">

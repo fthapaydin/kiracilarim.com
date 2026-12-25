@@ -283,6 +283,10 @@ export const dashboardService = {
         return response.data;
     },
 
+    shareFile: async (fileId: number | string, visible: boolean) => {
+        unwrap((await apiClient.put<ResultDto<unknown>>(`/files/${fileId}/tenant-visible`, null, { params: { visible } })).data);
+    },
+
     deleteFile: async (fileId: number | string) => {
         const response = await apiClient.delete<ResultDto<void>>('/files', {
             data: { fileId: String(fileId) },

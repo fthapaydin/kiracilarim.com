@@ -8,6 +8,7 @@ import {
     Building2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { overdueInstallments } from '@/utils/payments';
 import { dashboardService } from '@/features/dashboard/service';
 import { Tenant } from './types';
 import { TenantCard } from './components/TenantCard';
@@ -54,6 +55,7 @@ function groupByProperty(list: Tenant[]): PropertyGroup[] {
 export default function TenantsPage() {
     usePageTitle("Kiracılarım");
     const [searchQuery, setSearchQuery] = useState('');
+    const [debt, setDebt] = useState<'all' | 'late' | 'clear'>('all');
     const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -80,11 +82,15 @@ export default function TenantsPage() {
         }
 
         const q = searchQuery.trim().toLocaleLowerCase('tr');
+        // 0532…, +90 532… and 532… are the same number.
+        const digits = /^[\d\s()+-]+$/.test(q) ? q.replace(/\D/g, '').replace(/^(90|0)/, '') : '';
         const filtered = list.filter(tenant => {
             const archivedFlag = isTenantArchived(tenant);
             const matchesTab = activeTab === 'active' ? !archivedFlag : archivedFlag;
             if (!matchesTab) return false;
+            if (!archivedFlag && debt !== 'all' && (overdueInstallments(tenant.start_date, tenant.payments) > 0) !== (debt === 'late')) return false;
             if (!q) return true;
+            if (digits.length >= 3 && (tenant.tenant_phone || '').replace(/\D/g, '').includes(digits)) return true;
 
             const name = (tenant.tenant_name || '').toLocaleLowerCase('tr');
             const surname = (tenant.tenant_surname || '').toLocaleLowerCase('tr');
@@ -101,7 +107,7 @@ export default function TenantsPage() {
         });
 
         return { activeCount: active, archivedCount: archived, filteredTenants: filtered };
-    }, [tenants, activeTab, searchQuery]);
+    }, [tenants, activeTab, searchQuery, debt]);
 
     const archivedGroups = useMemo(
         () => (activeTab === 'archived' ? groupByProperty(filteredTenants) : []),
@@ -110,6 +116,8 @@ export default function TenantsPage() {
 
     const emptyMessage = searchQuery.trim()
         ? `"${searchQuery.trim()}" aramasına uygun kiracı bulunamadı`
+        : activeTab === 'active' && debt !== 'all' && activeCount > 0
+            ? (debt === 'late' ? 'Gecikmiş kirası olan kiracı yok' : 'Bütün kiracıların gecikmiş kirası var')
         : activeTab === 'archived'
             ? 'Arşivlenmiş eski kiracı bulunmuyor'
             : 'Henüz aktif kiracı bulunmuyor';
@@ -199,12 +207,22 @@ export default function TenantsPage() {
                                 <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-app-light-muted/40 dark:text-white/20 group-focus-within:text-app-primary transition-colors" />
                                 <input
                                     type="search"
-                                    placeholder="Kiracı, mülk veya adres ara..."
+                                    placeholder="Kiracı, telefon, mülk veya adres ara..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] rounded-full py-2.5 pl-10 pr-4 text-[13px] outline-none focus:border-app-primary/40 transition-all placeholder:text-app-light-muted/40 dark:placeholder:text-white/15 font-normal"
                                 />
                             </div>
+                            {activeTab === 'active' && (
+                                <select
+                                    aria-label="Kira durumu" value={debt} onChange={(e) => setDebt(e.target.value as typeof debt)}
+                                    className="w-full bg-black/[0.02] dark:bg-app-surface-dark border border-black/[0.05] dark:border-white/[0.05] rounded-full py-2.5 px-4 text-[13px] text-app-surface-onLight dark:text-white outline-none focus:border-app-primary/40"
+                                >
+                                    <option value="all">Bütün kiracılar</option>
+                                    <option value="late">Kirası gecikenler</option>
+                                    <option value="clear">Gecikmesi olmayanlar</option>
+                                </select>
+                            )}
                         </div>
                     </>
                 )}

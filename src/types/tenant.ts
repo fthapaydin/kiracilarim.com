@@ -27,6 +27,8 @@ export interface TenantFile {
     file_size: number;
     file_type: string;
     created_at: string;
+    /** The tenant linked to the record sees it. */
+    tenant_visible: boolean;
 }
 
 export interface Tenant {

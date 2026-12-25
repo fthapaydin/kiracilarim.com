@@ -107,6 +107,7 @@ export interface JavaFile {
     url: string;
     category?: string;
     createdAt?: string | null;
+    tenantVisible?: boolean;
 }
 
 export interface JavaProperty {
@@ -228,6 +229,7 @@ export function toWebFile(f: JavaFile): TenantFile {
         file_size: f.size,
         file_type: f.type,
         created_at: f.createdAt ?? '',
+        tenant_visible: f.tenantVisible === true,
     };
 }
 
