@@ -22,6 +22,9 @@ interface TenantFormModalProps {
     isOpen: boolean;
     onClose: () => void;
     initialData?: Tenant;
+    /** Opens the next contract of `initialData` instead of editing it; its record is archived. */
+    renew?: boolean;
+    onRenewed?: (newTenantId: number) => void;
 }
 
 type TenantType = 1 | 2;
@@ -61,7 +64,7 @@ const inputBase =
 
 // ─── Drawer Header ─────────────────────────────────────────────────────────────
 
-function DrawerHeader({ isEdit, isPending, onClose }: { isEdit: boolean; isPending: boolean; onClose: () => void }) {
+function DrawerHeader({ title, isPending, onClose }: { title: string; isPending: boolean; onClose: () => void }) {
     return (
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-light-border dark:border-white/[0.06] bg-app-light-elevated/60 dark:bg-white/[0.02] flex-shrink-0">
             <div className="flex items-center gap-3">
@@ -70,7 +73,7 @@ function DrawerHeader({ isEdit, isPending, onClose }: { isEdit: boolean; isPendi
                 </div>
                 <div>
                     <h2 className="text-base font-medium text-app-surface-onLight dark:text-white leading-none">
-                        {isEdit ? 'Kiracıyı Düzenle' : 'Yeni Kiracı Ekle'}
+                        {title}
                     </h2>
                     <p className="text-xs text-app-light-muted dark:text-white/30 mt-0.5">
                         Kiracı ve sözleşme detaylarını girin
@@ -117,10 +120,10 @@ function DrawerFooter({ isEdit, isPending, onClose }: { isEdit: boolean; isPendi
 
 // ─── Main Modal ─────────────────────────────────────────────────────────────
 
-export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModalProps) {
+export function TenantFormModal({ isOpen, onClose, initialData, renew = false, onRenewed }: TenantFormModalProps) {
     const queryClient = useQueryClient();
     const { showToast } = useToast();
-    const isEdit = !!initialData;
+    const isEdit = !!initialData && !renew;
 
     const [type, setType] = useState<TenantType>(1);
     const [name, setName] = useState('');
@@ -159,8 +162,9 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                 setAddress(initialData.tenant_address || '');
                 setRentAmount(formatNumericInput(initialData.rent_amount || ''));
                 setDepositAmount(formatNumericInput(initialData.deposit_amount || ''));
-                setContractDuration(String(initialData.contract_duration || ''));
-                setStartDate(initialData.start_date ? localDateString(new Date(initialData.start_date)) : localDateString());
+                const end = renew ? installmentDueDate(initialData.start_date, Number(initialData.contract_duration) + 1) : null;
+                setContractDuration(renew ? '12' : String(initialData.contract_duration || ''));
+                setStartDate(end ? localDateString(end) : initialData.start_date ? localDateString(new Date(initialData.start_date)) : localDateString());
                 setDescription(initialData.description && initialData.description !== '-' ? initialData.description : '');
             } else {
                 setType(1);
@@ -175,7 +179,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                 setDescription('');
             }
         }
-    }, [isOpen, initialData]);
+    }, [isOpen, initialData, renew]);
 
     const { data: apartments = [], isLoading: isLoadingApartments } = useQuery({
         queryKey: ['apartments', 'available', initialData?.tenant_id ?? 'new'],
@@ -198,17 +202,20 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
     const mutation = useMutation({
         mutationFn: (data: TenantFormPayload) =>
             isEdit
-                ? dashboardService.updateTenant(initialData!.tenant_id, data)
-                : dashboardService.createTenant(data),
-        onSuccess: () => {
+                ? dashboardService.updateTenant(initialData.tenant_id, data)
+                : renew && initialData
+                    ? dashboardService.renewTenant(initialData.tenant_id, data)
+                    : dashboardService.createTenant(data),
+        onSuccess: (result) => {
             queryClient.invalidateQueries({ queryKey: ['tenants'] });
             queryClient.invalidateQueries({ queryKey: ['apartments'] });
             queryClient.invalidateQueries({ queryKey: ['stats'] });
-            if (isEdit) {
+            if (initialData) {
                 queryClient.invalidateQueries({ queryKey: ['tenant', String(initialData.tenant_id)] });
             }
-            showToast(isEdit ? 'Kiracı başarıyla güncellendi.' : 'Yeni kiracı eklendi.', 'success');
+            showToast(isEdit ? 'Kiracı başarıyla güncellendi.' : renew ? 'Sözleşme yenilendi. Eski dönem arşivde.' : 'Yeni kiracı eklendi.', 'success');
             onClose();
+            if (renew && result && 'tenant_id' in result) onRenewed?.(result.tenant_id);
         },
         onError: (err: any) => {
             console.error('Tenant form error:', err);
@@ -433,7 +440,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                         {/* Top accent */}
                         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-app-primary/0 via-app-primary/60 to-app-primary/0" />
 
-                        <DrawerHeader isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                        <DrawerHeader title={isEdit ? 'Kiracıyı Düzenle' : renew ? 'Sözleşmeyi Yenile' : 'Yeni Kiracı Ekle'} isPending={mutation.isPending} onClose={onClose} />
                         <div className="overflow-y-auto flex-1 min-h-0">
                             {formBody}
                         </div>
@@ -459,7 +466,7 @@ export function TenantFormModal({ isOpen, onClose, initialData }: TenantFormModa
                         {/* Drag handle */}
                         <div className="w-10 h-1 bg-app-light-border dark:bg-white/10 rounded-full mx-auto mt-3 mb-1 flex-shrink-0" />
 
-                        <DrawerHeader isEdit={isEdit} isPending={mutation.isPending} onClose={onClose} />
+                        <DrawerHeader title={isEdit ? 'Kiracıyı Düzenle' : renew ? 'Sözleşmeyi Yenile' : 'Yeni Kiracı Ekle'} isPending={mutation.isPending} onClose={onClose} />
                         <div className="overflow-y-auto flex-1 min-h-0">
                             {formBody}
                         </div>

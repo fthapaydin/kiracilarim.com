@@ -10,7 +10,7 @@ import { ModuleCode, useOpenModule } from '@/features/modules/useOpenModule';
 const MODULES: { code: ModuleCode; title: string; text: string; icon: typeof Building2; path: string }[] = [
     { code: 'LANDLORD', title: 'Kira takibi', text: 'Kiracılar, mülkler, kira ödemeleri, gelir ve giderler.', icon: Building2, path: PATHS.HOME },
     { code: 'DUES', title: 'Aidat takibi', text: 'Apartman yöneticileri için: dairelerin aidatları, borç takibi, makbuz.', icon: ReceiptText, path: PATHS.DUES },
-    { code: 'TENANT', title: 'Kiracı modu', text: 'Kirada oturanlar için: kendi kira ve aidat ödemeleriniz. Şimdilik mobil uygulamada.', icon: KeyRound, path: PATHS.TENANT_MODE },
+    { code: 'TENANT', title: 'Kiracı modu', text: 'Kirada oturanlar için: kendi kira ve aidat ödemeleriniz.', icon: KeyRound, path: PATHS.TENANT_MODE },
 ];
 
 /** Which modules the account uses. Open modules share one menu, so there is nothing to switch between. */

@@ -20,6 +20,8 @@ import {
     X,
     Settings,
     UserPlus,
+    MessageCircle,
+    RefreshCw,
     ChevronRight
 } from 'lucide-react';
 import { LiaUserEditSolid } from "react-icons/lia";
@@ -39,6 +41,9 @@ import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { InviteDrawer } from './components/InviteDrawer';
+import { rentReminderText } from './messages';
+import { ibanService } from '@/features/iban/service';
+import { openWhatsApp } from '@/lib/whatsapp';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { formatCurrency, formatDate, formatMoney } from '@/utils/format';
 import { installmentDueDate, isOverdue, overdueInstallments } from '@/utils/payments';
@@ -98,6 +103,9 @@ export default function TenantDetailPage() {
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isInviteOpen, setIsInviteOpen] = useState(false);
+    const [isRenewOpen, setIsRenewOpen] = useState(false);
+    // Without it the reminder simply leaves the IBAN out.
+    const { data: iban = '' } = useQuery({ queryKey: ['iban'], queryFn: ibanService.get });
     const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
     // Modal State
@@ -372,6 +380,7 @@ export default function TenantDetailPage() {
     const isUpdatingPayment = updatePaymentMutation.isPending;
 
     const overdueCount = overdueInstallments(tenant?.start_date, tenant?.payments);
+    const reminder = tenant && !tenant.is_archived ? rentReminderText(tenant, iban) : null;
     const fileCount = tenant?.files?.length ?? 0;
 
     const tabs = [
@@ -442,6 +451,24 @@ export default function TenantDetailPage() {
                     <LiaUserEditSolid className="w-5 h-5" />
                     <span className="font-medium">Düzenle</span>
                 </button>
+                {reminder && tenant && (
+                    <button
+                        onClick={() => { openWhatsApp(tenant.tenant_phone, reminder); setIsMobileDrawerOpen(false); }}
+                        className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200"
+                    >
+                        <MessageCircle className="w-5 h-5" />
+                        <span className="font-medium">WhatsApp'tan hatırlat</span>
+                    </button>
+                )}
+                {tenant && !tenant.is_archived && (
+                    <button
+                        onClick={() => { setIsRenewOpen(true); setIsMobileDrawerOpen(false); }}
+                        className="cursor-pointer w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[15px] text-app-surface-onLight dark:text-white/70 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-all duration-200"
+                    >
+                        <RefreshCw className="w-5 h-5" />
+                        <span className="font-medium">Sözleşmeyi yenile</span>
+                    </button>
+                )}
                 {tenant && !tenant.is_archived && (
                     <button
                         onClick={() => { setIsInviteOpen(true); setIsMobileDrawerOpen(false); }}
@@ -1011,6 +1038,15 @@ export default function TenantDetailPage() {
                 />
             )}
 
+            {tenant && (
+                <TenantFormModal
+                    renew
+                    isOpen={isRenewOpen}
+                    onClose={() => setIsRenewOpen(false)}
+                    initialData={tenant}
+                    onRenewed={(newId) => navigate(`/tenant/${newId}`, { replace: true })}
+                />
+            )}
             {isInviteOpen && tenant && <InviteDrawer tenant={tenant} onClose={() => setIsInviteOpen(false)} />}
 
             <TenantFormModal

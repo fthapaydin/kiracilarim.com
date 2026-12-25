@@ -21,6 +21,7 @@ import { setAuthSuccess, updateToken } from '@/features/auth';
 import { useSearchParams } from 'react-router-dom';
 import { LegalNote } from '@/components/shared/LegalNote';
 import { ModulesSection } from './ModulesSection';
+import { IbanSection } from './IbanSection';
 import { DeleteAccountSection } from './DeleteAccountSection';
 
 const TABS = ['profile', 'modules', 'appearance'] as const;
@@ -191,6 +192,13 @@ export default function SettingsPage() {
                                     </section>
 
                                     <div className="h-px bg-black/[0.08] dark:bg-white/[0.08]" />
+
+                                    {user?.modules?.includes('LANDLORD') && (
+                                        <>
+                                            <IbanSection />
+                                            <div className="h-px bg-black/[0.08] dark:bg-white/[0.08]" />
+                                        </>
+                                    )}
 
                                     {/* ── Active Security Section ── */}
                                     <section className="space-y-8">
