@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
 import { Payment } from '../types';
-import { formatAmountInput, formatMoney, parseAmountInput } from '@/utils/format';
+import { formatAmountInput, formatMoney, parseAmountInput, today } from '@/utils/format';
 
 interface PaymentUpdateModalProps {
     payment: Payment;
@@ -46,12 +46,6 @@ const STATUSES: { value: PaymentStatus; label: string; active: string }[] = [
 const LABEL = 'text-[10px] font-medium uppercase text-app-light-muted dark:text-white/40 ml-1';
 const FIELD = 'w-full bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 rounded-2xl py-4 px-4 text-sm outline-none focus:border-app-primary transition-all text-app-surface-onLight dark:text-white font-medium';
 
-// Local calendar day; toISOString() would give yesterday just after midnight in Turkey.
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 // ─── Inner Panel Content (shared between desktop & mobile) ────────────────────
 interface PanelContentProps extends PaymentUpdateModalProps {
     status: PaymentStatus;
@@ -70,8 +64,9 @@ const PanelContent = ({
     const amountError = status !== 'partial' || typed === 0 ? ''
         : typed >= due ? `Kısmi tutar ${formatMoney(due)} altında olmalı. Tamamı alındıysa "Ödendi" seçin.` : '';
     const dateError = status !== 'unpaid' && (!date || date > today()) ? 'Bugün veya daha önceki bir tarih seçin.' : '';
-    const ready = !amountError && !dateError && (status !== 'partial' || typed > 0);
     const hasReceipt = !!payment.is_paid || Number(payment.paid_amount) > 0;
+    // Nothing to save while an untouched installment stays unpaid.
+    const ready = status === 'unpaid' ? hasReceipt : !amountError && !dateError && (status === 'paid' || typed > 0);
 
     const submit = () => {
         // The saved amount decides the state on the server: 0 clears the payment,
@@ -179,7 +174,9 @@ export const PaymentUpdateModal = (props: PaymentUpdateModalProps) => {
     const [amount, setAmount] = useState(
         !payment.is_paid && paidSoFar > 0 ? formatAmountInput(String(paidSoFar).replace('.', ',')) : ''
     );
-    const [date, setDate] = useState(payment.payment_date?.slice(0, 10) || today());
+    // Until money is received, payment_date is the due date, not a collection date.
+    const received = !!payment.is_paid || paidSoFar > 0;
+    const [date, setDate] = useState((received && payment.payment_date?.slice(0, 10)) || today());
     const content = { ...props, status, setStatus, amount, setAmount, date, setDate };
 
     return (

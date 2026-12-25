@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency, formatDate } from '@/utils/format';
 
 interface UpcomingPayment {
     id: number;
@@ -12,6 +12,8 @@ interface UpcomingPayment {
     payment_date: string;
     days_until_due: number;
 }
+
+const dueLabel = (days: number) => (days < 0 ? `${-days} gün gecikti` : days === 0 ? 'Bugün' : `${days} gün kaldı`);
 
 interface UpcomingPaymentsListProps {
     payments: UpcomingPayment[];
@@ -24,8 +26,8 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
         <div className="bg-app-light-elevated dark:bg-[#161922] border border-app-light-border dark:border-white/5 rounded-3xl flex flex-col h-full shadow-sm dark:shadow-none">
             <div className="p-7 flex items-center justify-between">
                 <div>
-                    <h3 className="text-[16px] font-semibold text-app-surface-onLight dark:text-white">Yaklaşan Tahsilatlar</h3>
-                    <p className="text-[11px] text-app-light-muted dark:text-white/30 mt-0.5">Ödemesi yaklaşan kiracılar</p>
+                    <h3 className="text-[16px] font-semibold text-app-surface-onLight dark:text-white">Sıradaki tahsilatlar</h3>
+                    <p className="text-[11px] text-app-light-muted dark:text-white/30 mt-0.5">Geciken ve yaklaşan ödemeler</p>
                 </div>
                 <div className="w-10 h-10 rounded-2xl bg-app-primary/10 flex items-center justify-center text-app-primary">
                     <Clock className="w-5 h-5" />
@@ -42,7 +44,6 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                     </div>
                 ) : payments.map((payment, i) => {
                     const isUrgent = payment.days_until_due <= 3;
-                    const tenantId = payment.tenant_id || payment.id;
 
                     return (
                         <motion.div
@@ -50,7 +51,7 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: i * 0.05 }}
-                            onClick={() => navigate(`/tenant/${tenantId}`)}
+                            onClick={() => payment.tenant_id && navigate(`/tenant/${payment.tenant_id}`)}
                             className="group relative p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/[0.03] dark:border-white/[0.05] hover:border-app-primary/20 hover:shadow-lg hover:shadow-app-primary/5 transition-all cursor-pointer active:scale-[0.98]"
                         >
                             <div className="flex items-center gap-4">
@@ -64,16 +65,16 @@ export const UpcomingPaymentsList = ({ payments }: UpcomingPaymentsListProps) =>
                                     <h4 data-sr-mask className="text-[15px] font-medium text-app-surface-onLight dark:text-white truncate group-hover:text-app-primary transition-colors">{payment.tenant_name}</h4>
                                     <div className="flex items-center gap-2 mt-1">
                                         <Calendar className="w-3 h-3 text-app-light-muted dark:text-white/20" />
-                                        <p className="text-[11px] text-app-light-muted dark:text-white/40">{payment.payment_date}</p>
+                                        <p className="text-[11px] text-app-light-muted dark:text-white/40">{formatDate(payment.payment_date)}</p>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-[15px] font-semibold text-app-surface-onLight dark:text-white">{formatCurrency(payment.amount)}</p>
+                                    <p data-sr-mask className="text-[15px] font-semibold text-app-surface-onLight dark:text-white">{formatCurrency(payment.amount)}</p>
                                     <span className={cn(
-                                        "inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider",
+                                        "inline-block mt-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap",
                                         isUrgent ? "bg-red-400/10 text-red-400" : "bg-black/[0.03] dark:bg-white/5 text-app-light-muted dark:text-white/40"
                                     )}>
-                                        {payment.days_until_due} GÜN
+                                        {dueLabel(payment.days_until_due)}
                                     </span>
                                 </div>
                             </div>

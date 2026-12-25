@@ -19,11 +19,11 @@ export const StatCard = ({ label, value, icon: Icon, color, bg }: StatCardProps)
                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", bg, color)}>
                     <Icon className="w-5 h-5" />
                 </div>
-                <span className="hidden sm:inline text-[10px] text-app-light-muted dark:text-white/20">{label}</span>
+                <span className="hidden sm:inline text-[12px] text-app-light-muted dark:text-white/50">{label}</span>
             </div>
             <div className="min-w-0">
                 <p className="sm:hidden text-[11px] text-app-light-muted dark:text-white/40">{label}</p>
-                <h3 className="text-xl sm:text-2xl font-medium text-app-surface-onLight dark:text-white truncate">{value}</h3>
+                <h3 data-sr-mask className="text-xl sm:text-2xl font-medium text-app-surface-onLight dark:text-white truncate">{value}</h3>
             </div>
         </div>
     );

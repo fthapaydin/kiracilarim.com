@@ -17,7 +17,6 @@ import {
     SidebarAction,
     SidebarDivider,
     SidebarLabel,
-    SidebarTab,
 } from '@/components/shared/PanelKit';
 import { useQuery } from '@tanstack/react-query';
 import { TenantCardSkeleton } from './components/TenantCardSkeleton';
@@ -180,7 +179,7 @@ export default function TenantsPage() {
                 </div>
             </div>
 
-            <ActionSidebar>
+            <ActionSidebar label="Ekle veya ara">
                 {(close) => (
                     <>
                         <SidebarLabel>Kiracı Yönetimi</SidebarLabel>
@@ -194,7 +193,7 @@ export default function TenantsPage() {
 
                         <SidebarDivider />
 
-                        <SidebarLabel>Filtreleme</SidebarLabel>
+                        <SidebarLabel>Arama</SidebarLabel>
                         <div className="px-2 mb-6 space-y-4">
                             <div className="relative group">
                                 <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-app-light-muted/40 dark:text-white/20 group-focus-within:text-app-primary transition-colors" />
@@ -204,21 +203,6 @@ export default function TenantsPage() {
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.05] rounded-full py-2.5 pl-10 pr-4 text-[13px] outline-none focus:border-app-primary/40 transition-all placeholder:text-app-light-muted/40 dark:placeholder:text-white/15 font-normal"
-                                />
-                            </div>
-
-                            <div className="space-y-1">
-                                <SidebarTab
-                                    icon={Users2}
-                                    label={loading ? 'Aktif Kiracılar' : `Aktif Kiracılar (${activeCount})`}
-                                    active={activeTab === 'active'}
-                                    onClick={() => { setActiveTab('active'); close(); }}
-                                />
-                                <SidebarTab
-                                    icon={Archive}
-                                    label={loading ? 'Arşivlenenler' : `Arşivlenenler (${archivedCount})`}
-                                    active={activeTab === 'archived'}
-                                    onClick={() => { setActiveTab('archived'); close(); }}
                                 />
                             </div>
                         </div>
@@ -247,7 +231,7 @@ export default function TenantsPage() {
                                     {group.tenants.length}
                                 </span>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4">
                                 {group.tenants.map((tenant, i) => (
                                     <TenantCard key={tenant.tenant_id} tenant={tenant} index={i} />
                                 ))}
@@ -257,7 +241,7 @@ export default function TenantsPage() {
                 </div>
             ) : (
             /* Tenants Grid */
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-2 relative">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4 px-2 relative">
                 {loading ? (
                     [...Array(6)].map((_, i) => <TenantCardSkeleton key={i} />)
                 ) : (

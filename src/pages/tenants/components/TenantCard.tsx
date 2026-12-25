@@ -4,7 +4,10 @@ import { Archive, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tenant } from '../types';
 import { formatCurrency } from '@/utils/format';
+import { overdueInstallments } from '@/utils/payments';
 import { getPropertyType } from '@/utils/property';
+
+const METRIC_LABEL = 'text-[11px] text-app-light-muted dark:text-white/45 leading-none truncate';
 
 interface TenantCardProps {
     tenant: Tenant;
@@ -30,7 +33,7 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
     const paidMonths = (tenant.payments || []).filter(p =>
         p.is_paid === true || p.is_paid === 1
     ).length;
-    const progress = Math.min(paidMonths / totalMonths, 1);
+    const overdue = isArchived ? 0 : overdueInstallments(tenant.start_date, tenant.payments);
 
     return (
         <motion.div
@@ -98,45 +101,29 @@ export const TenantCard = ({ tenant, index }: TenantCardProps) => {
                     {/* Bottom Metrics */}
                     <div className="p-4 flex items-center justify-between">
                         {/* Rent */}
-                        <div className="flex-1">
-                            <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Aylık Kira</p>
-                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5">{formatCurrency(rentAmount)}</p>
+                        <div className="flex-1 min-w-0">
+                            <p className={METRIC_LABEL}>Aylık kira</p>
+                            <p data-sr-mask className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5">{formatCurrency(rentAmount)}</p>
                         </div>
 
-                        <div className="w-[1px] h-8 bg-app-light-border dark:bg-white/5 mx-3" />
+                        <div className="w-[1px] h-8 bg-app-light-border dark:bg-white/5 mx-2.5 shrink-0" />
 
                         {/* Payment */}
-                        <div className="flex-[1.2] flex items-center gap-2">
-                            <div className="flex-1 min-w-0">
-                                <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Ödeme Dönemi</p>
+                        <div className="flex-1 min-w-0">
+                                <p className={METRIC_LABEL}>Ödenen</p>
                                 <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate">
-                                    {paidMonths}/{totalMonths} Ay
+                                    {paidMonths}/{totalMonths} ay
                                 </p>
-                            </div>
-                            {/* Progress Circle */}
-                            <div className="relative w-8 h-8 flex items-center justify-center shrink-0">
-                                <svg className="w-full h-full -rotate-90">
-                                    <circle cx="16" cy="16" r="14" className="stroke-app-light-border dark:stroke-white/5 fill-none" strokeWidth="2.5" />
-                                    <circle
-                                        cx="16" cy="16" r="14"
-                                        className={cn("fill-none transition-all duration-1000", accentColor)}
-                                        stroke="currentColor"
-                                        strokeWidth="2.5"
-                                        strokeDasharray={2 * Math.PI * 14}
-                                        strokeDashoffset={2 * Math.PI * 14 * (1 - progress)}
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                                <span className={cn("absolute text-[8px] font-medium", accentColor)}>%{Math.round(progress * 100)}</span>
-                            </div>
                         </div>
 
-                        <div className="w-[1px] h-8 bg-app-light-border dark:bg-white/5 mx-3" />
+                        <div className="w-[1px] h-8 bg-app-light-border dark:bg-white/5 mx-2.5 shrink-0" />
 
-                        {/* Property Type */}
-                        <div className="flex-1">
-                            <p className="text-[10px] text-app-light-muted dark:text-white/20 font-medium uppercase leading-none">Mülk Tipi</p>
-                            <p className="text-sm font-medium text-app-surface-onLight dark:text-white mt-1.5 truncate">{isBusiness ? 'İşyeri' : 'Konut'}</p>
+                        {/* Overdue installments */}
+                        <div className="flex-1 min-w-0">
+                            <p className={METRIC_LABEL}>Geciken</p>
+                            <p className={cn("text-sm font-medium mt-1.5 truncate", overdue > 0 ? "text-red-500 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400")}>
+                                {overdue > 0 ? `${overdue} taksit` : 'Yok'}
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -97,7 +97,7 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                             </SecondaryButton>
                         ) : (
                             <PrimaryButton data-sr-name="dues_mark_paid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: true }, { onSuccess: onClose })}>
-                                {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödendi ({formatCurrency(a.monthlyAmount!)})
+                                {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödendi (<span data-sr-mask>{formatCurrency(a.monthlyAmount!)}</span>)
                             </PrimaryButton>
                         )}
                         <SecondaryButton className="w-full" onClick={() => setEditing(true)}>Aidat bilgilerini düzenle</SecondaryButton>

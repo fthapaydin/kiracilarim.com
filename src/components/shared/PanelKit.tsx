@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Filter, Loader2, X } from 'lucide-react';
+import { ChevronRight, Filter, Loader2, Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePortalTarget } from '@/hooks';
 
@@ -137,8 +137,8 @@ export function FormDrawer({ open, title, titleMask, subtitle, formId, submitLab
     );
 }
 
-/** Page actions: in the right column on desktop, in a side drawer opened by a round button on mobile. */
-export function ActionSidebar({ children }: { children: (close: () => void) => React.ReactNode }) {
+/** Page actions: in the right column on desktop, in a side drawer opened by a labelled button on mobile. */
+export function ActionSidebar({ children, label = 'İşlemler' }: { children: (close: () => void) => React.ReactNode; label?: string }) {
     const portalTarget = usePortalTarget();
     const isLarge = useIsLargeScreen();
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -155,10 +155,10 @@ export function ActionSidebar({ children }: { children: (close: () => void) => R
         <>
             <div className="lg:hidden fixed bottom-10 right-6 z-[60]">
                 <button
-                    onClick={() => setMobileOpen(true)} aria-label="İşlemler"
-                    className="w-14 h-14 rounded-full bg-app-primary text-white shadow-lg flex items-center justify-center border border-white/10"
+                    onClick={() => setMobileOpen(true)}
+                    className="cursor-pointer h-13 px-5 rounded-full bg-app-primary text-white text-[15px] font-medium shadow-lg flex items-center gap-2 border border-white/10"
                 >
-                    <Filter className="w-6 h-6" />
+                    <Plus className="w-5 h-5" /> {label}
                 </button>
             </div>
             <AnimatePresence>

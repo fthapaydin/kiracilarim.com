@@ -88,7 +88,7 @@ export default function DuesPage() {
             {data && (
                 <section className={cn(cardBase, 'mx-2 p-5')} aria-label="Bu ay özeti">
                     <p className={cn('text-[12px]', mutedText)}>Bu ay toplanan</p>
-                    <p className="mt-1 text-2xl font-medium tabular-nums">
+                    <p data-sr-mask className="mt-1 text-2xl font-medium tabular-nums">
                         {formatCurrency(data.collectedTotal)} <span className={cn('text-base', mutedText)}>/ {formatCurrency(data.expectedTotal)}</span>
                     </p>
                     <div className="mt-4 h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.06] overflow-hidden" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
@@ -97,7 +97,7 @@ export default function DuesPage() {
                     <div className={cn('mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]', mutedText)}>
                         <span>{data.paidCount} ödedi</span>
                         <span>{data.unpaidCount} bekliyor</span>
-                        {data.overdueTotal > 0 && <span className="text-rose-500">Toplam borç {formatCurrency(data.overdueTotal)}</span>}
+                        {data.overdueTotal > 0 && <span data-sr-mask className="text-rose-500">Toplam borç {formatCurrency(data.overdueTotal)}</span>}
                     </div>
                 </section>
             )}
@@ -135,7 +135,7 @@ export default function DuesPage() {
                                                 </span>
                                                 <span className="flex-1 min-w-0">
                                                     <span data-sr-mask={a.residentName ? '' : undefined} className="block text-[14px] font-medium truncate">{a.residentName || unitName(a.doorNumber)}</span>
-                                                    <span className={cn('block text-[12px] mt-0.5 truncate', a.overdueMonths > 1 ? 'text-rose-500' : mutedText)}>
+                                                    <span data-sr-mask className={cn('block text-[12px] mt-0.5 truncate', a.overdueMonths > 1 ? 'text-rose-500' : mutedText)}>
                                                         {[
                                                             unitName(a.doorNumber),
                                                             tracked && formatCurrency(a.monthlyAmount!),

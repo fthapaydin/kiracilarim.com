@@ -31,6 +31,7 @@ export function ReceiptSheet({ number, rows, phone = null, onClose }: {
         <div className="print-sheet fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/40 print:static print:block print:p-0 print:bg-white" onClick={onClose}>
             <div
                 role="dialog"
+                data-sr-block
                 aria-modal="true"
                 aria-label="Kira tahsilat makbuzu"
                 onClick={(e) => e.stopPropagation()}
@@ -57,14 +58,14 @@ export function ReceiptSheet({ number, rows, phone = null, onClose }: {
                     <p className="text-xs text-black/50 pt-2">Bu makbuz Kiranet ile oluşturulmuştur.</p>
                 </div>
                 <div className="flex gap-3 px-6 pb-6 print:hidden">
-                    <a
-                        href={whatsAppUrl(phone, text)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-3 rounded-xl text-sm font-medium bg-[#128C4A] text-white hover:bg-[#0F7A40] flex items-center justify-center gap-2"
+                    {/* A button, not a link: the address holds the whole receipt and must not sit in the page. */}
+                    <button
+                        type="button"
+                        onClick={() => window.open(whatsAppUrl(phone, text), '_blank', 'noopener,noreferrer')}
+                        className="cursor-pointer flex-1 py-3 rounded-xl text-sm font-medium bg-[#128C4A] text-white hover:bg-[#0F7A40] flex items-center justify-center gap-2"
                     >
                         <MessageCircle className="w-4 h-4" /> WhatsApp
-                    </a>
+                    </button>
                     <button
                         type="button"
                         onClick={() => window.print()}

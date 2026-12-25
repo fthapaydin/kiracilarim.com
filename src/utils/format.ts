@@ -30,8 +30,18 @@ export const formatMoney = (amount: number) =>
         maximumFractionDigits: 2,
     }).format(amount);
 
-/** Formats a typed amount as "1.250,50" (at most two decimals). */
+/** Local calendar day as yyyy-mm-dd; toISOString() would give yesterday just after midnight in Turkey. */
+export const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/**
+ * Formats a typed amount as "1.250,50" (at most two decimals). A dot is a thousands
+ * separator (people do type "20.000"), except in a pasted "1250.50".
+ */
 export const formatAmountInput = (value: string) => {
+    if (/^\d{4,}\.\d{1,2}$/.test(value)) value = value.replace('.', ',');
     const [whole, ...rest] = value.replace(/[^\d,]/g, '').split(',');
     const digits = whole.slice(0, 9);
     const grouped = digits ? Number(digits).toLocaleString('tr-TR') : '';

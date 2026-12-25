@@ -113,7 +113,7 @@ export default function PropertiesPage() {
         <div className="space-y-8 pb-32">
             <PageHeader title="Mülklerim" subtitle="Mülk, bina, daire ve dükkanlarınızı tek yerden yönetin" />
 
-            <ActionSidebar>
+            <ActionSidebar label="Ekle veya ara">
                 {(close) => (
                     <>
                         <SidebarLabel>Mülk Yönetimi</SidebarLabel>

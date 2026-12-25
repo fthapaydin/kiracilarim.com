@@ -95,7 +95,7 @@ export default function HomePage() {
                                         <span className="text-[10px] font-bold text-emerald-500 uppercase">ÖDENEN</span>
                                         <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                                     </div>
-                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.paid.amount)}</h4>
+                                    <h4 data-sr-mask className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.paid.amount)}</h4>
                                     <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.paid.count} Adet Ödeme</p>
                                 </div>
                                 <div className="p-5 rounded-2xl bg-amber-400/5 border border-amber-400/10">
@@ -103,7 +103,7 @@ export default function HomePage() {
                                         <span className="text-[10px] font-bold text-amber-500 uppercase">BEKLEYEN</span>
                                         <Clock className="w-4 h-4 text-amber-500" />
                                     </div>
-                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.pending.amount)}</h4>
+                                    <h4 data-sr-mask className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.pending.amount)}</h4>
                                     <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.pending.count} Adet Ödeme</p>
                                 </div>
                                 <div className="p-5 rounded-2xl bg-red-400/5 border border-red-400/10">
@@ -111,7 +111,7 @@ export default function HomePage() {
                                         <span className="text-[10px] font-bold text-red-500 uppercase">GECİKEN</span>
                                         <AlertCircle className="w-4 h-4 text-red-500" />
                                     </div>
-                                    <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.overdue.amount)}</h4>
+                                    <h4 data-sr-mask className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.payment_status_analysis.overdue.amount)}</h4>
                                     <p className="text-[11px] text-app-light-muted dark:text-white/40 mt-1">{stats.payment_status_analysis.overdue.count} Adet Ödeme</p>
                                 </div>
                             </div>
@@ -172,7 +172,7 @@ export default function HomePage() {
                                             </div>
                                             <div>
                                                 <p className="text-[10px] text-app-light-muted dark:text-white/40 uppercase">Toplam Depozito</p>
-                                                <h4 className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.summary.total_deposits)}</h4>
+                                                <h4 data-sr-mask className="text-lg font-medium text-app-surface-onLight dark:text-white">{formatCurrency(stats.summary.total_deposits)}</h4>
                                             </div>
                                         </div>
                                     </div>

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LucideIcon, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
+import { PATHS } from "@/routes/paths";
 import { User } from "@/features/auth/types";
 
 interface NavItem {
@@ -33,7 +34,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                 "hidden lg:flex flex-col relative z-40 transition-all duration-300 h-screen sticky top-0",
                 "bg-white dark:bg-[#0F1117]",
                 "border-r border-black/[0.08] dark:border-white/10",
-                isOpen ? "w-[275px]" : "w-[88px]"
+                isOpen ? "w-[248px]" : "w-[88px]"
             )}
         >
             {/* Premium Branding Section */}
@@ -68,7 +69,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                                 <span className="text-[20px] font-semibold tracking-tight text-[#0F1117] dark:text-white leading-none">
                                     Kiranet
                                 </span>
-                                <span className="text-[9px] text-[#0F1117]/30 dark:text-white/20 mt-1.5">
+                                <span className="text-[11px] text-[#0F1117]/50 dark:text-white/45 mt-1.5">
                                     Mülk Yönetimi
                                 </span>
                             </motion.div>
@@ -78,15 +79,19 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 px-4 mt-2 space-y-2">
+            <nav className="flex-1 min-h-0 overflow-y-auto px-4 mt-2 space-y-1">
                 {navItems.map((item) => {
-                    const isActive = location.pathname === item.path;
+                    // A tenant, ticket or purchase page belongs to the menu entry it was opened from.
+                    const isActive = location.pathname === item.path
+                        || (item.path === PATHS.HOME && /^\/tenants?(\/|$)/.test(location.pathname))
+                        || (item.path === PATHS.SUPPORT && location.pathname.startsWith('/support/'))
+                        || (item.path === PATHS.SUBSCRIPTION && location.pathname === PATHS.ORDERS);
                     return (
                         <Link
                             key={item.path}
                             to={item.path}
                             className={cn(
-                                "flex items-center gap-4 px-4 py-3.5 rounded-full transition-all duration-200 group relative w-fit max-w-full",
+                                "flex items-center gap-3.5 px-4 py-3 rounded-full transition-all duration-200 group relative w-full",
                                 isActive
                                     ? "bg-app-primary/[0.05] text-app-primary"
                                     : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
@@ -94,7 +99,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                         >
                             <div className="relative flex items-center justify-center">
                                 <item.icon className={cn(
-                                    "w-7 h-7 transition-all duration-200",
+                                    "w-[22px] h-[22px] transition-all duration-200",
                                     isActive
                                         ? "text-app-primary"
                                         : "text-app-surface-onLight dark:text-white"
@@ -109,7 +114,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
 
                             {isOpen && (
                                 <span className={cn(
-                                    "text-[20px] pr-6",
+                                    "text-[16px] whitespace-nowrap",
                                     isActive
                                         ? "font-medium"
                                         : "font-normal"
@@ -182,7 +187,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                             </p>
                             {config?.subscription && (
                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[10px] text-app-primary">
+                                    <span className="text-[12px] text-app-primary">
                                         {config.subscription.active_subscription?.name || "Ücretsiz Plan"}
                                     </span>
                                 </div>

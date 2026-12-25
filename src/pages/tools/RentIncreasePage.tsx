@@ -38,7 +38,7 @@ function Calculator() {
                     error={rateError}
                     hint={`${latestRate.label} yenilemeleri için ${latestRate.value} (TÜİK, ${latestRate.source} verisi). Başka bir ay için o ayın oranını yazın.`}
                 >
-                    <input className={field} inputMode="decimal" placeholder="Örn. 31,13" value={rate} onChange={(e) => setRate(formatAmountInput(e.target.value))} />
+                    <input className={field} inputMode="decimal" placeholder="Örn. 31,13" value={rate} onChange={(e) => setRate(formatAmountInput(e.target.value.replace('.', ',')))} />
                 </Field>
             </div>
             <div aria-live="polite">

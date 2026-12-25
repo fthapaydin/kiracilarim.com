@@ -8,6 +8,7 @@ import {
     toWebTenant,
     unwrap,
 } from "../../lib/java-api";
+import { today } from "../../utils/format";
 import type { StatsResponse } from "../../pages/home/types";
 import type { Tenant, TenantDetail } from "../../types/tenant";
 
@@ -236,6 +237,7 @@ export const dashboardService = {
             ids,
             isPaid,
             paidAmount,
+            paymentDate: isPaid ? today() : undefined,
         });
         unwrap(response.data);
         return response.data;

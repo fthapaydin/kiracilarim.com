@@ -15,7 +15,8 @@ function validate(v: Values) {
     const e: Partial<Record<keyof Values, string>> = {};
     if (v.tenant.trim().length < 2) e.tenant = 'Kiracının adını yazın.';
     if (v.landlord.trim().length < 2) e.landlord = 'Mülk sahibinin adını yazın.';
-    if (!v.period) e.period = 'Kiranın ait olduğu ayı seçin.';
+    // Some desktop browsers show the month field as plain text.
+    if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(v.period)) e.period = 'Kiranın ait olduğu ayı seçin (örn. 2026-12).';
     if (!v.date) e.date = 'Tahsilat tarihini seçin.';
     const paid = parseAmountInput(v.paid);
     if (!paid) e.paid = 'Alınan tutarı yazın.';

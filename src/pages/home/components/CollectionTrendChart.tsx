@@ -62,7 +62,7 @@ export const CollectionTrendChart = ({ monthlyIncomeReport }: CollectionTrendCha
 
                                 {/* Tooltip on Hover */}
                                 <div className="absolute -top-10 opacity-0 group-hover/bar:opacity-100 transition-all duration-300 pointer-events-none translate-y-2 group-hover/bar:translate-y-0">
-                                    <div className="bg-[#0F1117] text-white text-[10px] py-1.5 px-3 rounded-lg shadow-xl whitespace-nowrap">
+                                    <div data-sr-mask className="bg-[#0F1117] text-white text-[10px] py-1.5 px-3 rounded-lg shadow-xl whitespace-nowrap">
                                         {formatCurrency(report.total_income)}
                                     </div>
                                     <div className="w-2 h-2 bg-[#0F1117] rotate-45 mx-auto -mt-1" />

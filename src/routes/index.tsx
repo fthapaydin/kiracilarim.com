@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import Root from "./root";
+import RouteError from "./error";
 import { PATHS } from "./paths";
 
 // Lazy loading pages
@@ -28,6 +29,7 @@ const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
 export const router = createBrowserRouter([
     {
         path: PATHS.ROOT,
+        errorElement: <RouteError />,
         element: (
             <Suspense fallback={null}>
                 <Root />

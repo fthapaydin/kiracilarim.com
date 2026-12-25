@@ -1,7 +1,7 @@
 import React, { lazy, useState, useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
-import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText, KeyRound } from "lucide-react";
+import { Users2, Settings, Ticket, Briefcase, LifeBuoy, Building2, Wallet, ReceiptText, KeyRound } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { logout, updateUser, setConfig } from "@/features/auth";
 import { authService } from "@/features/auth/service";
@@ -60,13 +60,15 @@ const PrivateLayout: React.FC = () => {
         { name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
         { name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
         { name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
+        { name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
         // Always listed: without the DUES module the page explains how to turn it on.
         { name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText, badge: user?.modules?.includes('DUES') ? undefined : "Kapalı" },
-        { name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound, badge: "Yakında" },
+        // Only for people who rent themselves; the page points them to the mobile app.
+        ...(user?.user_type === 'TENANT' || user?.modules?.includes('TENANT')
+            ? [{ name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound }]
+            : []),
         { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
-        { name: "Satın almalarım", path: PATHS.ORDERS, icon: ShoppingBag },
         { name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },
-        { name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
         { name: "Ayarlar", path: PATHS.SETTINGS, icon: Settings },
     ];
 

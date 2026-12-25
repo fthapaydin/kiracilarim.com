@@ -18,19 +18,13 @@ import { propertyService } from '@/features/property/service';
 import { dashboardService } from '@/features/dashboard/service';
 import { PATHS } from '@/routes/paths';
 import type { Tenant } from '@/types/tenant';
+import { installmentDueDate } from '@/utils/payments';
 import { ExpenseForm } from './ExpenseForm';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const NO_PROPERTY = -1;
 
 interface Totals { name: string; income: number; expense: number }
-
-/** Start date + (month - 1) months, as the mobile app does when a payment has no date. */
-function dueDate(start: string, month: number): Date {
-    const d = new Date(start);
-    d.setMonth(d.getMonth() + month - 1);
-    return d;
-}
 
 /** Rent received in `year`: a payment counts in the year it was received (same rule as the mobile app). */
 function incomeOf(t: Tenant, year: number): number {
@@ -39,8 +33,8 @@ function incomeOf(t: Tenant, year: number): number {
         const paidAmount = Number(p.paid_amount || 0);
         const paid = paidAmount > 0 ? paidAmount : (p.is_paid ? Number(p.amount || 0) : 0);
         if (!paid) continue;
-        const received = p.payment_date ? new Date(p.payment_date) : dueDate(t.start_date, p.month);
-        if (received.getFullYear() === year) sum += paid;
+        const received = p.payment_date ? new Date(p.payment_date) : installmentDueDate(t.start_date, p.month);
+        if (received?.getFullYear() === year) sum += paid;
     }
     return sum;
 }
@@ -169,11 +163,11 @@ export default function ExpensesPage() {
                             <li key={id} className="flex items-center justify-between gap-4 px-5 py-3.5">
                                 <div className="min-w-0">
                                     <p className="text-[14px] font-medium truncate">{t.name}</p>
-                                    <p className={cn('text-[12px] mt-0.5', mutedText)}>
+                                    <p data-sr-mask className={cn('text-[12px] mt-0.5', mutedText)}>
                                         Tahsilat {formatCurrency(t.income)} · Gider {formatCurrency(t.expense)}
                                     </p>
                                 </div>
-                                <span className={cn('text-[15px] font-medium tabular-nums', t.income - t.expense < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400')}>
+                                <span data-sr-mask className={cn('text-[15px] font-medium tabular-nums', t.income - t.expense < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400')}>
                                     {formatCurrency(t.income - t.expense)}
                                 </span>
                             </li>
@@ -207,7 +201,7 @@ export default function ExpensesPage() {
                         <div key={m}>
                             <div className={cn('flex items-center justify-between text-[12px] px-1 mb-2', mutedText)}>
                                 <span>{MONTHS[m]} {year}</span>
-                                <span className="tabular-nums">{formatCurrency(list.reduce((s, e) => s + Number(e.amount || 0), 0))}</span>
+                                <span data-sr-mask className="tabular-nums">{formatCurrency(list.reduce((s, e) => s + Number(e.amount || 0), 0))}</span>
                             </div>
                             <ul className={cn(cardBase, 'divide-y divide-app-light-border dark:divide-white/5')}>
                                 {list.map(e => (
@@ -218,7 +212,7 @@ export default function ExpensesPage() {
                                                 {[e.propertyName, formatDate(e.expenseDate), e.description].filter(Boolean).join(' · ')}
                                             </p>
                                         </button>
-                                        <span className="text-[14px] font-medium tabular-nums">{formatCurrency(e.amount)}</span>
+                                        <span data-sr-mask className="text-[14px] font-medium tabular-nums">{formatCurrency(e.amount)}</span>
                                         <RowMenu items={[
                                             { label: 'Düzenle', onClick: () => setForm({ open: true, item: e }) },
                                             { label: 'Kaldır', danger: true, onClick: () => setRemoving(e) },

@@ -13,7 +13,9 @@ import { useAppDispatch, usePageTitle } from '@/hooks';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { subscriptionService } from '@/features/subscription/service';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { PATHS } from '@/routes/paths';
 import { formatMoney } from '@/utils/format';
 import { resetHeader, setHeaderLoading, setHeaderTitle } from '@/features/ui';
 import { AppPurchaseModal } from './components/AppPurchaseModal';
@@ -55,8 +57,8 @@ function PricingColumn({ plan, saving, isCurrent, onPurchase, isLast }: {
     const decPart = price.toFixed(2).split('.')[1];
 
     const features = [
-        { label: Number(plan.max_tenants) === 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
-        { label: Number(plan.max_files) === 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
+        { label: Number(plan.max_tenants) <= 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
+        { label: Number(plan.max_files) <= 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
         { label: 'Gelişmiş Raporlama', included: plan.can_generate_reports },
         { label: 'Bildirim Sistemi', included: plan.can_receive_notifications },
         { label: 'Reklamsız Deneyim', included: !plan.show_ads },
@@ -374,7 +376,7 @@ export default function SubscriptionPage() {
     }, [isLoadingCurrent, isLoadingPlans, dispatch]);
 
 
-    const isFull = (p: SubscriptionPlan) => Number(p.max_tenants) === 0;
+    const isFull = (p: SubscriptionPlan) => Number(p.max_tenants) <= 0;
     const yearlyFull = plans.find(p => isFull(p) && p.duration_unit === 'year');
     const monthlyFull = plans.find(p => isFull(p) && p.duration_unit === 'month');
     // Same order as the mobile app: yearly full plan, monthly full plan, limited plans.
@@ -399,6 +401,7 @@ export default function SubscriptionPage() {
                         </div>
                         <h2 className="text-[17px] font-medium text-app-surface-onLight dark:text-white">Planlar</h2>
                     </div>
+                    <Link to={PATHS.ORDERS} className="text-sm font-medium text-app-primary hover:underline">Satın almalarım</Link>
                 </div>
 
                 {/* Plan Columns */}

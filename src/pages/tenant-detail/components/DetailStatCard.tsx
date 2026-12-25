@@ -43,7 +43,7 @@ export const DetailStatCard = ({
 
             {/* Content */}
             <div className="space-y-0.5">
-                <h3 className="text-lg text-app-surface-onLight dark:text-white">
+                <h3 data-sr-mask className="text-lg text-app-surface-onLight dark:text-white">
                     {value}
                 </h3>
                 <p className="text-[10px] text-app-light-muted dark:text-white/40">

@@ -8,6 +8,7 @@ import {
     Loader2,
     Zap
 } from 'lucide-react';
+import { useToast } from '@/components/Toast';
 import { cn } from '@/lib/utils';
 import { dashboardService } from '@/features/dashboard/service';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,17 +21,18 @@ import { subscriptionService } from '@/features/subscription/service';
 export const TenantLockOverlay: React.FC = () => {
     const dispatch = useAppDispatch();
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
     const { config } = useAppSelector((state) => state.auth);
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
-    // Fetch Plan Details to get max_tenants
-    const { data: plan } = useQuery({
-        queryKey: ['plan-details', config?.subscription?.active_subscription?.id],
-        queryFn: () => subscriptionService.getPlanDetails(config?.subscription?.active_subscription?.id || 0),
-        enabled: !!config?.subscription?.active_subscription?.id
+    // The plan list only holds plans on sale, so the free plan's limit comes from here.
+    const { data: subscription } = useQuery({
+        queryKey: ['current-subscription'],
+        queryFn: subscriptionService.getCurrentSubscription,
     });
 
-    const maxTenants = plan?.max_tenants || 0;
+    // 0 = unlimited (or not loaded yet).
+    const maxTenants = Math.max(0, Number(subscription?.max_tenants) || 0);
 
     const { data: allTenants = [], isLoading } = useQuery({
         queryKey: ['tenants-all'],
@@ -53,6 +55,9 @@ export const TenantLockOverlay: React.FC = () => {
             }
             queryClient.invalidateQueries({ queryKey: ['stats'] });
             queryClient.invalidateQueries({ queryKey: ['tenants'] });
+        },
+        onError: (err: any) => {
+            showToast(err?.response?.data?.message || err?.message || 'Seçim kaydedilemedi. Tekrar deneyin.', 'error');
         }
     });
 
@@ -93,7 +98,7 @@ export const TenantLockOverlay: React.FC = () => {
                             Deneme Süreniz <span className="text-app-primary">Sona Erdi</span>
                         </h2>
                         <p className="text-app-light-muted dark:text-white/40 max-w-2xl text-base sm:text-lg leading-relaxed">
-                            <span className="font-bold text-app-surface-onLight dark:text-white">{config?.subscription?.active_subscription?.name || "Ücretsiz plan"}</span> limitleriniz dahilinde yönetmeye devam etmek istediğiniz <span className="text-app-primary font-bold">{maxTenants}</span> kiracıyı seçmeniz gerekiyor.
+                            <span className="font-bold text-app-surface-onLight dark:text-white">{config?.subscription?.active_subscription?.name || "Ücretsiz plan"}</span> limitleriniz dahilinde yönetmeye devam etmek istediğiniz {maxTenants > 0 && <span className="text-app-primary font-bold">en fazla {maxTenants}</span>} kiracıyı seçmeniz gerekiyor.
                             Daha fazla kiracı yönetmek isterseniz dilediğiniz zaman üst pakete geçiş yapabilirsiniz.
                         </p>
                     </div>
@@ -101,7 +106,7 @@ export const TenantLockOverlay: React.FC = () => {
                     <div className="flex flex-col items-end gap-2">
                         <div className="px-4 py-2 rounded-2xl bg-app-primary/5 border border-app-primary/10">
                             <span className="text-[13px] font-semibold text-app-primary">
-                                {selectedIds.length} / {maxTenants} Kiracı Seçildi
+                                {maxTenants > 0 ? `${selectedIds.length} / ${maxTenants}` : selectedIds.length} Kiracı Seçildi
                             </span>
                         </div>
                     </div>
@@ -142,7 +147,7 @@ export const TenantLockOverlay: React.FC = () => {
                                                 {isSelected ? <Check className="w-7 h-7" /> : <Users2 className="w-7 h-7" />}
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-[18px] font-bold text-app-surface-onLight dark:text-white">{formatCurrency(tenant.rent_amount)}</p>
+                                                <p className="text-[18px] font-bold text-app-surface-onLight dark:text-white" data-sr-mask>{formatCurrency(tenant.rent_amount)}</p>
                                                 <p className="text-[11px] text-app-light-muted dark:text-white/30  mt-1">Aylık Kira</p>
                                             </div>
                                         </div>

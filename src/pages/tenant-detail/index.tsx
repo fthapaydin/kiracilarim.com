@@ -37,6 +37,7 @@ import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
 import { formatCurrency, formatDate, formatMoney } from '@/utils/format';
+import { installmentDueDate, isOverdue, overdueInstallments } from '@/utils/payments';
 import { formatPhoneNumber } from '@/lib/utils';
 import { DetailStatCard, DetailStatCardSkeleton } from './components/DetailStatCard';
 import { getPropertyType } from '@/utils/property';
@@ -340,12 +341,12 @@ export default function TenantDetailPage() {
 
     const isUpdatingPayment = updatePaymentMutation.isPending;
 
-    const unpaidCount = tenant?.payments.filter(p => !p.is_paid).length || 0;
+    const overdueCount = overdueInstallments(tenant?.start_date, tenant?.payments);
     const fileCount = tenant?.files?.length ?? 0;
 
     const tabs = [
         { id: 'info', label: 'Bilgiler', icon: Info, count: undefined },
-        { id: 'payments', label: 'Ödemeler', icon: CreditCard, count: unpaidCount > 0 ? unpaidCount : undefined },
+        { id: 'payments', label: 'Ödemeler', icon: CreditCard, count: overdueCount > 0 ? overdueCount : undefined },
         { id: 'files', label: 'Dosyalar', icon: FileText, count: fileCount > 0 ? fileCount : undefined },
     ] as const;
 
@@ -623,7 +624,7 @@ export default function TenantDetailPage() {
                             <MobileInfoSection title="Sözleşme Bilgileri" icon={FileText}>
                                 <MobileInfoRow label="Başlangıç Tarihi" value={formatDate(tenant.start_date)} />
                                 <MobileInfoRow label="Sözleşme Süresi" value={`${tenant.contract_duration} Ay`} />
-                                <MobileInfoRow label="Depozito" value={formatCurrency(tenant.deposit_amount)} />
+                                <MobileInfoRow mask label="Depozito" value={formatCurrency(tenant.deposit_amount)} />
                             </MobileInfoSection>
                         </motion.div>
                     )}
@@ -676,6 +677,8 @@ export default function TenantDetailPage() {
                                         const isPaid = !!payment.is_paid;
                                         const paidSoFar = Number(payment.paid_amount) || 0;
                                         const isPartial = !isPaid && paidSoFar > 0;
+                                        const isLate = isOverdue(tenant.start_date, payment);
+                                        const due = installmentDueDate(tenant.start_date, payment.month);
                                         const canSelect = !isPaid;
                                         const isSelected = selectedIds.has(payment.payment_id);
 
@@ -710,7 +713,7 @@ export default function TenantDetailPage() {
                                                 {/* Left Status Bar */}
                                                 <div className={cn(
                                                     "w-1.5 flex-shrink-0",
-                                                    isPaid ? "bg-emerald-500" : isPartial ? "bg-amber-500" : "bg-red-500"
+                                                    isPaid ? "bg-emerald-500" : isLate ? "bg-red-500" : isPartial ? "bg-amber-500" : "bg-slate-300 dark:bg-white/15"
                                                 )} />
 
                                                 <div className="flex-1 flex items-center justify-between p-4 gap-3">
@@ -728,11 +731,11 @@ export default function TenantDetailPage() {
                                                         ) : (
                                                             <div className={cn(
                                                                 "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0",
-                                                                isPaid ? "bg-emerald-500/10" : isPartial ? "bg-amber-500/10" : "bg-red-500/10"
+                                                                isPaid ? "bg-emerald-500/10" : isLate ? "bg-red-500/10" : isPartial ? "bg-amber-500/10" : "bg-black/5 dark:bg-white/5"
                                                             )}>
                                                                 {isPaid
                                                                     ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                                                                    : <Clock className={cn("w-5 h-5", isPartial ? "text-amber-500" : "text-red-400")} />
+                                                                    : <Clock className={cn("w-5 h-5", isLate ? "text-red-400" : isPartial ? "text-amber-500" : "text-app-light-muted dark:text-white/40")} />
                                                                 }
                                                             </div>
                                                         )}
@@ -741,17 +744,17 @@ export default function TenantDetailPage() {
                                                             <p className="text-sm font-medium text-app-surface-onLight dark:text-white">
                                                                 {payment.month}. Taksit
                                                             </p>
-                                                            <p className="text-xs text-app-light-muted dark:text-white/40 mt-0.5">
+                                                            <p data-sr-mask className="text-xs text-app-light-muted dark:text-white/40 mt-0.5">
                                                                 {isPartial
-                                                                    ? `${formatMoney(paidSoFar)} alındı, ${formatMoney(Number(payment.amount) - paidSoFar)} kaldı`
-                                                                    : payment.payment_date
-                                                                    ? formatDate(payment.payment_date)
-                                                                    : (isPaid ? 'Ödendi' : 'Bekleniyor')}
+                                                                    ? `${formatMoney(paidSoFar)} alındı, ${formatMoney(Number(payment.amount) - paidSoFar)} kaldı${isLate ? ' · Gecikti' : ''}`
+                                                                    : isPaid
+                                                                    ? (payment.payment_date ? `Tahsilat: ${formatDate(payment.payment_date)}` : 'Ödendi')
+                                                                    : due ? `Vade: ${formatDate(due.toString())}${isLate ? ' · Gecikti' : ''}` : 'Bekleniyor'}
                                                             </p>
                                                         </div>
                                                     </div>
 
-                                                    <p className="text-base font-medium text-app-surface-onLight dark:text-white">
+                                                    <p data-sr-mask className="text-base font-medium text-app-surface-onLight dark:text-white">
                                                         {formatMoney(Number(payment.amount) || 0)}
                                                     </p>
                                                 </div>

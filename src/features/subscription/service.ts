@@ -13,15 +13,11 @@ interface JavaUserSubscription {
     usedFiles?: number | null;
 }
 
-const fetchPlans = async (includeInactive = false): Promise<SubscriptionPlan[]> => {
-    const response = await apiClient.get<ResultDto<JavaSubscriptionPlan[]>>('/v1/user/subscription/plans');
-    return (unwrap(response.data) ?? [])
-        .filter(p => includeInactive || p.isActive !== false)
-        .map(toWebPlan);
-};
-
 export const subscriptionService = {
-    getPlans: () => fetchPlans(),
+    getPlans: async (): Promise<SubscriptionPlan[]> => {
+        const response = await apiClient.get<ResultDto<JavaSubscriptionPlan[]>>('/v1/user/subscription/plans');
+        return (unwrap(response.data) ?? []).filter(p => p.isActive !== false).map(toWebPlan);
+    },
 
     getCurrentSubscription: async (): Promise<CurrentSubscription | null> => {
         try {
@@ -34,8 +30,9 @@ export const subscriptionService = {
             const quota = (used: number | null | undefined, limit: number) => ({
                 used: used ?? 0,
                 limit,
-                remaining: limit < 0 ? -1 : Math.max(limit - (used ?? 0), 0),
-                unlimited: limit < 0,
+                // 0 (or no value) means unlimited, as on the server.
+                remaining: limit <= 0 ? -1 : Math.max(limit - (used ?? 0), 0),
+                unlimited: limit <= 0,
             });
             return {
                 id: sub.id,
@@ -63,11 +60,4 @@ export const subscriptionService = {
             throw error;
         }
     },
-
-    /** The Java API has no single-plan endpoint: pick it from the plan list. */
-    getPlanDetails: async (id: number | string): Promise<SubscriptionPlan | null> => {
-        // The user's own plan may no longer be on sale, so look among all plans.
-        const plans = await fetchPlans(true);
-        return plans.find(p => String(p.id) === String(id)) ?? null;
-    }
 };
