@@ -1,6 +1,7 @@
 # Apache hosting (same rules as nginx.conf for the Docker image).
 Options -Indexes
 ServerSignature Off
+ErrorDocument 404 /app.html
 
 # HTTP -> HTTPS. A proxy/CDN that ends TLS (Cloudflare, cPanel proxy) sends
 # X-Forwarded-Proto, which keeps this from looping. To test over plain http,
@@ -37,7 +38,7 @@ ServerSignature Off
   <If "%{REQUEST_URI} =~ m#^/assets/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "^(index|app)\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
@@ -50,7 +51,9 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+  RewriteRule ^(index|app)\.html$ - [L]
+  # The landing page moved to the root address.
+  RewriteRule ^landing/?$ / [R=301,L]
   # A missing /assets/ file (old chunk after a deploy) must be a real 404, not
   # index.html served as JavaScript; the app reloads itself on that error.
   RewriteCond %{REQUEST_URI} ^/assets/
@@ -60,6 +63,7 @@ ServerSignature Off
   RewriteCond %{REQUEST_FILENAME} !-f
   # AND if requested resource is NOT a real directory
   RewriteCond %{REQUEST_FILENAME} !-d
-  # Redirect all other requests to index.html
-  RewriteRule . /index.html [L]
+  # Panel pages (keep in step with src/routes/paths.ts) get the empty app shell;
+  # anything else is a real 404 that still opens the app.
+  RewriteRule ^(login|register|forgot-password|tenants?|properties|expenses|dues|tenant-mode|reports|subscription|checkout|orders|support|settings|notifications)(/|$) /app.html [L]
 </IfModule>

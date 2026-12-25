@@ -22,7 +22,7 @@ ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
-RUN --mount=type=secret,id=SR_TOKEN,env=SR_TOKEN,required=true npm run build
+RUN --mount=type=secret,id=SR_TOKEN,env=SR_TOKEN,required=true npm run build && node scripts/prerender.mjs
 
 # 2. Aşama: Production Yayın (Nginx)
 FROM nginx:alpine
@@ -30,6 +30,8 @@ FROM nginx:alpine
 # Nginx SPA yapılandırmasını kopyala
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
+# Hatalı bir nginx ayarı yayına çıkmasın, derleme burada dursun.
+RUN nginx -t
 
 # Build çıktılarını Nginx web kök dizinine kopyala
 COPY --from=builder /app/dist /usr/share/nginx/html

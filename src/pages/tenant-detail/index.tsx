@@ -26,7 +26,7 @@ import { LiaUserEditSolid } from "react-icons/lia";
 import { dashboardService } from '@/features/dashboard/service';
 import { openContractPreview } from '@/features/contract/service';
 import { useToast } from '@/components/Toast';
-import { useAppDispatch, usePageTitle, usePortalTarget } from '@/hooks';
+import { useAppDispatch, useAppSelector, usePageTitle, usePortalTarget } from '@/hooks';
 import { setHeaderTitle, setShowBackButton, resetHeader, setHeaderLoading } from '@/features/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -34,8 +34,9 @@ import { Payment, TenantDetail } from './types';
 import { cn, safeHttpsUrl } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
+import { ReceiptModal } from './components/ReceiptModal';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
-import { formatCurrency, formatDate } from '@/utils/format';
+import { formatCurrency, formatDate, formatMoney } from '@/utils/format';
 import { formatPhoneNumber } from '@/lib/utils';
 import { DetailStatCard, DetailStatCardSkeleton } from './components/DetailStatCard';
 import { getPropertyType } from '@/utils/property';
@@ -85,7 +86,9 @@ export default function TenantDetailPage() {
     };
 
     const [activeTab, setActiveTab] = useState<'info' | 'payments' | 'files'>('info');
+    const user = useAppSelector((state) => state.auth.user);
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+    const [receiptPayment, setReceiptPayment] = useState<Payment | null>(null);
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -122,13 +125,17 @@ export default function TenantDetailPage() {
     });
 
     const updatePaymentMutation = useMutation({
-        mutationFn: ({ paymentId, isPaid, paidAmount }: { paymentId: number, isPaid: boolean, paidAmount: number }) =>
-            dashboardService.updatePaymentStatus(paymentId, isPaid, paidAmount),
+        mutationFn: ({ paymentId, isPaid, paidAmount, paymentDate }: { paymentId: number, isPaid: boolean, paidAmount: number, paymentDate?: string }) =>
+            dashboardService.updatePaymentStatus(paymentId, isPaid, paidAmount, paymentDate),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tenant', id] });
             queryClient.invalidateQueries({ queryKey: ['tenants'] });
             queryClient.invalidateQueries({ queryKey: ['stats'] });
             setSelectedPayment(null);
+            showToast('Ödeme güncellendi.', 'success');
+        },
+        onError: (err: any) => {
+            showToast(err?.response?.data?.message || err?.message || 'Ödeme güncellenemedi.', 'error');
         }
     });
 
@@ -326,9 +333,9 @@ export default function TenantDetailPage() {
         }
     }, [tenant, dispatch]);
 
-    const handleUpdatePayment = async (isPaid: boolean, paidAmount: number) => {
+    const handleUpdatePayment = (isPaid: boolean, paidAmount: number, paymentDate?: string) => {
         if (!selectedPayment || !id) return;
-        updatePaymentMutation.mutate({ paymentId: selectedPayment.payment_id, isPaid, paidAmount });
+        updatePaymentMutation.mutate({ paymentId: selectedPayment.payment_id, isPaid, paidAmount, paymentDate });
     };
 
     const isUpdatingPayment = updatePaymentMutation.isPending;
@@ -446,7 +453,7 @@ export default function TenantDetailPage() {
             </div>
 
             {/* Mobile Drawer Trigger (FAB) */}
-            <div className="lg:hidden fixed bottom-10 right-6 z-[60]">
+            <div className="lg:hidden fixed bottom-10 right-6 z-30">
                 <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.9 }}
@@ -609,8 +616,8 @@ export default function TenantDetailPage() {
                         >
                             <MobileInfoSection title="Kişisel Bilgiler" icon={User}>
                                 <MobileInfoRow label="Ad Soyad" value={`${tenant.tenant_name} ${tenant.tenant_surname}`} mask />
-                                <MobileInfoRow label="Telefon" value={tenant.tenant_phone ? formatPhoneNumber(tenant.tenant_phone) : 'N/A'} />
-                                <MobileInfoRow label="Adres" value={tenant.tenant_address || 'N/A'} mask={!!tenant.tenant_address} />
+                                <MobileInfoRow label="Telefon" value={tenant.tenant_phone ? formatPhoneNumber(tenant.tenant_phone) : 'Belirtilmemiş'} />
+                                <MobileInfoRow label="Adres" value={tenant.tenant_address || 'Belirtilmemiş'} mask={!!tenant.tenant_address} />
                             </MobileInfoSection>
 
                             <MobileInfoSection title="Sözleşme Bilgileri" icon={FileText}>
@@ -667,6 +674,8 @@ export default function TenantDetailPage() {
                                     })
                                     .map((payment, i) => {
                                         const isPaid = !!payment.is_paid;
+                                        const paidSoFar = Number(payment.paid_amount) || 0;
+                                        const isPartial = !isPaid && paidSoFar > 0;
                                         const canSelect = !isPaid;
                                         const isSelected = selectedIds.has(payment.payment_id);
 
@@ -701,7 +710,7 @@ export default function TenantDetailPage() {
                                                 {/* Left Status Bar */}
                                                 <div className={cn(
                                                     "w-1.5 flex-shrink-0",
-                                                    isPaid ? "bg-emerald-500" : "bg-red-500"
+                                                    isPaid ? "bg-emerald-500" : isPartial ? "bg-amber-500" : "bg-red-500"
                                                 )} />
 
                                                 <div className="flex-1 flex items-center justify-between p-4 gap-3">
@@ -719,11 +728,11 @@ export default function TenantDetailPage() {
                                                         ) : (
                                                             <div className={cn(
                                                                 "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0",
-                                                                isPaid ? "bg-emerald-500/10" : "bg-red-500/10"
+                                                                isPaid ? "bg-emerald-500/10" : isPartial ? "bg-amber-500/10" : "bg-red-500/10"
                                                             )}>
                                                                 {isPaid
                                                                     ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                                                                    : <Clock className="w-5 h-5 text-red-400" />
+                                                                    : <Clock className={cn("w-5 h-5", isPartial ? "text-amber-500" : "text-red-400")} />
                                                                 }
                                                             </div>
                                                         )}
@@ -733,7 +742,9 @@ export default function TenantDetailPage() {
                                                                 {payment.month}. Taksit
                                                             </p>
                                                             <p className="text-xs text-app-light-muted dark:text-white/40 mt-0.5">
-                                                                {payment.payment_date
+                                                                {isPartial
+                                                                    ? `${formatMoney(paidSoFar)} alındı, ${formatMoney(Number(payment.amount) - paidSoFar)} kaldı`
+                                                                    : payment.payment_date
                                                                     ? formatDate(payment.payment_date)
                                                                     : (isPaid ? 'Ödendi' : 'Bekleniyor')}
                                                             </p>
@@ -741,7 +752,7 @@ export default function TenantDetailPage() {
                                                     </div>
 
                                                     <p className="text-base font-medium text-app-surface-onLight dark:text-white">
-                                                        {formatCurrency(payment.amount)}
+                                                        {formatMoney(Number(payment.amount) || 0)}
                                                     </p>
                                                 </div>
                                             </motion.div>
@@ -912,10 +923,20 @@ export default function TenantDetailPage() {
                         onClose={() => setSelectedPayment(null)}
                         payment={selectedPayment}
                         onUpdate={handleUpdatePayment}
+                        onReceipt={() => { setReceiptPayment(selectedPayment); setSelectedPayment(null); }}
                         isLoading={isUpdatingPayment}
                     />
                 )}
             </AnimatePresence>
+
+            {receiptPayment && tenant && (
+                <ReceiptModal
+                    tenant={tenant}
+                    payment={receiptPayment}
+                    landlordName={user ? `${user.name} ${user.surname}`.trim() : ''}
+                    onClose={() => setReceiptPayment(null)}
+                />
+            )}
 
             <TenantFormModal
                 isOpen={isEditOpen}

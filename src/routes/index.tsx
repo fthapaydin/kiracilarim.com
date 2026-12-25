@@ -19,7 +19,8 @@ const OrdersPage = lazy(() => import("@/pages/orders"));
 const SupportPage = lazy(() => import("@/pages/support"));
 const TicketDetailPage = lazy(() => import("@/pages/support/TicketDetail"));
 const NotificationsPage = lazy(() => import("@/pages/notifications"));
-const LandingPage = lazy(() => import("@/pages/landing"));
+const RentIncreasePage = lazy(() => import("@/pages/tools/RentIncreasePage"));
+const ReceiptPage = lazy(() => import("@/pages/tools/ReceiptPage"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const PrivateLayout = lazy(() => import("@/layouts/PrivateLayout"));
 const PublicLayout = lazy(() => import("@/layouts/PublicLayout"));
@@ -115,10 +116,19 @@ export const router = createBrowserRouter([
                         element: <ForgotPasswordPage />
                     },
                     {
+                        // The landing page is "/" for signed-out visitors (PrivateLayout).
                         path: PATHS.LANDING,
-                        element: <LandingPage />
+                        element: <Navigate to={PATHS.HOME} replace />
                     }
                 ]
+            },
+            {
+                path: PATHS.RENT_INCREASE,
+                element: <RentIncreasePage />
+            },
+            {
+                path: PATHS.RECEIPT,
+                element: <ReceiptPage />
             },
             {
                 path: PATHS.NOT_FOUND,

@@ -46,7 +46,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-white dark:bg-white/10 rounded-xl flex items-center justify-center shadow-lg border border-black/5 dark:border-white/5">
                                     <img
-                                        src="/assets/images/app_icon.png"
+                                        src="/logo-192.png"
                                         alt="Logo"
                                         className="w-full h-full rounded-xl  object-contain"
                                     />

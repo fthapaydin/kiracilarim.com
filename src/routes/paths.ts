@@ -1,6 +1,8 @@
 export const PATHS = {
     ROOT: "/",
     LANDING: "/landing",
+    RENT_INCREASE: "/kira-artisi-hesaplama/",
+    RECEIPT: "/kira-makbuzu/",
     HOME: "/",
     LOGIN: "/login",
     REGISTER: "/register",

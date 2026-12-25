@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const OUT = 'htdocs';
 // One fixed command string (no user input), run through the shell so npm
 // resolves on Windows too.
-const build = spawnSync(`npm run build -- --outDir ${OUT} --emptyOutDir`, {
+const build = spawnSync(`npm run build -- --outDir ${OUT} --emptyOutDir && node scripts/prerender.mjs --outDir ${OUT}`, {
   stdio: 'inherit',
   shell: true,
 });
@@ -18,7 +18,7 @@ if (build.status !== 0) {
   process.exit(build.status ?? 1);
 }
 
-const required = ['index.html', '.htaccess', 'assets'];
+const required = ['index.html', 'app.html', 'sitemap.xml', '.htaccess', 'assets'];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error(`\nhtdocs is incomplete, missing: ${missing.join(', ')}`);

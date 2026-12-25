@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import React, { lazy, useState, useEffect } from "react";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@/routes/paths";
 import { Users2, Settings, Ticket, Briefcase, ShoppingBag, LifeBuoy, Building2, Wallet, ReceiptText, KeyRound } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
@@ -12,10 +12,13 @@ import Header from "./Header";
 import MobileMenu from "./MobileMenu";
 import { TenantLockOverlay } from "@/components/TenantLockOverlay";
 
+const LandingPage = lazy(() => import("@/pages/landing"));
+
 const PrivateLayout: React.FC = () => {
     const { user, isAuthenticated, config } = useAppSelector((state) => state.auth);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
     const { theme, toggleTheme } = useTheme();
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -45,11 +48,12 @@ const PrivateLayout: React.FC = () => {
         // End the session on the server too, so a copied token stops working at once.
         try { await authService.logout(); } catch { /* already gone: log out locally anyway */ }
         dispatch(logout());
-        navigate('/landing');
+        navigate(PATHS.HOME);
     };
 
     if (!isAuthenticated) {
-        return <Navigate to="/landing" replace />;
+        // The public home page: same address for visitors and search engines.
+        return pathname === PATHS.HOME ? <LandingPage /> : <Navigate to={PATHS.HOME} replace />;
     }
 
     const navItems = [

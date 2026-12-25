@@ -7,7 +7,7 @@ export const links = {
     privacy: '/gizlilik-politikasi/',
 } as const;
 
-export const brand = { name: 'Kiranet', owner: 'FatalSoft', logo: '/assets/images/app_icon.png' } as const;
+export const brand = { name: 'Kiranet', owner: 'FatalSoft', logo: '/logo-192.png' } as const;
 
 export const nav = {
     sections: [
@@ -140,6 +140,8 @@ export const contact = {
 export const footer = {
     play: 'Google Play',
     panel: 'Web paneli',
+    rentIncrease: 'Kira artışı hesaplama',
+    receipt: 'Kira makbuzu',
     contact: 'İletişim',
     privacy: 'Gizlilik politikası',
 } as const;

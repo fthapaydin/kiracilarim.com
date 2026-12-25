@@ -20,7 +20,8 @@ export function usePlans() {
         retry: 1,
     });
     const plans = query.data ?? [];
-    const visible = !query.isError && (query.isLoading || plans.length > 0);
+    // Prices come from the API, so the prerendered HTML leaves the section out.
+    const visible = typeof window !== 'undefined' && !query.isError && (query.isLoading || plans.length > 0);
     return { plans, isLoading: query.isLoading, visible };
 }
 
@@ -188,8 +189,8 @@ export function Plans() {
                         const price = typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price;
                         const priceText = price.toLocaleString('tr-TR', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 });
                         const rows = [
-                            { label: Number(plan.max_tenants) === 0 ? c.plans.unlimitedTenants : c.plans.tenants(plan.max_tenants), on: true },
-                            { label: Number(plan.max_files) === 0 ? c.plans.unlimitedFiles : c.plans.files(plan.max_files), on: true },
+                            { label: Number(plan.max_tenants) <= 0 ? c.plans.unlimitedTenants : c.plans.tenants(plan.max_tenants), on: true },
+                            { label: Number(plan.max_files) <= 0 ? c.plans.unlimitedFiles : c.plans.files(plan.max_files), on: true },
                             { label: c.plans.reports, on: plan.can_generate_reports },
                             { label: c.plans.notifications, on: plan.can_receive_notifications },
                             { label: c.plans.noAds, on: !plan.show_ads },
@@ -274,6 +275,8 @@ export function Footer() {
                 <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                     <a href={c.links.play} target="_blank" rel="noopener noreferrer" className={link}>{c.footer.play}</a>
                     <Link to={PATHS.LOGIN} className={link}>{c.footer.panel}</Link>
+                    <Link to={PATHS.RENT_INCREASE} className={link}>{c.footer.rentIncrease}</Link>
+                    <Link to={PATHS.RECEIPT} className={link}>{c.footer.receipt}</Link>
                     <a href={`mailto:${c.links.email}`} className={link}>{c.footer.contact}</a>
                     <a href={c.links.privacy} target="_blank" rel="noopener noreferrer" className={link}>{c.footer.privacy}</a>
                     <ThemeToggle className="sm:hidden" />

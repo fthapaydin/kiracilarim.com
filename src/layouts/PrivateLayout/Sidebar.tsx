@@ -49,7 +49,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                             "border border-white/10 shadow-2xl"
                         )}>
                             <img
-                                src="/assets/images/app_icon.png"
+                                src="/logo-192.png"
                                 alt="Logo"
                                 className="w-full h-full rounded-2xl object-cover"
                             />

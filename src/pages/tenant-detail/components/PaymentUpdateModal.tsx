@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, ReceiptText, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
 import { Payment } from '../types';
-import { formatNumericInput, parseNumericInput } from '@/utils/format';
+import { formatAmountInput, formatMoney, parseAmountInput } from '@/utils/format';
 
 interface PaymentUpdateModalProps {
     payment: Payment;
     onClose: () => void;
-    onUpdate: (isPaid: boolean, amount: number) => void;
+    onUpdate: (isPaid: boolean, amount: number, paymentDate?: string) => void;
+    onReceipt: () => void;
     isLoading: boolean;
 }
 
@@ -34,116 +35,152 @@ const PanelHeader = ({ month, onClose }: { month: number; onClose: () => void })
 );
 
 // ─── Status Toggle ─────────────────────────────────────────────────────────────
-interface StatusToggleProps {
-    isPaid: boolean;
-    onSetPaid: () => void;
-    onSetUnpaid: () => void;
-}
+type PaymentStatus = 'paid' | 'partial' | 'unpaid';
 
-const StatusToggle = ({ isPaid, onSetPaid, onSetUnpaid }: StatusToggleProps) => (
-    <div className="space-y-2">
-        <label className="text-[10px] font-medium uppercase text-app-light-muted dark:text-white/20 ml-1">
-            Ödeme Durumu
-        </label>
-        <div className="mt-2 flex p-1 bg-app-light-variant dark:bg-white/5 rounded-2xl border border-app-light-border dark:border-white/5">
-            <button
-                onClick={onSetPaid}
-                className={cn(
-                    'cursor-pointer flex-1 py-3 text-xs font-medium rounded-xl transition-all',
-                    isPaid
-                        ? 'bg-emerald-400 text-white shadow-lg shadow-emerald-400/20'
-                        : 'text-app-light-muted dark:text-white/40'
-                )}
-            >
-                Ödendi
-            </button>
-            <button
-                onClick={onSetUnpaid}
-                className={cn(
-                    'cursor-pointer flex-1 py-3 text-xs font-medium rounded-xl transition-all',
-                    !isPaid
-                        ? 'bg-red-400 text-white shadow-lg shadow-red-400/20'
-                        : 'text-app-light-muted dark:text-white/40'
-                )}
-            >
-                Ödenmedi
-            </button>
-        </div>
-    </div>
-);
+const STATUSES: { value: PaymentStatus; label: string; active: string }[] = [
+    { value: 'paid', label: 'Ödendi', active: 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' },
+    { value: 'partial', label: 'Kısmi', active: 'bg-amber-500 text-white shadow-lg shadow-amber-500/20' },
+    { value: 'unpaid', label: 'Ödenmedi', active: 'bg-red-400 text-white shadow-lg shadow-red-400/20' },
+];
 
-// ─── Amount Input ──────────────────────────────────────────────────────────────
-interface AmountInputProps {
-    value: string;
-    onChange: (v: string) => void;
-}
+const LABEL = 'text-[10px] font-medium uppercase text-app-light-muted dark:text-white/40 ml-1';
+const FIELD = 'w-full bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 rounded-2xl py-4 px-4 text-sm outline-none focus:border-app-primary transition-all text-app-surface-onLight dark:text-white font-medium';
 
-const AmountInput = ({ value, onChange }: AmountInputProps) => (
-    <div className="space-y-2">
-        <label className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase ml-1">
-            Tahsil Edilen Tutar
-        </label>
-        <div className="mt-2 relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-app-light-muted dark:text-white/20 font-medium">
-                ₺
-            </span>
-            <input
-                type="text"
-                value={value}
-                onChange={(e) => onChange(formatNumericInput(e.target.value))}
-                className="w-full bg-app-light-variant dark:bg-white/5 border border-app-light-border dark:border-white/5 rounded-2xl py-4 pl-10 pr-4 text-sm outline-none focus:border-app-primary transition-all text-app-surface-onLight dark:text-white font-medium"
-            />
-        </div>
-    </div>
-);
+// Local calendar day; toISOString() would give yesterday just after midnight in Turkey.
+const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 // ─── Inner Panel Content (shared between desktop & mobile) ────────────────────
-interface PanelContentProps {
-    isPaid: boolean;
-    paidAmount: string;
-    month: number;
-    onClose: () => void;
-    onSetPaid: () => void;
-    onSetUnpaid: () => void;
-    onAmountChange: (v: string) => void;
-    onSubmit: () => void;
-    isLoading: boolean;
+interface PanelContentProps extends PaymentUpdateModalProps {
+    status: PaymentStatus;
+    setStatus: (s: PaymentStatus) => void;
+    amount: string;
+    setAmount: (v: string) => void;
+    date: string;
+    setDate: (v: string) => void;
 }
 
 const PanelContent = ({
-    isPaid, paidAmount, month, onClose,
-    onSetPaid, onSetUnpaid, onAmountChange, onSubmit, isLoading,
-}: PanelContentProps) => (
-    <>
-        <PanelHeader month={month} onClose={onClose} />
-        <div className="space-y-5 flex-1">
-            <StatusToggle isPaid={isPaid} onSetPaid={onSetPaid} onSetUnpaid={onSetUnpaid} />
-            <AmountInput value={paidAmount} onChange={onAmountChange} />
-        </div>
-        <button
-            data-sr-name="payment_save"
-            onClick={onSubmit}
-            disabled={isLoading}
-            className="cursor-pointer mt-8 w-full py-4 bg-app-primary text-white rounded-2xl text-sm font-medium hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-app-primary/20 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
-        >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Güncelle'}
-        </button>
-    </>
-);
+    payment, onClose, onUpdate, onReceipt, isLoading, status, setStatus, amount, setAmount, date, setDate,
+}: PanelContentProps) => {
+    const due = Number(payment.amount) || 0;
+    const typed = parseAmountInput(amount);
+    const amountError = status !== 'partial' || typed === 0 ? ''
+        : typed >= due ? `Kısmi tutar ${formatMoney(due)} altında olmalı. Tamamı alındıysa "Ödendi" seçin.` : '';
+    const dateError = status !== 'unpaid' && (!date || date > today()) ? 'Bugün veya daha önceki bir tarih seçin.' : '';
+    const ready = !amountError && !dateError && (status !== 'partial' || typed > 0);
+    const hasReceipt = !!payment.is_paid || Number(payment.paid_amount) > 0;
+
+    const submit = () => {
+        // The saved amount decides the state on the server: 0 clears the payment,
+        // the exact installment amount closes it, anything between is partial.
+        if (status === 'unpaid') onUpdate(false, 0);
+        else onUpdate(status === 'paid', status === 'paid' ? due : typed, date);
+    };
+
+    return (
+        <>
+            <PanelHeader month={payment.month} onClose={onClose} />
+            <div className="space-y-5 flex-1">
+                <p className="text-sm text-app-light-muted dark:text-white/50">
+                    Taksit tutarı: <span className="font-medium text-app-surface-onLight dark:text-white">{formatMoney(due)}</span>
+                </p>
+
+                <div>
+                    <p className={LABEL}>Ödeme Durumu</p>
+                    <div role="group" aria-label="Ödeme durumu" className="mt-2 flex p-1 bg-app-light-variant dark:bg-white/5 rounded-2xl border border-app-light-border dark:border-white/5">
+                        {STATUSES.map((s) => (
+                            <button
+                                key={s.value}
+                                type="button"
+                                aria-pressed={status === s.value}
+                                onClick={() => setStatus(s.value)}
+                                className={cn(
+                                    'cursor-pointer flex-1 py-3 text-xs font-medium rounded-xl transition-all',
+                                    status === s.value ? s.active : 'text-app-light-muted dark:text-white/40'
+                                )}
+                            >
+                                {s.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {status === 'partial' && (
+                    <label className="block">
+                        <span className={LABEL}>Alınan Tutar (₺)</span>
+                        <input
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="Örn. 5.000"
+                            value={amount}
+                            onChange={(e) => setAmount(formatAmountInput(e.target.value))}
+                            className={cn(FIELD, 'mt-2', amountError && 'border-red-400 dark:border-red-400')}
+                        />
+                        <span className={cn('block text-xs mt-2 ml-1', amountError ? 'text-red-500' : 'text-app-light-muted dark:text-white/40')}>
+                            {amountError || (typed > 0 ? `Kalan: ${formatMoney(due - typed)}` : 'Kiracıdan aldığınız toplam tutarı yazın.')}
+                        </span>
+                    </label>
+                )}
+
+                {status !== 'unpaid' && (
+                    <label className="block">
+                        <span className={LABEL}>Tahsilat Tarihi</span>
+                        <input
+                            type="date"
+                            max={today()}
+                            value={date}
+                            onChange={(e) => setDate(e.target.value)}
+                            className={cn(FIELD, 'mt-2 dark:[color-scheme:dark]')}
+                        />
+                        {dateError && <span className="block text-xs mt-2 ml-1 text-red-500">{dateError}</span>}
+                    </label>
+                )}
+
+                {status === 'unpaid' && hasReceipt && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 ml-1">
+                        Kaydederseniz bu taksitin alınan tutarı ve tarihi silinir.
+                    </p>
+                )}
+            </div>
+            <div className="mt-8 space-y-3">
+                <button
+                    data-sr-name="payment_save"
+                    onClick={submit}
+                    disabled={isLoading || !ready}
+                    className="cursor-pointer w-full py-4 bg-app-primary text-white rounded-2xl text-sm font-medium hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-app-primary/20 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
+                >
+                    {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Kaydet'}
+                </button>
+                {hasReceipt && (
+                    <button
+                        type="button"
+                        data-sr-name="payment_receipt"
+                        onClick={onReceipt}
+                        className="cursor-pointer w-full py-3.5 rounded-2xl text-sm font-medium border border-app-light-border dark:border-white/10 text-app-surface-onLight dark:text-white hover:bg-app-light-variant dark:hover:bg-white/5 transition-all flex items-center justify-center gap-2"
+                    >
+                        <ReceiptText className="w-4 h-4" /> Makbuzu Aç
+                    </button>
+                )}
+            </div>
+        </>
+    );
+};
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 // Desktop: right-side drawer starting below the 64px header (no header overlap).
 // Mobile: bottom sheet covering the full screen.
-export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: PaymentUpdateModalProps) => {
-    const [isPaid, setIsPaid] = useState(!!payment.is_paid);
-    const [paidAmount, setPaidAmount] = useState(formatNumericInput(payment.paid_amount));
-
-    const handleSetPaid = () => {
-        setIsPaid(true);
-        setPaidAmount(formatNumericInput(payment.amount));
-    };
-
-    const handleSubmit = () => onUpdate(isPaid, Number(parseNumericInput(paidAmount)));
+export const PaymentUpdateModal = (props: PaymentUpdateModalProps) => {
+    const { payment, onClose } = props;
+    const paidSoFar = Number(payment.paid_amount) || 0;
+    const [status, setStatus] = useState<PaymentStatus>(payment.is_paid ? 'paid' : paidSoFar > 0 ? 'partial' : 'unpaid');
+    const [amount, setAmount] = useState(
+        !payment.is_paid && paidSoFar > 0 ? formatAmountInput(String(paidSoFar).replace('.', ',')) : ''
+    );
+    const [date, setDate] = useState(payment.payment_date?.slice(0, 10) || today());
+    const content = { ...props, status, setStatus, amount, setAmount, date, setDate };
 
     return (
         <>
@@ -178,17 +215,7 @@ export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: Pa
                 {/* Top accent */}
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-app-primary/0 via-app-primary/60 to-app-primary/0" />
 
-                <PanelContent
-                    isPaid={isPaid}
-                    paidAmount={paidAmount}
-                    month={payment.month}
-                    onClose={onClose}
-                    onSetPaid={handleSetPaid}
-                    onSetUnpaid={() => setIsPaid(false)}
-                    onAmountChange={setPaidAmount}
-                    onSubmit={handleSubmit}
-                    isLoading={isLoading}
-                />
+                <PanelContent {...content} />
             </motion.div>
 
             {/* ── Mobile: Bottom Sheet ── */}
@@ -209,17 +236,7 @@ export const PaymentUpdateModal = ({ payment, onClose, onUpdate, isLoading }: Pa
                 {/* Drag handle */}
                 <div className="w-10 h-1 bg-app-light-border dark:bg-white/10 rounded-full mx-auto mb-6" />
 
-                <PanelContent
-                    isPaid={isPaid}
-                    paidAmount={paidAmount}
-                    month={payment.month}
-                    onClose={onClose}
-                    onSetPaid={handleSetPaid}
-                    onSetUnpaid={() => setIsPaid(false)}
-                    onAmountChange={setPaidAmount}
-                    onSubmit={handleSubmit}
-                    isLoading={isLoading}
-                />
+                <PanelContent {...content} />
             </motion.div>
         </>
     );

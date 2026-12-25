@@ -114,6 +114,15 @@ export const authService = {
         await apiClient.post('/auth/logout');
     },
 
+    /** Deletes the account and everything in it, permanently. Accounts without a password set one first. */
+    deleteAccount: async (password: string) => {
+        const response = await apiClient.delete<ResultDto<void>>('/user/account', {
+            data: { confirmation: 'DELETE', password },
+            timeout: 60000,
+        });
+        unwrap(response.data);
+    },
+
     getUser: async (): Promise<User> => fetchMe(),
 
     updatePassword: async (data: { current_password?: string; password?: string; password_confirmation?: string }) => {

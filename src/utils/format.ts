@@ -21,6 +21,26 @@ export const parseNumericInput = (val: string) => {
     return val.replace(/\D/g, '');
 };
 
+/** Money with kuruş when there is any: "₺1.250,50", "₺500". */
+export const formatMoney = (amount: number) =>
+    new Intl.NumberFormat('tr-TR', {
+        style: 'currency',
+        currency: 'TRY',
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+
+/** Formats a typed amount as "1.250,50" (at most two decimals). */
+export const formatAmountInput = (value: string) => {
+    const [whole, ...rest] = value.replace(/[^\d,]/g, '').split(',');
+    const digits = whole.slice(0, 9);
+    const grouped = digits ? Number(digits).toLocaleString('tr-TR') : '';
+    return rest.length ? `${grouped || '0'},${rest.join('').slice(0, 2)}` : grouped;
+};
+
+/** Reads "1.250,50" back as 1250.5; 0 when empty. */
+export const parseAmountInput = (value: string) => Number(value.replace(/\./g, '').replace(',', '.')) || 0;
+
 export const formatDate = (date: string | null) => {
     if (!date) return '-';
     try {

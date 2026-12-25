@@ -82,7 +82,7 @@ function BrandingPanel({ isLogin }: { isLogin: boolean }) {
                         <div className="absolute inset-0 bg-app-primary/30 blur-2xl rounded-full" />
                         <div className="relative w-12 h-12 bg-white/[0.08] backdrop-blur-2xl rounded-2xl flex items-center justify-center border border-white/[0.1] shadow-2xl overflow-hidden">
                             <motion.img
-                                src="/assets/images/app_icon.png"
+                                src="/logo-192.png"
                                 alt="Kiranet Logo"
                                 whileHover={{ scale: 1.04 }}
                                 className="w-full h-full object-cover rounded-xl"
@@ -297,9 +297,9 @@ export default function LoginPage() {
 
                 {/* Mobile Logo */}
                 <div className="lg:hidden absolute top-6 left-6 z-50">
-                    <Link to="/landing" className="flex items-center gap-2.5">
+                    <Link to="/" className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
-                            <img src="/assets/images/app_icon.png" alt="Kiranet" className="w-full h-full object-cover" />
+                            <img src="/logo-192.png" alt="Kiranet" className="w-full h-full object-cover" />
                         </div>
                         <span className="text-[16px] font-medium text-app-surface-onLight dark:text-app-surface-onDark">Kiranet</span>
                     </Link>

@@ -17,6 +17,7 @@ import { useToast } from '@/components/Toast/useToast';
 import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } from '@/types/auth';
 import { cn, formatPhoneNumber } from '@/lib/utils';
 import { setAuthSuccess, updateToken } from '@/features/auth';
+import { DeleteAccountSection } from './DeleteAccountSection';
 
 type SettingsTab = 'profile' | 'security' | 'appearance';
 
@@ -261,6 +262,10 @@ export default function SettingsPage() {
                                             </div>
                                         </form>
                                     </section>
+
+                                    <div className="h-px bg-black/[0.08] dark:bg-white/[0.08]" />
+
+                                    <DeleteAccountSection hasPassword={hasPassword} />
                                 </div>
                             )}
 
