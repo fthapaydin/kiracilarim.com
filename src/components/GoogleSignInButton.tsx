@@ -92,7 +92,8 @@ export function GoogleSignInButton({ text = 'continue_with', onSession, onError,
     return (
         <div data-google-signin>
             <div className={busy ? 'pointer-events-none opacity-60' : undefined}>
-                <div ref={container} className="w-full max-w-[400px] min-h-[44px] mx-auto flex justify-center" />
+                {/* Google's frame is always light; under a dark color-scheme the browser paints it an opaque white background. */}
+                <div ref={container} className="[color-scheme:light] w-full max-w-[400px] min-h-[44px] mx-auto flex justify-center" />
             </div>
             {busy && <p className="mt-2 text-center text-xs text-app-light-muted dark:text-white/40">Google ile giriş yapılıyor…</p>}
             <div className="mt-5 flex items-center gap-3 text-xs text-app-light-muted dark:text-white/30">
