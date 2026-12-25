@@ -1,8 +1,8 @@
 // Aidatlar (DUES module). Spec: docs/specs/panel-mulk-gider-aidat.md §4.3
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ChevronLeft, ChevronRight, CircleAlert, ListFilter, Rows3 } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, CircleAlert, HandCoins, ListFilter, ReceiptText, Rows3, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppSelector, usePageTitle } from '@/hooks';
 import { formatCurrency } from '@/utils/format';
@@ -14,6 +14,13 @@ import { monthLabel } from '@/features/dues/messages';
 import { useOpenModule } from '@/features/modules/useOpenModule';
 import { PATHS } from '@/routes/paths';
 import { ApartmentDuesDrawer } from './ApartmentDuesDrawer';
+import { BuildingCash } from './BuildingCash';
+
+const VIEWS = [
+    { key: 'dues', label: 'Aylık aidat', icon: ReceiptText },
+    { key: 'cash', label: 'Bina kasası', icon: Wallet },
+    { key: 'collections', label: 'Ek toplama', icon: HandCoins },
+] as const;
 
 export default function DuesPage() {
     usePageTitle('Aidatlar');
@@ -21,6 +28,7 @@ export default function DuesPage() {
     const enabled = (user?.modules ?? []).includes('DUES');
     const openModule = useOpenModule();
 
+    const [params, setParams] = useSearchParams();
     const now = new Date();
     const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
     const [onlyUnpaid, setOnlyUnpaid] = useState(false);
@@ -62,11 +70,14 @@ export default function DuesPage() {
     const unpaidCount = properties.reduce((s, p) => s + p.apartments.filter(isUnpaid).length, 0);
     const progress = data && data.expectedTotal > 0 ? Math.min(100, Math.round((data.collectedTotal / data.expectedTotal) * 100)) : 0;
     const label = monthLabel(ym.year, ym.month);
+    // Cash and collections came to the API together with unpaidMonths.
+    const cashSupported = properties.some(p => p.apartments.some(a => a.unpaidMonths));
+    const view = (cashSupported && VIEWS.find(v => v.key === params.get('view'))?.key) || 'dues';
 
     return (
         <div className="space-y-8 pb-32">
-            <PageHeader title="Aidatlar" subtitle="Bina ve dairelerin aylık aidat takibi">
-                <div className={cn(cardBase, 'flex items-center gap-1 p-1')}>
+            <PageHeader title="Aidatlar" subtitle="Aidatlar, bina giderleri ve kasa">
+                {view === 'dues' && <div className={cn(cardBase, 'flex items-center gap-1 p-1')}>
                     <button onClick={() => shift(-1)} aria-label="Önceki ay" title="Önceki ay" className="cursor-pointer w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.06]">
                         <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -74,9 +85,29 @@ export default function DuesPage() {
                     <button onClick={() => shift(1)} aria-label="Sonraki ay" title="Sonraki ay" className="cursor-pointer w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.06]">
                         <ChevronRight className="w-4 h-4" />
                     </button>
-                </div>
+                </div>}
             </PageHeader>
 
+            {cashSupported && (
+                <nav aria-label="Aidat bölümleri" className="mx-2 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-app-light-border dark:border-white/5">
+                    {VIEWS.map(v => (
+                        <button
+                            key={v.key} aria-current={view === v.key ? 'page' : undefined}
+                            onClick={() => setParams(v.key === 'dues' ? {} : { view: v.key }, { replace: true })}
+                            className={cn(
+                                'cursor-pointer flex items-center gap-2 px-3 sm:px-4 py-2.5 text-[14px] whitespace-nowrap border-b-2',
+                                view === v.key ? 'border-app-primary text-app-primary font-medium' : 'border-transparent text-app-light-muted dark:text-white/50 hover:text-app-primary'
+                            )}
+                        >
+                            <v.icon className="hidden sm:block w-4 h-4" />{v.label}
+                        </button>
+                    ))}
+                </nav>
+            )}
+
+            {view !== 'dues' && <BuildingCash view={view} properties={properties.filter(p => p.apartments.length > 0)} />}
+
+            {view === 'dues' && <>
             <ActionSidebar>
                 {(close) => (
                     <>
@@ -179,6 +210,7 @@ export default function DuesPage() {
                 month={ym.month}
                 onClose={() => setSelected(null)}
             />
+            </>}
         </div>
     );
 }
