@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { LucideIcon, Settings, LogOut } from "lucide-react";
+import { LucideIcon, Settings, LogOut, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
 import { PATHS } from "@/routes/paths";
 import { User } from "@/features/auth/types";
 
 interface NavItem {
+    group: string;
     name: string;
     path: string;
     icon: LucideIcon;
@@ -80,18 +81,22 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
 
             {/* Navigation */}
             <nav className="flex-1 min-h-0 overflow-y-auto px-4 mt-2 space-y-1">
-                {navItems.map((item) => {
+                {navItems.map((item, i) => {
                     // A tenant, ticket or purchase page belongs to the menu entry it was opened from.
                     const isActive = location.pathname === item.path
                         || (item.path === PATHS.HOME && /^\/tenants?(\/|$)/.test(location.pathname))
                         || (item.path === PATHS.SUPPORT && location.pathname.startsWith('/support/'))
                         || (item.path === PATHS.SUBSCRIPTION && location.pathname === PATHS.ORDERS);
+                    const newGroup = item.group !== navItems[i - 1]?.group;
                     return (
+                        <React.Fragment key={item.path}>
+                        {newGroup && (isOpen
+                            ? <p className={cn("px-4 pb-1 text-[12px] font-medium text-app-light-muted dark:text-white/40", i > 0 && "pt-4")}>{item.group}</p>
+                            : i > 0 && <div className="mx-3 my-2 h-px bg-black/[0.08] dark:bg-white/10" />)}
                         <Link
-                            key={item.path}
                             to={item.path}
                             className={cn(
-                                "flex items-center gap-3.5 px-4 py-3 rounded-full transition-all duration-200 group relative w-full",
+                                "flex items-center gap-3.5 px-4 py-2.5 rounded-full transition-all duration-200 group relative w-full",
                                 isActive
                                     ? "bg-app-primary/[0.05] text-app-primary"
                                     : "text-app-surface-onLight dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.06]"
@@ -126,6 +131,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                                 </span>
                             )}
                         </Link>
+                        </React.Fragment>
                     );
                 })}
             </nav>
@@ -153,6 +159,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, navItems, user, onLogout }) =
                                 >
                                     <Settings className="w-4 h-4" />
                                     <span>Profil Ayarları</span>
+                                </button>
+                                <button
+                                    onClick={() => { navigate('/settings?tab=modules'); setIsProfileOpen(false); }}
+                                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] text-app-surface-onLight dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition-colors"
+                                >
+                                    <LayoutGrid className="w-4 h-4" />
+                                    <span>Modüller</span>
                                 </button>
                                 <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
                                 <button

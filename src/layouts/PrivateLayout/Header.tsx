@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft, Loader2, LogOut, Settings } from "lucide-react";
+import { LayoutGrid, Sun, Moon, Bell, Menu, ChevronRight, ChevronLeft, Loader2, LogOut, Settings } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/hooks";
@@ -164,6 +164,13 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, user, setIsMobileMe
                                     >
                                         <Settings className="w-4 h-4" />
                                         <span>Ayarlar</span>
+                                    </button>
+                                    <button
+                                        onClick={() => { navigate('/settings?tab=modules'); setIsProfileOpen(false); }}
+                                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[14px] text-app-surface-onLight dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition-colors"
+                                    >
+                                        <LayoutGrid className="w-4 h-4" />
+                                        <span>Modüller</span>
                                     </button>
                                     <div className="h-[1px] bg-black/[0.05] dark:bg-white/[0.05] my-1" />
                                     <button

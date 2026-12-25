@@ -252,11 +252,11 @@ export const dashboardService = {
         return response.data;
     },
 
-    uploadFile: async (tenantId: number | string, file: File) => {
+    uploadFile: async (tenantId: number | string, file: File, fileName: string) => {
         const formData = new FormData();
         formData.append('category', 'TENANT');
         formData.append('tenantId', tenantId.toString());
-        formData.append('file', file);
+        formData.append('file', file, fileName);
 
         const response = await apiClient.post<ResultDto<unknown>>('/files', formData, {
             headers: { 'Content-Type': 'multipart/form-data' },

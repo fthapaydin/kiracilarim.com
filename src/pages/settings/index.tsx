@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     User,
     Palette,
+    LayoutGrid,
     ShieldCheck,
     Check,
     Loader2
@@ -17,9 +18,13 @@ import { useToast } from '@/components/Toast/useToast';
 import { profileSchema, passwordSchema, ProfileFormValues, PasswordFormValues } from '@/types/auth';
 import { cn, formatPhoneNumber } from '@/lib/utils';
 import { setAuthSuccess, updateToken } from '@/features/auth';
+import { useSearchParams } from 'react-router-dom';
+import { LegalNote } from '@/components/shared/LegalNote';
+import { ModulesSection } from './ModulesSection';
 import { DeleteAccountSection } from './DeleteAccountSection';
 
-type SettingsTab = 'profile' | 'security' | 'appearance';
+const TABS = ['profile', 'modules', 'appearance'] as const;
+type SettingsTab = (typeof TABS)[number];
 
 // ─── Settings Sidebar Component ───────────────────────────────────────────────
 function SettingsSidebar({ activeTab, onTabChange }: {
@@ -28,6 +33,7 @@ function SettingsSidebar({ activeTab, onTabChange }: {
 }) {
     const tabs = [
         { id: 'profile', label: 'Hesap Bilgileri', icon: User },
+        { id: 'modules', label: 'Modüller', icon: LayoutGrid },
         { id: 'appearance', label: 'Görünüm', icon: Palette },
     ];
 
@@ -40,7 +46,7 @@ function SettingsSidebar({ activeTab, onTabChange }: {
         )}>
             <div className="flex-1">
                 <p className="text-[10px] font-medium text-app-light-muted dark:text-white/20 uppercase px-3 mb-3 tracking-wider">
-                    Görünüm
+                    Ayarlar
                 </p>
 
                 <nav className="px-1 space-y-1">
@@ -75,7 +81,9 @@ export default function SettingsPage() {
     const { user } = useAppSelector((state) => state.auth);
     const { theme, toggleTheme } = useTheme();
     const { showToast } = useToast();
-    const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+    const [params, setParams] = useSearchParams();
+    const activeTab = TABS.find(t => t === params.get('tab')) ?? 'profile';
+    const setActiveTab = (tab: SettingsTab) => setParams({ tab }, { replace: true });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const profileForm = useForm<ProfileFormValues>({
@@ -266,8 +274,11 @@ export default function SettingsPage() {
                                     <div className="h-px bg-black/[0.08] dark:bg-white/[0.08]" />
 
                                     <DeleteAccountSection hasPassword={hasPassword} />
+                                    <LegalNote action="Kiranet'i kullanırken" />
                                 </div>
                             )}
+
+                            {activeTab === 'modules' && <ModulesSection />}
 
                             {activeTab === 'appearance' && (
                                 <div className="space-y-8">

@@ -1,3 +1,4 @@
+import { LegalNote } from '@/components/shared/LegalNote';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -345,6 +346,7 @@ export default function RegisterPage() {
                         }}
                         onError={(message) => dispatch(setAuthFailure(message))}
                     />
+                    <LegalNote />
 
                     {/* Register Form */}
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">

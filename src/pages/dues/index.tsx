@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
 import { useAppSelector, usePageTitle } from '@/hooks';
 import { formatCurrency } from '@/utils/format';
 import {
-    ActionSidebar, EmptyState, ErrorBox, PageHeader, SidebarLabel, SidebarTab, cardBase, mutedText,
+    ActionSidebar, EmptyState, ErrorBox, PageHeader, PrimaryButton, SidebarLabel, SidebarTab, cardBase, mutedText,
 } from '@/components/shared/PanelKit';
 import { DuesApartment, duesService, unitName } from '@/features/dues/service';
 import { monthLabel } from '@/features/dues/messages';
+import { useOpenModule } from '@/features/modules/useOpenModule';
 import { PATHS } from '@/routes/paths';
 import { ApartmentDuesDrawer } from './ApartmentDuesDrawer';
 
@@ -18,6 +19,7 @@ export default function DuesPage() {
     usePageTitle('Aidatlar');
     const user = useAppSelector(s => s.auth.user);
     const enabled = (user?.modules ?? []).includes('DUES');
+    const openModule = useOpenModule();
 
     const now = new Date();
     const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
@@ -40,7 +42,11 @@ export default function DuesPage() {
             <div className="space-y-8">
                 <PageHeader title="Aidatlar" subtitle="Bina ve dairelerin aylık aidat takibi" />
                 <div className={cn(cardBase, 'mx-2')}>
-                    <EmptyState icon={CircleAlert} title="Aidat modülü hesabınızda açık değil." text="Aidat modülünü mobil uygulamada Ayarlar bölümünden açabilirsiniz." />
+                    <EmptyState icon={CircleAlert} title="Aidat modülü hesabınızda açık değil." text="Apartman yöneticisiyseniz dairelerin aidatlarını, borçları ve makbuzları buradan takip edebilirsiniz.">
+                        <PrimaryButton onClick={() => openModule.mutate('DUES')} disabled={openModule.isPending}>
+                            {openModule.isPending ? 'Açılıyor...' : 'Aidat modülünü aç'}
+                        </PrimaryButton>
+                    </EmptyState>
                 </div>
             </div>
         );

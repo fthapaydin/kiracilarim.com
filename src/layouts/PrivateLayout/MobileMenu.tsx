@@ -5,6 +5,7 @@ import { X, LogOut, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
+    group: string;
     name: string;
     path: string;
     icon: LucideIcon;
@@ -66,11 +67,14 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
 
                         {/* Navigation */}
                         <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-                            {navItems.map((item) => {
+                            {navItems.map((item, i) => {
                                 const isActive = location.pathname === item.path;
                                 return (
+                                    <React.Fragment key={item.path}>
+                                    {item.group !== navItems[i - 1]?.group && (
+                                        <p className={cn("px-4 pb-1 text-[12px] font-medium text-app-light-muted dark:text-white/40", i > 0 && "pt-4")}>{item.group}</p>
+                                    )}
                                     <Link
-                                        key={item.path}
                                         to={item.path}
                                         onClick={() => setIsOpen(false)}
                                         className={cn(
@@ -86,6 +90,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, setIsOpen, navItems, us
                                             <span className="ml-auto px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-600 dark:text-amber-400 text-[11px] font-semibold">{item.badge}</span>
                                         )}
                                     </Link>
+                                    </React.Fragment>
                                 );
                             })}
                         </nav>

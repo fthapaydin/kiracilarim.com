@@ -105,6 +105,7 @@ export interface JavaFile {
     type: string;
     url: string;
     category?: string;
+    createdAt?: string | null;
 }
 
 export interface JavaProperty {
@@ -223,7 +224,7 @@ export function toWebFile(f: JavaFile): TenantFile {
         file_name: f.name,
         file_size: f.size,
         file_type: f.type,
-        created_at: '',
+        created_at: f.createdAt ?? '',
     };
 }
 

@@ -32,6 +32,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Payment, TenantDetail } from './types';
 import { cn, safeHttpsUrl } from '@/lib/utils';
+import { apiError } from '@/components/shared/PanelKit';
+import { DOCUMENT_TYPES, DocumentCode, FILE_ACCEPT, describeFile, fileProblem, formatFileSize, tagFileName } from '@/features/files/documents';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { ReceiptModal } from './components/ReceiptModal';
@@ -112,6 +114,7 @@ export default function TenantDetailPage() {
     });
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [documentType, setDocumentType] = useState<DocumentCode>('diger');
 
     const {
         data: tenant = null,
@@ -222,17 +225,17 @@ export default function TenantDetailPage() {
     const uploadFileMutation = useMutation({
         mutationFn: (file: File) => {
             if (!id) throw new Error('Kiracı bulunamadı.');
-            return dashboardService.uploadFile(id, file);
+            return dashboardService.uploadFile(id, file, tagFileName(file.name, documentType));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            showToast('Dosya yüklendi.', 'success');
         },
         onError: (err) => {
-            console.error('File upload failed:', err);
             setConfirmModal({
                 isOpen: true,
                 title: 'Hata',
-                message: 'Dosya yüklenirken bir hata oluştu.',
+                message: apiError(err, 'Dosya yüklenirken bir hata oluştu.'),
                 onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
             });
         }
@@ -294,13 +297,16 @@ export default function TenantDetailPage() {
         }
     });
 
+    const uploadFile = (file: File | undefined) => {
+        if (!file || uploadFileMutation.isPending) return;
+        const problem = fileProblem(file);
+        if (problem) showToast(problem, 'error');
+        else uploadFileMutation.mutate(file);
+    };
+
     const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        uploadFileMutation.mutate(file);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+        uploadFile(event.target.files?.[0]);
+        event.target.value = '';
     };
 
     const handleDeleteFile = (fileId: number | string) => {
@@ -836,11 +842,37 @@ export default function TenantDetailPage() {
                                     ref={fileInputRef}
                                     className="hidden"
                                     onChange={handleFileUpload}
-                                    accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                                    accept={FILE_ACCEPT}
                                 />
 
-                                <div
-                                    onClick={() => !uploadFileMutation.isPending && fileInputRef.current?.click()}
+                                <div className="max-w-lg mx-auto mb-5">
+                                    <p id="document-type" className="mb-2 text-sm font-medium text-app-surface-onLight dark:text-white">Belge türü</p>
+                                    <div role="group" aria-labelledby="document-type" className="flex flex-wrap gap-2">
+                                        {DOCUMENT_TYPES.map(t => (
+                                            <button
+                                                key={t.code}
+                                                type="button"
+                                                aria-pressed={documentType === t.code}
+                                                onClick={() => setDocumentType(t.code)}
+                                                className={cn(
+                                                    'cursor-pointer px-3 py-1.5 rounded-full text-[13px] border transition-colors',
+                                                    documentType === t.code
+                                                        ? 'bg-app-primary border-app-primary text-white'
+                                                        : 'border-app-light-border dark:border-white/10 text-app-light-muted dark:text-white/60 hover:border-app-primary/50'
+                                                )}
+                                            >
+                                                {t.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    disabled={uploadFileMutation.isPending}
+                                    onClick={() => fileInputRef.current?.click()}
+                                    onDragOver={(e) => e.preventDefault()}
+                                    onDrop={(e) => { e.preventDefault(); uploadFile(e.dataTransfer.files[0]); }}
                                     className={cn(
                                         "w-full max-w-lg mx-auto p-6 sm:p-8 border-2 border-dashed rounded-3xl flex flex-col items-center text-center gap-6 transition-all",
                                         uploadFileMutation.isPending
@@ -865,15 +897,16 @@ export default function TenantDetailPage() {
                                             </div>
                                             <div className="space-y-1">
                                                 <h4 className="text-base font-medium text-app-primary">Yeni Dosya Yükle</h4>
-                                                <p className="text-xs text-app-light-muted dark:text-white/30">PDF, resim veya belge seçin</p>
+                                                <p className="text-xs text-app-light-muted dark:text-white/30">Seçin veya sürükleyip bırakın. PDF, fotoğraf, Word, Excel; en fazla 10 MB</p>
                                             </div>
                                         </>
                                     )}
-                                </div>
+                                </button>
 
                                 {tenant.files && tenant.files.length > 0 ? (
                                     <div className="mt-12 space-y-3 max-w-3xl mx-auto">
                                         {tenant.files.map((file) => {
+                                            const doc = describeFile(file.file_name);
                                             const isDeleting = deleteFileMutation.isPending && deleteFileMutation.variables === file.file_id;
                                             return (
                                                 <div
@@ -885,16 +918,9 @@ export default function TenantDetailPage() {
                                                     </div>
 
                                                     <div className="flex-1 min-w-0 overflow-hidden">
-                                                        <p className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{file.file_name}</p>
+                                                        <p className="text-sm font-medium text-app-surface-onLight dark:text-white truncate">{doc.name}</p>
                                                         <p className="text-xs text-app-light-muted dark:text-white/40 mt-1">
-                                                            {(() => {
-                                                                const bytes = file.file_size;
-                                                                if (bytes === 0) return '0 B';
-                                                                const k = 1024;
-                                                                const sizes = ['B', 'KB', 'MB', 'GB'];
-                                                                const i = Math.floor(Math.log(bytes) / Math.log(k));
-                                                                return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-                                                            })()} • {formatDate(file.created_at)}
+                                                            {[doc.type, formatFileSize(file.file_size), file.created_at && formatDate(file.created_at)].filter(Boolean).join(' · ')}
                                                         </p>
                                                     </div>
 

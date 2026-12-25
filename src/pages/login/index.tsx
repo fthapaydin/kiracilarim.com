@@ -1,3 +1,4 @@
+import { LegalNote } from '@/components/shared/LegalNote';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -363,6 +364,7 @@ export default function LoginPage() {
                         }}
                         onError={(message) => dispatch(setAuthFailure(message))}
                     />
+                    <LegalNote />
 
                     {/* Forms */}
                     <AnimatePresence mode="wait">

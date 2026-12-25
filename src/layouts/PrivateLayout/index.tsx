@@ -56,20 +56,22 @@ const PrivateLayout: React.FC = () => {
         return pathname === PATHS.HOME ? <LandingPage /> : <Navigate to={PATHS.HOME} replace />;
     }
 
+    // One menu for every module; the groups keep rent and building dues apart.
+    const modules = user?.modules ?? [];
+    const isTenant = user?.user_type === 'TENANT' || modules.includes('TENANT');
+    const tenantItems = isTenant ? [{ group: "Kiracı olarak", name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound }] : [];
     const navItems = [
-        { name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
-        { name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
-        { name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
-        { name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
-        // Always listed: without the DUES module the page explains how to turn it on.
-        { name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText, badge: user?.modules?.includes('DUES') ? undefined : "Kapalı" },
-        // Only for people who rent themselves; the page points them to the mobile app.
-        ...(user?.user_type === 'TENANT' || user?.modules?.includes('TENANT')
-            ? [{ name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound }]
-            : []),
-        { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
-        { name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },
-        { name: "Ayarlar", path: PATHS.SETTINGS, icon: Settings },
+        ...(modules.includes('LANDLORD') ? [] : tenantItems),
+        { group: "Kira takibi", name: "Kiracılarım", path: PATHS.HOME, icon: Users2 },
+        { group: "Kira takibi", name: "Mülklerim", path: PATHS.PROPERTIES, icon: Building2 },
+        { group: "Kira takibi", name: "Gelir ve giderler", path: PATHS.EXPENSES, icon: Wallet },
+        { group: "Kira takibi", name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
+        // Always listed: without the DUES module the page offers to open it.
+        { group: "Apartman yönetimi", name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText, badge: modules.includes('DUES') ? undefined : "Kapalı" },
+        ...(modules.includes('LANDLORD') ? tenantItems : []),
+        { group: "Hesap", name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
+        { group: "Hesap", name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },
+        { group: "Hesap", name: "Ayarlar", path: PATHS.SETTINGS, icon: Settings },
     ];
 
     return (
