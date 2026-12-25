@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useAppSelector, usePageTitle } from '@/hooks';
 import { formatCurrency } from '@/utils/format';
 import {
-    ActionSidebar, EmptyState, ErrorBox, PageHeader, PrimaryButton, SidebarLabel, SidebarTab, cardBase, mutedText,
+    ActionSidebar, EmptyState, ErrorBox, PageHeader, PrimaryButton, SidebarLabel, SidebarTab, apiError, cardBase, mutedText,
 } from '@/components/shared/PanelKit';
 import { DuesApartment, duesService, unitName } from '@/features/dues/service';
 import { monthLabel } from '@/features/dues/messages';
@@ -120,7 +120,7 @@ export default function DuesPage() {
                 )}
             </ActionSidebar>
 
-            {query.isError && <ErrorBox text="Aidatlar yüklenemedi" onRetry={() => query.refetch()} />}
+            {query.isError && <ErrorBox text={apiError(query.error, "Aidatlar yüklenemedi")} onRetry={() => query.refetch()} />}
 
             {query.isLoading && <div className={cn(cardBase, 'mx-2 h-40 animate-pulse')} />}
 

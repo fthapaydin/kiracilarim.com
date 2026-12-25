@@ -52,7 +52,7 @@ export function BuildingCash({ view, properties }: { view: 'cash' | 'collections
                     {properties.map(p => <option key={p.propertyId} value={p.propertyId}>{p.propertyName}</option>)}
                 </select>
             )}
-            {query.isError && <ErrorBox text="Kasa yüklenemedi" onRetry={() => query.refetch()} />}
+            {query.isError && <ErrorBox text={apiError(query.error, "Kasa yüklenemedi")} onRetry={() => query.refetch()} />}
             {query.isLoading && <div className={cn(cardBase, 'h-40 animate-pulse')} />}
 
             {cash && view === 'cash' && (

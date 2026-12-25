@@ -153,7 +153,7 @@ export default function PropertiesPage() {
             </div>
 
             {failed && (
-                <ErrorBox text="Mülk bilgileri yüklenirken bir hata oluştu." onRetry={() => { propertiesQuery.refetch(); apartmentsQuery.refetch(); }} />
+                <ErrorBox text={apiError(propertiesQuery.error ?? apartmentsQuery.error, "Mülk bilgileri yüklenemedi.")} onRetry={() => { propertiesQuery.refetch(); apartmentsQuery.refetch(); }} />
             )}
 
             {!loading && !failed && properties.length === 0 && (

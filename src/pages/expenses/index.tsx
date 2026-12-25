@@ -152,7 +152,7 @@ export default function ExpensesPage() {
             </div>
 
             {(expensesQuery.isError || tenantsQuery.isError) && (
-                <ErrorBox text="Giderler yüklenemedi." onRetry={() => { expensesQuery.refetch(); tenantsQuery.refetch(); }} />
+                <ErrorBox text={apiError(expensesQuery.error ?? tenantsQuery.error, "Giderler yüklenemedi.")} onRetry={() => { expensesQuery.refetch(); tenantsQuery.refetch(); }} />
             )}
 
             {!loading && byProperty.length > 0 && (
