@@ -1,15 +1,31 @@
 // One apartment's dues. Spec: docs/specs/panel-mulk-gider-aidat.md §4.3
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MessageCircle, Receipt } from 'lucide-react';
 import { cn, formatPhoneNumber } from '@/lib/utils';
 import { formatCurrency, formatNumericInput, parseNumericInput } from '@/utils/format';
 import { useToast } from '@/components/Toast';
 import { Field, FormDrawer, PrimaryButton, SecondaryButton, apiError, inputBase, mutedText } from '@/components/shared/PanelKit';
 import { DuesApartment, duesService, unitName } from '@/features/dues/service';
+import { duesReceipt, duesReminderText, monthLabel } from '@/features/dues/messages';
+import { ReceiptSheet } from '@/components/ReceiptSheet';
+import { openWhatsApp } from '@/lib/whatsapp';
+import { useAppSelector } from '@/hooks';
 
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+/** Months a new amount can start from: up to a year back (not before dues began) and a year ahead. */
+function effectiveOptions(a: DuesApartment) {
+    const now = new Date();
+    const current = now.getFullYear() * 12 + now.getMonth();
+    const start = a.startYear && a.startMonth ? a.startYear * 12 + a.startMonth - 1 : current;
+    const from = Math.min(current, Math.max(start, current - 12));
+    return Array.from({ length: current + 12 - from + 1 }, (_, i) => {
+        const year = Math.floor((from + i) / 12), month = (from + i) % 12 + 1;
+        return { value: `${year}-${month}`, label: monthLabel(year, month) + (from + i === current ? ' (bu ay)' : '') };
+    });
+}
+const thisMonth = () => { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}`; };
 
 export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, month, onClose }: {
     open: boolean; apartment?: DuesApartment; propertyName: string; year: number; month: number; onClose: () => void;
@@ -22,6 +38,16 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
     const [resident, setResident] = useState('');
     const [phone, setPhone] = useState('');
     const [error, setError] = useState('');
+    const [effective, setEffective] = useState(thisMonth);
+    const [partAmount, setPartAmount] = useState<string | null>(null); // null = field closed
+    const [partError, setPartError] = useState('');
+    const [showReceipt, setShowReceipt] = useState(false);
+    const user = useAppSelector(s => s.auth.user);
+    // Older API versions would record a part payment as a full one.
+    const partSupported = !!a?.unpaidMonths;
+    const due = a ? (partSupported ? a.dueAmount : a.monthlyAmount) ?? 0 : 0;
+    const collected = a?.paidAmount ?? 0;
+    const remaining = a?.paid ? 0 : due - collected;
 
     useEffect(() => {
         if (!open || !a) return;
@@ -30,7 +56,12 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
         setResident(a.residentName ?? '');
         setPhone(a.residentPhone ? formatPhoneNumber(a.residentPhone) : '');
         setError('');
-    }, [open, a]);
+        setEffective(thisMonth());
+        setPartAmount(null);
+        setShowReceipt(false);
+        // The apartment object is new after every refresh; only another apartment resets the form.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, a?.apartmentId]);
 
     const history = useQuery({
         queryKey: ['dues', 'history', a?.apartmentId],
@@ -38,21 +69,25 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
         enabled: open && tracked,
     });
 
+    const amountChanged = tracked && partSupported && Number(parseNumericInput(amount)) !== a?.monthlyAmount;
+
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['dues'] });
 
     const save = useMutation({
         mutationFn: () => duesService.saveApartmentDues(a!.apartmentId, {
             monthlyAmount: Number(parseNumericInput(amount)), residentName: resident, residentPhone: phone,
+            ...(amountChanged && { effectiveYear: Number(effective.split('-')[0]), effectiveMonth: Number(effective.split('-')[1]) }),
         }),
         onSuccess: () => { refresh(); showToast('Aidat bilgileri kaydedildi.', 'success'); onClose(); },
         onError: (err) => showToast(apiError(err, 'Aidat bilgileri kaydedilemedi.'), 'error'),
     });
 
     const mark = useMutation({
-        mutationFn: (v: { year: number; month: number; paid: boolean }) => duesService.markMonth(a!.apartmentId, v.year, v.month, v.paid),
+        mutationFn: (v: { year: number; month: number; paid: boolean; amount?: number }) => duesService.markMonth(a!.apartmentId, v.year, v.month, v.paid, v.amount),
         onSuccess: (_d, v) => {
             refresh();
-            showToast(v.paid ? 'Ödendi olarak işaretlendi' : 'Ödenmedi olarak işaretlendi', 'success');
+            setPartAmount(null);
+            showToast(v.amount != null ? 'Ödeme kaydedildi' : v.paid ? 'Ödendi olarak işaretlendi' : 'Ödenmedi olarak işaretlendi', 'success');
         },
         onError: (err) => showToast(apiError(err, 'İşlem başarısız oldu.'), 'error'),
     });
@@ -63,13 +98,23 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
         save.mutate();
     };
 
+    const submitPart = (e: React.FormEvent) => {
+        e.preventDefault();
+        const value = Number(parseNumericInput(partAmount ?? ''));
+        if (!(value > 0)) { setPartError('Alınan tutarı girin.'); return; }
+        if (value > remaining) { setPartError(`En fazla ${formatCurrency(remaining)} girebilirsiniz.`); return; }
+        mark.mutate({ year, month, paid: true, amount: collected + value });
+    };
+
     const title = a ? (a.residentName ? `${a.residentName} · ${unitName(a.doorNumber)}` : unitName(a.doorNumber)) : '';
     const showForm = !tracked || editing;
-    const label = `${MONTHS[month - 1]} ${year}`;
+    const label = monthLabel(year, month);
+    const receipt = a && showReceipt ? duesReceipt(a, propertyName, year, month, user ? `${user.name} ${user.surname}`.trim() : '') : null;
 
     return (
+        <>
         <FormDrawer
-            open={open} onClose={onClose} title={title} titleMask={!!a?.residentName} subtitle={propertyName}
+            open={open} onClose={receipt ? () => setShowReceipt(false) : onClose} title={title} titleMask={!!a?.residentName} subtitle={propertyName}
             formId={showForm ? 'dues-form' : undefined} footer={showForm} submitSrName="dues_save" pending={save.isPending || mark.isPending}
         >
             {a && showForm && (
@@ -78,6 +123,14 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                         <input className={inputBase} inputMode="numeric" value={amount} autoFocus
                             onChange={e => { setAmount(formatNumericInput(e.target.value)); setError(''); }} />
                     </Field>
+                    {amountChanged && (
+                        <Field label="Yeni tutar hangi aydan geçerli?">
+                            <select className={cn(inputBase, 'cursor-pointer')} value={effective} onChange={e => setEffective(e.target.value)}>
+                                {effectiveOptions(a).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                            </select>
+                            <span className={cn('block text-[12px] mt-1.5', mutedText)}>Önceki ayların borcu eski tutarla kalır.</span>
+                        </Field>
+                    )}
                     <Field label="Oturan / sorumlu kişi (isteğe bağlı)">
                         <input className={inputBase} value={resident} maxLength={120} onChange={e => setResident(e.target.value)} />
                     </Field>
@@ -91,16 +144,51 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
             {a && !showForm && (
                 <div className="space-y-6">
                     <div className="space-y-3">
-                        {a.paid ? (
-                            <SecondaryButton data-sr-name="dues_mark_unpaid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: false }, { onSuccess: onClose })}>
-                                {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödemesini geri al
-                            </SecondaryButton>
-                        ) : (
-                            <PrimaryButton data-sr-name="dues_mark_paid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: true }, { onSuccess: onClose })}>
-                                {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {label} ödendi (<span data-sr-mask>{formatCurrency(a.monthlyAmount!)}</span>)
+                        {collected > 0 && !a.paid && (
+                            <p data-sr-mask className="text-[13px] text-amber-600 dark:text-amber-400">
+                                {label}: {formatCurrency(collected)} alındı, {formatCurrency(remaining)} kaldı.
+                            </p>
+                        )}
+                        {a.paid || remaining <= 0 ? null : (
+                            <PrimaryButton data-sr-name="dues_mark_paid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: true })}>
+                                {mark.isPending && <Loader2 className="w-4 h-4 animate-spin" />} <span>{collected > 0 ? 'Kalanı da ödendi' : `${label} ödendi`} (<span data-sr-mask>{formatCurrency(remaining)}</span>)</span>
                             </PrimaryButton>
                         )}
+                        {partSupported && !a.paid && remaining > 0 && (partAmount === null ? (
+                            <SecondaryButton data-sr-name="dues_part_open" className="w-full" disabled={mark.isPending} onClick={() => { setPartAmount(''); setPartError(''); }}>Kısmi ödeme gir</SecondaryButton>
+                        ) : (
+                            <form onSubmit={submitPart} noValidate className="space-y-3">
+                                <Field label="Şimdi alınan tutar (₺)" error={partError}>
+                                    <input className={inputBase} inputMode="numeric" value={partAmount} autoFocus
+                                        onChange={e => { setPartAmount(formatNumericInput(e.target.value)); setPartError(''); }} />
+                                </Field>
+                                <div className="flex gap-3">
+                                    <SecondaryButton className="flex-1" onClick={() => setPartAmount(null)}>Vazgeç</SecondaryButton>
+                                    <PrimaryButton type="submit" data-sr-name="dues_part_save" className="flex-1" disabled={mark.isPending}>Kaydet</PrimaryButton>
+                                </div>
+                            </form>
+                        ))}
+                        {a.overdueAmount > 0 && (
+                            <SecondaryButton data-sr-name="dues_remind" className="w-full" onClick={() => openWhatsApp(a.residentPhone, duesReminderText(a, propertyName))}>
+                                <MessageCircle className="w-4 h-4" /> <span>WhatsApp’tan hatırlat (<span data-sr-mask>{formatCurrency(a.overdueAmount)}</span>)</span>
+                            </SecondaryButton>
+                        )}
+                        {collected > 0 && (
+                            <SecondaryButton data-sr-name="dues_receipt" className="w-full" onClick={() => setShowReceipt(true)}>
+                                <Receipt className="w-4 h-4" /> Makbuz
+                            </SecondaryButton>
+                        )}
+                        {collected > 0 && (
+                            <SecondaryButton data-sr-name="dues_mark_unpaid" className="w-full" disabled={mark.isPending} onClick={() => mark.mutate({ year, month, paid: false })}>
+                                {label} ödemesini geri al
+                            </SecondaryButton>
+                        )}
                         <SecondaryButton className="w-full" onClick={() => setEditing(true)}>Aidat bilgilerini düzenle</SecondaryButton>
+                        {a.nextAmount != null && a.nextYear != null && a.nextMonth != null && (
+                            <p data-sr-mask className={cn('text-[13px]', mutedText)}>
+                                {monthLabel(a.nextYear, a.nextMonth)} ayından itibaren aylık {a.nextAmount > 0 ? formatCurrency(a.nextAmount) : 'aidat yok'}.
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -109,7 +197,9 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                         {history.isLoading && <p className={cn('text-[13px]', mutedText)}>Yükleniyor…</p>}
                         {history.isError && <p className="text-[13px] text-rose-500">Geçmiş yüklenemedi.</p>}
                         <div className="flex flex-wrap gap-2">
-                            {(history.data ?? []).map(h => (
+                            {(history.data ?? []).map(h => {
+                                const partial = !h.paid && (h.paidAmount ?? 0) > 0;
+                                return (
                                 <button
                                     key={`${h.year}-${h.month}`} type="button" aria-pressed={h.paid}
                                     disabled={mark.isPending}
@@ -118,17 +208,21 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                                         'cursor-pointer px-3 py-1.5 rounded-full text-[12px] border transition-colors disabled:opacity-60',
                                         h.paid
                                             ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
+                                            : partial ? 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-400'
                                             : 'border-app-light-border dark:border-white/10 text-app-surface-onLight dark:text-white/70'
                                     )}
-                                    title={h.paid ? 'Ödendi' : 'Ödenmedi'}
+                                    title={h.paid ? 'Ödendi' : partial ? 'Kısmi ödendi' : 'Ödenmedi'}
                                 >
                                     {SHORT[h.month - 1]} {String(h.year).slice(2)}
                                 </button>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
             )}
         </FormDrawer>
+        {receipt && <ReceiptSheet kind="Aidat" number={receipt.number} rows={receipt.rows} phone={a!.residentPhone} onClose={() => setShowReceipt(false)} />}
+        </>
     );
 }

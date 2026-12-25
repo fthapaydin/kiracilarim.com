@@ -17,6 +17,14 @@ export interface DuesApartment {
     paidAt?: string | null;
     overdueMonths: number;
     overdueAmount: number;
+    /** Dues of the selected month; monthlyAmount is today's. */
+    dueAmount?: number | null;
+    /** Months behind overdueMonths, oldest first. Missing on API versions without part payments. */
+    unpaidMonths?: { year: number; month: number; remaining: number }[];
+    /** Dues already set to change later. */
+    nextAmount?: number | null;
+    nextYear?: number | null;
+    nextMonth?: number | null;
 }
 
 export interface DuesProperty {
@@ -37,12 +45,15 @@ export interface DuesOverview {
     properties: DuesProperty[];
 }
 
-export interface DuesHistoryItem { year: number; month: number; amount?: number | null; paid: boolean; paidAt?: string | null }
+export interface DuesHistoryItem { year: number; month: number; amount?: number | null; paid: boolean; paidAt?: string | null; dueAmount?: number | null; paidAmount?: number | null }
 
 export interface ApartmentDuesInput {
     monthlyAmount: number;
     residentName?: string;
     residentPhone?: string;
+    /** First month a changed amount applies to; this month when left out. */
+    effectiveYear?: number;
+    effectiveMonth?: number;
 }
 
 export const duesService = {
@@ -54,13 +65,15 @@ export const duesService = {
             monthlyAmount: i.monthlyAmount,
             residentName: i.residentName?.trim() || null,
             residentPhone: i.residentPhone?.trim() || null,
+            effectiveYear: i.effectiveYear,
+            effectiveMonth: i.effectiveMonth,
         });
         unwrap(r.data);
     },
 
-    /** Marks a month paid or unpaid; nothing is deleted. */
-    markMonth: async (apartmentId: number, year: number, month: number, paid: boolean) => {
-        const r = await apiClient.put<ResultDto<void>>(`/v1/dues-module/apartments/${apartmentId}/months/${year}/${month}`, { paid });
+    /** Marks a month paid or unpaid; nothing is deleted. amount = total collected for the month, the full dues by default. */
+    markMonth: async (apartmentId: number, year: number, month: number, paid: boolean, amount?: number) => {
+        const r = await apiClient.put<ResultDto<void>>(`/v1/dues-module/apartments/${apartmentId}/months/${year}/${month}`, { paid, amount });
         unwrap(r.data);
     },
 

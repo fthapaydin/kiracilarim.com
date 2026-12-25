@@ -10,10 +10,9 @@ import {
     ActionSidebar, EmptyState, ErrorBox, PageHeader, SidebarLabel, SidebarTab, cardBase, mutedText,
 } from '@/components/shared/PanelKit';
 import { DuesApartment, duesService, unitName } from '@/features/dues/service';
+import { monthLabel } from '@/features/dues/messages';
 import { PATHS } from '@/routes/paths';
 import { ApartmentDuesDrawer } from './ApartmentDuesDrawer';
-
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 export default function DuesPage() {
     usePageTitle('Aidatlar');
@@ -23,7 +22,7 @@ export default function DuesPage() {
     const now = new Date();
     const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
     const [onlyUnpaid, setOnlyUnpaid] = useState(false);
-    const [selected, setSelected] = useState<{ apartment: DuesApartment; propertyName: string } | null>(null);
+    const [selected, setSelected] = useState<number | null>(null);
 
     const query = useQuery({
         queryKey: ['dues', ym.year, ym.month],
@@ -50,10 +49,13 @@ export default function DuesPage() {
     const data = query.data;
     const properties = data?.properties ?? [];
     const apartmentCount = properties.reduce((s, p) => s + p.apartments.length, 0);
-    const isUnpaid = (a: DuesApartment) => a.monthlyAmount != null && a.monthlyAmount > 0 && !a.paid;
+    const isUnpaid = (a: DuesApartment) => (a.unpaidMonths ? a.dueAmount != null : a.monthlyAmount != null && a.monthlyAmount > 0) && !a.paid;
+    // Looked up on each render, so the open drawer follows a saved payment.
+    const selectedProperty = properties.find(p => p.apartments.some(a => a.apartmentId === selected));
+    const selectedApartment = selectedProperty?.apartments.find(a => a.apartmentId === selected);
     const unpaidCount = properties.reduce((s, p) => s + p.apartments.filter(isUnpaid).length, 0);
     const progress = data && data.expectedTotal > 0 ? Math.min(100, Math.round((data.collectedTotal / data.expectedTotal) * 100)) : 0;
-    const label = `${MONTHS[ym.month - 1]} ${ym.year}`;
+    const label = monthLabel(ym.year, ym.month);
 
     return (
         <div className="space-y-8 pb-32">
@@ -124,10 +126,12 @@ export default function DuesPage() {
                             <ul className={cn(cardBase, 'divide-y divide-app-light-border dark:divide-white/5')}>
                                 {rows.map(a => {
                                     const tracked = a.monthlyAmount != null && a.monthlyAmount > 0;
+                                    const partial = !a.paid && (a.paidAmount ?? 0) > 0;
+                                    const owes = !a.unpaidMonths || a.dueAmount != null;
                                     return (
                                         <li key={a.apartmentId}>
                                             <button
-                                                onClick={() => setSelected({ apartment: a, propertyName: p.propertyName })}
+                                                onClick={() => setSelected(a.apartmentId)}
                                                 className="cursor-pointer w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
                                             >
                                                 <span className="w-10 h-10 shrink-0 rounded-xl bg-app-primary/10 text-app-primary flex items-center justify-center text-[13px] font-medium">
@@ -137,19 +141,19 @@ export default function DuesPage() {
                                                     <span data-sr-mask={a.residentName ? '' : undefined} className="block text-[14px] font-medium truncate">{a.residentName || unitName(a.doorNumber)}</span>
                                                     <span data-sr-mask className={cn('block text-[12px] mt-0.5 truncate', a.overdueMonths > 1 ? 'text-rose-500' : mutedText)}>
                                                         {[
-                                                            unitName(a.doorNumber),
-                                                            tracked && formatCurrency(a.monthlyAmount!),
-                                                            a.overdueMonths > 0 && `${a.overdueMonths} ay ödenmemiş`,
+                                                            a.residentName && unitName(a.doorNumber),
+                                                            tracked && formatCurrency(a.dueAmount ?? a.monthlyAmount!),
+                                                            a.overdueMonths > 0 && `${a.overdueMonths} ay ödenmemiş (${formatCurrency(a.overdueAmount)})`,
                                                         ].filter(Boolean).join(' · ')}
                                                     </span>
                                                 </span>
                                                 <span className={cn(
                                                     'shrink-0 px-2.5 py-1 rounded-full text-[12px]',
-                                                    !tracked ? 'bg-black/[0.05] dark:bg-white/[0.06] text-app-light-muted dark:text-white/50'
+                                                    !tracked || (!owes && !a.paid) ? 'bg-black/[0.05] dark:bg-white/[0.06] text-app-light-muted dark:text-white/50'
                                                         : a.paid ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                                             : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                                                 )}>
-                                                    {!tracked ? 'Aidat tanımla' : a.paid ? 'Ödendi' : 'Bekliyor'}
+                                                    {!tracked ? 'Aidat tanımla' : a.paid ? 'Ödendi' : partial ? 'Kısmi' : owes ? 'Bekliyor' : 'Aidat yok'}
                                                 </span>
                                             </button>
                                         </li>
@@ -162,9 +166,9 @@ export default function DuesPage() {
             </div>
 
             <ApartmentDuesDrawer
-                open={!!selected}
-                apartment={selected?.apartment}
-                propertyName={selected?.propertyName ?? ''}
+                open={!!selectedApartment}
+                apartment={selectedApartment}
+                propertyName={selectedProperty?.propertyName ?? ''}
                 year={ym.year}
                 month={ym.month}
                 onClose={() => setSelected(null)}
