@@ -12,6 +12,7 @@ import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/Toast/useToast';
 import { dashboardService } from '@/features/dashboard/service';
 import { monthLabel } from '@/features/dues/messages';
+import { MaintenanceSection } from '@/features/maintenance/MaintenanceSection';
 import { useOpenModule } from '@/features/modules/useOpenModule';
 import { Home, PortalData, PortalDues, tenantPortalService } from '@/features/tenant-portal/service';
 import type { Payment } from '@/types/tenant';
@@ -196,6 +197,8 @@ function HomeDetail({ current, onBack, open }: { current: Current; onBack: () =>
                 </div>
             </div>
             {!home.own && <p className={cn('text-sm px-2', mutedText)}>Bu kaydı ev sahibiniz yönetiyor. Ödediğiniz kirayı “Ödedim” ile bildirebilirsiniz.</p>}
+
+            {!home.own && <MaintenanceSection tenantId={home.tenant_id} side="tenant" />}
 
             <Section title="Kira ödemeleri">
                 {payments.map(p => <PaymentRow key={p.payment_id} home={home} payment={p} open={open} />)}

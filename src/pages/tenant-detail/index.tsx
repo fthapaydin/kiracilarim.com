@@ -42,6 +42,7 @@ import { PaymentUpdateModal } from './components/PaymentUpdateModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { InviteDrawer } from './components/InviteDrawer';
 import { rentReminderText } from './messages';
+import { MaintenanceSection } from '@/features/maintenance/MaintenanceSection';
 import { ibanService } from '@/features/iban/service';
 import { openWhatsApp } from '@/lib/whatsapp';
 import { TenantFormModal } from '@/components/shared/TenantFormModal';
@@ -692,6 +693,10 @@ export default function TenantDetailPage() {
                                 <MobileInfoRow label="Sözleşme Süresi" value={`${tenant.contract_duration} Ay`} />
                                 <MobileInfoRow mask label="Depozito" value={formatCurrency(tenant.deposit_amount)} />
                             </MobileInfoSection>
+
+                            <div className="md:col-span-2">
+                                <MaintenanceSection tenantId={tenant.tenant_id} side="landlord" hideEmpty={!tenant.account_linked} />
+                            </div>
                         </motion.div>
                     )}
 
