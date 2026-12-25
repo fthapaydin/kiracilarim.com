@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { subscriptionService } from '@/features/subscription/service';
 import { motion } from 'framer-motion';
+import { formatMoney } from '@/utils/format';
 import { resetHeader, setHeaderLoading, setHeaderTitle } from '@/features/ui';
 import { AppPurchaseModal } from './components/AppPurchaseModal';
 
@@ -45,8 +46,9 @@ function QuotaBar({ label, used, limit, unlimited }: {
     );
 }
 
-function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
-    plan: SubscriptionPlan; isCurrent: boolean; onPurchase: () => void; isLast: boolean;
+function PricingColumn({ plan, saving, isCurrent, onPurchase, isLast }: {
+    /** How much cheaper (percent) than paying monthly; 0 = no badge. */
+    plan: SubscriptionPlan; saving: number; isCurrent: boolean; onPurchase: () => void; isLast: boolean;
 }) {
     const price = typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price;
     const intPart = Math.floor(price);
@@ -71,6 +73,11 @@ function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
                     <h3 className="text-[22px] font-medium text-app-surface-onLight dark:text-white leading-tight">
                         {plan.name}
                     </h3>
+                    {saving > 0 && !isCurrent && (
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-app-primary/10 text-app-primary whitespace-nowrap">
+                            %{saving} indirimli
+                        </span>
+                    )}
                 </div>
 
                 {/* Price */}
@@ -79,7 +86,7 @@ function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
                     <span className="text-[40px] font-medium leading-none text-app-surface-onLight dark:text-white tracking-tight">
                         {intPart}
                     </span>
-                    <span className="text-[18px] font-medium text-app-light-muted dark:text-white/40 leading-none">.{decPart}</span>
+                    <span className="text-[18px] font-medium text-app-light-muted dark:text-white/40 leading-none">{decPart !== '00' && `,${decPart}`}</span>
                     <span className="text-[13px] font-medium text-app-light-muted dark:text-white/30 ml-1">
                         / {plan.duration_unit === 'month' ? 'ay' : 'yıl'}
                     </span>
@@ -87,7 +94,7 @@ function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
 
                 {plan.duration_unit === 'year' && (
                     <p className="text-[12px] text-app-light-muted dark:text-white/25 mt-2">
-                        ≈ ₺{(price / 12).toFixed(2)} / ay
+                        Ayda {formatMoney(Math.round(price / 12 * 100) / 100)}
                     </p>
                 )}
             </div>
@@ -101,7 +108,7 @@ function PricingColumn({ plan, isCurrent, onPurchase, isLast }: {
                     </span>
                 ) : (
                     <span className="text-[12px] text-app-light-muted dark:text-white/25">
-                        {plan.duration_unit === 'year' ? 'Yıllık faturalandırma' : 'Aylık faturalandırma'}
+                        {plan.duration_unit === 'year' ? 'Yılda bir ödeme' : 'Aylık ödeme, istediğiniz zaman bırakın'}
                     </span>
                 )}
             </div>
@@ -181,28 +188,6 @@ function PlanColumnSkeleton({ isLast }: { isLast: boolean }) {
             <div className="px-8 pb-8">
                 <div className="h-[44px] w-full rounded-full bg-black/5 dark:bg-white/5" />
             </div>
-        </div>
-    );
-}
-
-// ─── Billing Toggle ───────────────────────────────────────────────────────────
-function BillingToggle({ value, onChange }: { value: 'month' | 'year'; onChange: (v: 'month' | 'year') => void }) {
-    return (
-        <div className="inline-flex p-1 gap-0.5 bg-black/[0.04] dark:bg-white/[0.04] rounded-full">
-            {(['month', 'year'] as const).map((cycle) => (
-                <button
-                    key={cycle}
-                    onClick={() => onChange(cycle)}
-                    className={cn(
-                        "px-5 py-2 text-[13px] font-medium rounded-full transition-all duration-200",
-                        value === cycle
-                            ? "bg-white dark:bg-white/10 text-app-surface-onLight dark:text-white shadow-sm"
-                            : "text-app-light-muted dark:text-white/40 hover:text-app-surface-onLight dark:hover:text-white/70"
-                    )}
-                >
-                    {cycle === 'month' ? 'Aylık' : 'Yıllık'}
-                </button>
-            ))}
         </div>
     );
 }
@@ -369,7 +354,6 @@ function SidebarSkeleton() {
 export default function SubscriptionPage() {
     usePageTitle("Abonelik")
     const dispatch = useAppDispatch();
-    const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('year');
     // Plans are bought in the mobile app (Google Play); see AppPurchaseModal.
     const [planToBuy, setPlanToBuy] = useState<SubscriptionPlan | null>(null);
 
@@ -390,19 +374,18 @@ export default function SubscriptionPage() {
     }, [isLoadingCurrent, isLoadingPlans, dispatch]);
 
 
-    const monthlyPlans = plans.filter(p =>
-        p.duration_unit === 'month' || (!p.duration_unit && parseFloat(String(p.price)) < 100)
-    );
-    const yearlyPlans = plans.filter(p =>
-        p.duration_unit === 'year' || (!p.duration_unit && parseFloat(String(p.price)) >= 100)
-    );
-    // Only yearly plans are sold today: show the toggle only when both kinds exist,
-    // and never land on an empty list.
-    const showToggle = monthlyPlans.length > 0 && yearlyPlans.length > 0;
-    const effectiveCycle: 'month' | 'year' = showToggle
-        ? billingCycle
-        : (yearlyPlans.length > 0 ? 'year' : 'month');
-    const displayedPlans = effectiveCycle === 'month' ? monthlyPlans : yearlyPlans;
+    const isFull = (p: SubscriptionPlan) => Number(p.max_tenants) === 0;
+    const yearlyFull = plans.find(p => isFull(p) && p.duration_unit === 'year');
+    const monthlyFull = plans.find(p => isFull(p) && p.duration_unit === 'month');
+    // Same order as the mobile app: yearly full plan, monthly full plan, limited plans.
+    const rank = (p: SubscriptionPlan) => (isFull(p) ? 0 : 2) + (p.duration_unit === 'year' ? 0 : 1);
+    const displayedPlans = plans
+        // Whoever already has the yearly plan has no use for the monthly one.
+        .filter(p => !(p.duration_unit === 'month' && yearlyFull && currentSub?.plan_id === yearlyFull.id))
+        .sort((a, b) => rank(a) - rank(b) || Number(a.price) - Number(b.price));
+    const saving = yearlyFull && monthlyFull
+        ? Math.floor((1 - Number(yearlyFull.price) / (Number(monthlyFull.price) * 12)) * 100)
+        : 0;
 
     return (
         <>
@@ -416,7 +399,6 @@ export default function SubscriptionPage() {
                         </div>
                         <h2 className="text-[17px] font-medium text-app-surface-onLight dark:text-white">Planlar</h2>
                     </div>
-                    {showToggle && <BillingToggle value={billingCycle} onChange={setBillingCycle} />}
                 </div>
 
                 {/* Plan Columns */}
@@ -427,12 +409,11 @@ export default function SubscriptionPage() {
                 ) : displayedPlans.length === 0 ? (
                     <div className="py-20 text-center">
                         <p className="text-sm text-app-light-muted dark:text-white/30">
-                            Bu kategoride henüz plan bulunmuyor.
+                            Şu anda satışta paket bulunmuyor.
                         </p>
                     </div>
                 ) : (
                     <motion.div
-                        key={effectiveCycle}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
@@ -442,6 +423,7 @@ export default function SubscriptionPage() {
                             <PricingColumn
                                 key={plan.id}
                                 plan={plan}
+                                saving={plan.id === yearlyFull?.id ? saving : 0}
                                 isCurrent={currentSub?.plan_id === plan.id}
                                 onPurchase={() => setPlanToBuy(plan)}
                                 isLast={idx === displayedPlans.length - 1}

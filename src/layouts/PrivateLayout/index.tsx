@@ -64,7 +64,7 @@ const PrivateLayout: React.FC = () => {
         { name: "Aidatlar", path: PATHS.DUES, icon: ReceiptText, badge: user?.modules?.includes('DUES') ? undefined : "Kapalı" },
         { name: "Kiracı modu", path: PATHS.TENANT_MODE, icon: KeyRound, badge: "Yakında" },
         { name: "Abonelik", path: PATHS.SUBSCRIPTION, icon: Ticket },
-        { name: "Siparişlerim", path: PATHS.ORDERS, icon: ShoppingBag },
+        { name: "Satın almalarım", path: PATHS.ORDERS, icon: ShoppingBag },
         { name: "Destek", path: PATHS.SUPPORT, icon: LifeBuoy },
         { name: "Raporlar", path: PATHS.REPORTS, icon: Briefcase },
         { name: "Ayarlar", path: PATHS.SETTINGS, icon: Settings },

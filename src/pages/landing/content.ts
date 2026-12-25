@@ -120,7 +120,7 @@ export const faq = {
     privacyLink: 'gizlilik politikasında',
     introAfter: ' anlatılıyor.',
     items: [
-        { q: 'Uygulama ücretli mi?', a: 'Android uygulaması ücretsiz indirilir ve ücretsiz paketle kullanılabilir. Daha fazla kiracı, raporlar ve reklamsız kullanım için uygulama içinden yıllık paket alınabilir.' },
+        { q: 'Uygulama ücretli mi?', a: 'Android uygulaması ücretsiz indirilir ve ücretsiz paketle kullanılabilir. Daha fazla kiracı, raporlar ve reklamsız kullanım için uygulama içinden paket alınabilir.' },
         { q: 'iPhone sürümü var mı?', a: 'Henüz yok, uygulama şimdilik yalnızca Google Play’de. iPhone kullanıyorsanız web panelinden giriş yapabilirsiniz.' },
         { q: 'Hatırlatmalar ne zaman geliyor?', a: 'Kira ve aidat ödemesi yaklaştığında ve vadesi geçtiğinde, sözleşmenin yenileme zamanında ve sözleşme yılı dolmadan önce kira artışı için telefonunuza bildirim gönderilir.' },
         { q: 'Kiracımın da uygulamayı kullanması gerekiyor mu?', a: 'Hayır. Takibi tek başınıza yapabilirsiniz. İsterseniz kiracı detayından bir davet kodu paylaşırsınız; kiracınız bu kodla kendi kaydını ve ödemelerini görür ama değiştiremez.' },

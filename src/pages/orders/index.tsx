@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { FileText, ShoppingBag, Crown, Calendar, Clock, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { cn, safeHttpsUrl } from '@/lib/utils';
+import { formatMoney } from '@/utils/format';
 import { Order } from '@/features/order/types';
 import { setHeaderTitle, resetHeader } from '@/features/ui';
 
@@ -75,11 +76,11 @@ const OrderSkeleton = () => (
 );
 
 const OrdersPage: React.FC = () => {
-    usePageTitle("Siparişlerim")
+    usePageTitle("Satın almalarım")
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        dispatch(setHeaderTitle('Siparişlerim'));
+        dispatch(setHeaderTitle('Satın almalarım'));
         return () => { dispatch(resetHeader()); };
     }, [dispatch]);
 
@@ -104,7 +105,7 @@ const OrdersPage: React.FC = () => {
                 <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mb-5 ring-4 ring-red-500/5">
                     <ShoppingBag className="w-8 h-8" />
                 </div>
-                <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2">Siparişler Yüklenemedi</h2>
+                <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2">Satın almalar yüklenemedi</h2>
                 <p className="text-[15px] text-app-light-muted dark:text-white/40">Bir hata oluştu, lütfen daha sonra tekrar deneyin.</p>
             </div>
         );
@@ -118,7 +119,7 @@ const OrdersPage: React.FC = () => {
                 <div className="w-16 h-16 rounded-2xl bg-app-primary/10 text-app-primary flex items-center justify-center mb-5 ring-4 ring-app-primary/5">
                     <ShoppingBag className="w-8 h-8" />
                 </div>
-                <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2">Siparişiniz Bulunmuyor</h2>
+                <h2 className="text-xl font-semibold text-app-surface-onLight dark:text-white mb-2">Satın almanız bulunmuyor</h2>
                 <p className="text-[15px] text-app-light-muted dark:text-white/40 text-center max-w-md leading-relaxed">
                     Henüz bir plan satın almadınız. Abonelik sayfasından size uygun planı seçebilirsiniz.
                 </p>
@@ -178,9 +179,8 @@ const OrdersPage: React.FC = () => {
                     <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-3 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-app-light-border dark:border-white/5 gap-2">
                         <div className="flex items-center gap-4">
                             <div className="flex items-baseline gap-1">
-                                <span className="text-[13px] font-bold text-app-light-muted dark:text-white/40">₺</span>
                                 <span className="text-[17px] font-bold text-app-surface-onLight dark:text-white">
-                                    {order.subscription_plan?.price}
+                                    {formatMoney(Number(order.subscription_plan?.price) || 0)}
                                 </span>
                             </div>
                             <StatusBadge color={order.status_color} label={order.status_label} />
