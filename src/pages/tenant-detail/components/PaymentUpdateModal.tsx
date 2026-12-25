@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
 import { Payment } from '../types';
+import { ClaimReview } from './ClaimReview';
 import { formatAmountInput, formatMoney, parseAmountInput, today } from '@/utils/format';
 
 interface PaymentUpdateModalProps {
@@ -11,6 +12,8 @@ interface PaymentUpdateModalProps {
     onClose: () => void;
     onUpdate: (isPaid: boolean, amount: number, paymentDate?: string) => void;
     onReceipt: () => void;
+    onApproveClaim: () => void;
+    onRejectClaim: (reason: string) => void;
     isLoading: boolean;
 }
 
@@ -54,10 +57,13 @@ interface PanelContentProps extends PaymentUpdateModalProps {
     setAmount: (v: string) => void;
     date: string;
     setDate: (v: string) => void;
+    reviewing: boolean;
+    setReviewing: (v: boolean) => void;
 }
 
 const PanelContent = ({
     payment, onClose, onUpdate, onReceipt, isLoading, status, setStatus, amount, setAmount, date, setDate,
+    reviewing, setReviewing, onApproveClaim, onRejectClaim,
 }: PanelContentProps) => {
     const due = Number(payment.amount) || 0;
     const typed = parseAmountInput(amount);
@@ -74,6 +80,21 @@ const PanelContent = ({
         if (status === 'unpaid') onUpdate(false, 0);
         else onUpdate(status === 'paid', status === 'paid' ? due : typed, date);
     };
+
+    if (reviewing) {
+        return (
+            <>
+                <PanelHeader month={payment.month} onClose={onClose} />
+                <ClaimReview
+                    payment={payment}
+                    isLoading={isLoading}
+                    onApprove={onApproveClaim}
+                    onReject={onRejectClaim}
+                    onEdit={() => setReviewing(false)}
+                />
+            </>
+        );
+    }
 
     return (
         <>
@@ -177,7 +198,8 @@ export const PaymentUpdateModal = (props: PaymentUpdateModalProps) => {
     // Until money is received, payment_date is the due date, not a collection date.
     const received = !!payment.is_paid || paidSoFar > 0;
     const [date, setDate] = useState((received && payment.payment_date?.slice(0, 10)) || today());
-    const content = { ...props, status, setStatus, amount, setAmount, date, setDate };
+    const [reviewing, setReviewing] = useState(payment.claim?.status === 'PENDING');
+    const content = { ...props, status, setStatus, amount, setAmount, date, setDate, reviewing, setReviewing };
 
     return (
         <>

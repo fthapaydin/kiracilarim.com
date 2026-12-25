@@ -140,6 +140,27 @@ export default function TenantDetailPage() {
         }
     });
 
+    // The tenant's "Ödedim" message; reason is null when it is approved.
+    const answerClaimMutation = useMutation({
+        mutationFn: ({ paymentId, reason }: { paymentId: number, reason: string | null }) =>
+            reason === null
+                ? dashboardService.approvePaymentClaim(paymentId)
+                : dashboardService.rejectPaymentClaim(paymentId, reason),
+        onSuccess: (_, { reason }) => {
+            setSelectedPayment(null);
+            showToast(reason === null ? 'Ödeme onaylandı.' : 'Ödeme bildirimi reddedildi.', 'success');
+        },
+        onError: (err: any) => {
+            showToast(err?.response?.data?.message || err?.message || 'İşlem yapılamadı.', 'error');
+        },
+        // Also after an error: the tenant may have taken the message back meanwhile.
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: ['tenant', id] });
+            queryClient.invalidateQueries({ queryKey: ['tenants'] });
+            queryClient.invalidateQueries({ queryKey: ['stats'] });
+        },
+    });
+
     const bulkUpdateMutation = useMutation({
         // One request per amount: each installment is marked paid with its own amount.
         mutationFn: async (groups: { ids: number[], isPaid: boolean, paidAmount?: number }[]) => {
@@ -670,6 +691,9 @@ export default function TenantDetailPage() {
                             <div className="space-y-3">
                                 {[...tenant.payments]
                                     .sort((a, b) => {
+                                        const waitingA = a.claim?.status === 'PENDING';
+                                        const waitingB = b.claim?.status === 'PENDING';
+                                        if (waitingA !== waitingB) return waitingA ? -1 : 1;
                                         if (!!a.is_paid === !!b.is_paid) return a.month - b.month;
                                         return a.is_paid ? 1 : -1;
                                     })
@@ -679,6 +703,7 @@ export default function TenantDetailPage() {
                                         const isPartial = !isPaid && paidSoFar > 0;
                                         const isLate = isOverdue(tenant.start_date, payment);
                                         const due = installmentDueDate(tenant.start_date, payment.month);
+                                        const isWaiting = payment.claim?.status === 'PENDING';
                                         const canSelect = !isPaid;
                                         const isSelected = selectedIds.has(payment.payment_id);
 
@@ -751,6 +776,11 @@ export default function TenantDetailPage() {
                                                                     ? (payment.payment_date ? `Tahsilat: ${formatDate(payment.payment_date)}` : 'Ödendi')
                                                                     : due ? `Vade: ${formatDate(due.toString())}${isLate ? ' · Gecikti' : ''}` : 'Bekleniyor'}
                                                             </p>
+                                                            {isWaiting && payment.claim && (
+                                                                <p data-sr-mask className="text-xs font-medium text-amber-600 dark:text-amber-400 mt-1">
+                                                                    Kiracı {formatMoney(payment.claim.amount)} ödediğini bildirdi, onayınızı bekliyor
+                                                                </p>
+                                                            )}
                                                         </div>
                                                     </div>
 
@@ -927,7 +957,9 @@ export default function TenantDetailPage() {
                         payment={selectedPayment}
                         onUpdate={handleUpdatePayment}
                         onReceipt={() => { setReceiptPayment(selectedPayment); setSelectedPayment(null); }}
-                        isLoading={isUpdatingPayment}
+                        onApproveClaim={() => answerClaimMutation.mutate({ paymentId: selectedPayment.payment_id, reason: null })}
+                        onRejectClaim={(reason) => answerClaimMutation.mutate({ paymentId: selectedPayment.payment_id, reason })}
+                        isLoading={isUpdatingPayment || answerClaimMutation.isPending}
                     />
                 )}
             </AnimatePresence>

@@ -89,6 +89,13 @@ export interface JavaPayment {
     isPaid: boolean | null;
     paymentDate: string | null;
     paidAmount: number | null;
+    claim?: {
+        status: 'PENDING' | 'REJECTED';
+        amount: number;
+        paidOn: string;
+        note: string | null;
+        receiptUrl: string | null;
+    } | null;
 }
 
 export interface JavaFile {
@@ -199,6 +206,13 @@ export function toWebPayment(p: JavaPayment): Payment {
         is_paid: !!p.isPaid,
         paid_amount: p.paidAmount ?? 0,
         payment_date: p.paymentDate,
+        claim: p.claim && {
+            status: p.claim.status,
+            amount: p.claim.amount,
+            paid_on: p.claim.paidOn,
+            note: p.claim.note,
+            receipt_url: p.claim.receiptUrl?.startsWith('https://') ? p.claim.receiptUrl : null,
+        },
     };
 }
 

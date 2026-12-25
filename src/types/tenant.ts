@@ -1,3 +1,12 @@
+/** The tenant's "Ödedim" message; the installment changes only when it is approved. */
+export interface PaymentClaim {
+    status: 'PENDING' | 'REJECTED';
+    amount: number;
+    paid_on: string;
+    note: string | null;
+    receipt_url: string | null;
+}
+
 export interface Payment {
     payment_id: number;
     month: number;
@@ -5,6 +14,7 @@ export interface Payment {
     is_paid: boolean | number;
     paid_amount: number | string;
     payment_date: string | null;
+    claim?: PaymentClaim | null;
     created_at?: string;
     updated_at?: string;
 }

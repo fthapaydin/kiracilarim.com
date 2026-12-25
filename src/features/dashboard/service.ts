@@ -232,6 +232,15 @@ export const dashboardService = {
         return response.data;
     },
 
+    /** Answers the tenant's "Ödedim" message. */
+    approvePaymentClaim: async (id: number) => {
+        unwrap((await apiClient.post<ResultDto<unknown>>(`/v1/payment/${id}/claim/approve`)).data);
+    },
+
+    rejectPaymentClaim: async (id: number, reason: string) => {
+        unwrap((await apiClient.post<ResultDto<unknown>>(`/v1/payment/${id}/claim/reject`, { reason })).data);
+    },
+
     bulkUpdatePayments: async (ids: number[], isPaid: boolean, paidAmount?: number) => {
         const response = await apiClient.post<ResultDto<unknown>>('/v1/payment/bulk-update', {
             ids,
