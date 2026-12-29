@@ -160,7 +160,6 @@ export function toWebPlan(p: JavaSubscriptionPlan): SubscriptionPlan {
     return {
         id: p.id,
         name: p.name,
-        description: p.features ?? undefined,
         price: Number(p.price ?? 0),
         duration_unit: unit,
         duration_value: value,

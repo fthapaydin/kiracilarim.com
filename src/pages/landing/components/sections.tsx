@@ -159,7 +159,9 @@ export function Plans() {
     const [cycle, setCycle] = useState<'month' | 'year'>('year');
     const cycles = useMemo(() => (['month', 'year'] as const).filter((x) => plans.some((p) => p.duration_unit === x)), [plans]);
     const active = cycles.includes(cycle) ? cycle : cycles[0];
-    const shown = plans.filter((p) => p.duration_unit === active);
+    // The full plan (no tenant limit) comes first, as in the app.
+    const isLimited = (p: (typeof plans)[number]) => Number(p.max_tenants) > 0;
+    const shown = plans.filter((p) => p.duration_unit === active).sort((a, b) => Number(isLimited(a)) - Number(isLimited(b)));
 
     if (!visible) return null;
 
@@ -198,7 +200,6 @@ export function Plans() {
                         return (
                             <Card key={plan.id} className="flex flex-col">
                                 <CardTitle>{plan.name}</CardTitle>
-                                {plan.description && <Text size="small" className="mb-2">{plan.description}</Text>}
                                 <p className={cn(type.h2, 'mt-2 mb-5')}>
                                     {priceText} ₺ <span className={cn(type.small, color.muted)}>/ {plan.duration_unit === 'month' ? c.plans.perMonth : c.plans.perYear}</span>
                                 </p>
