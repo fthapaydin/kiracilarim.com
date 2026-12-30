@@ -53,6 +53,8 @@ export interface JavaSubscriptionPlan {
     durationUnit?: 'day' | 'month' | 'year' | null;
     maxTenant?: number | null;
     maxFile?: number | null;
+    maxProperties?: number | null;
+    maxDuesFlats?: number | null;
     hasReportAccess?: boolean | null;
     hasNotificationAccess?: boolean | null;
     showAds?: boolean | null;
@@ -167,6 +169,8 @@ export function toWebPlan(p: JavaSubscriptionPlan): SubscriptionPlan {
         // -1 / null means "unlimited" in the Java API
         max_tenants: p.maxTenant ?? -1,
         max_files: p.maxFile ?? -1,
+        max_properties: p.maxProperties ?? -1,
+        max_dues_flats: p.maxDuesFlats ?? -1,
         can_generate_reports: !!p.hasReportAccess,
         can_export_data: !!p.hasExportDataAccess,
         can_receive_notifications: !!p.hasNotificationAccess,

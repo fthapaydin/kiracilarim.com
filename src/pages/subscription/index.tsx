@@ -58,7 +58,9 @@ function PricingColumn({ plan, saving, isCurrent, onPurchase, isLast }: {
 
     const features = [
         { label: Number(plan.max_tenants) <= 0 ? 'Sınırsız Kiracı' : `${plan.max_tenants} Kiracı`, included: true },
+        { label: Number(plan.max_properties) <= 0 ? 'Sınırsız Mülk' : `${plan.max_properties} Mülk`, included: true },
         { label: Number(plan.max_files) <= 0 ? 'Sınırsız Dosya' : `${plan.max_files} Dosya/Belge`, included: true },
+        { label: Number(plan.max_dues_flats) <= 0 ? 'Sınırsız Aidat Takibi' : `${plan.max_dues_flats} Daire Aidat Takibi`, included: true },
         { label: 'Gelişmiş Raporlama', included: plan.can_generate_reports },
         { label: 'Bildirim Sistemi', included: plan.can_receive_notifications },
         { label: 'Reklamsız Deneyim', included: !plan.show_ads },

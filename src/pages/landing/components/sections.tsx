@@ -192,7 +192,9 @@ export function Plans() {
                         const priceText = price.toLocaleString('tr-TR', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 });
                         const rows = [
                             { label: Number(plan.max_tenants) <= 0 ? c.plans.unlimitedTenants : c.plans.tenants(plan.max_tenants), on: true },
+                            { label: Number(plan.max_properties) <= 0 ? c.plans.unlimitedProperties : c.plans.properties(plan.max_properties), on: true },
                             { label: Number(plan.max_files) <= 0 ? c.plans.unlimitedFiles : c.plans.files(plan.max_files), on: true },
+                            { label: Number(plan.max_dues_flats) <= 0 ? c.plans.unlimitedDues : c.plans.dues(plan.max_dues_flats), on: true },
                             { label: c.plans.reports, on: plan.can_generate_reports },
                             { label: c.plans.notifications, on: plan.can_receive_notifications },
                             { label: c.plans.noAds, on: !plan.show_ads },

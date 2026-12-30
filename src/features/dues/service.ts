@@ -43,6 +43,10 @@ export interface DuesOverview {
     unpaidCount: number;
     overdueTotal: number;
     properties: DuesProperty[];
+    /** Flats with dues, counted against maxFlats. */
+    trackedFlats?: number;
+    /** Flats the plan allows; empty = unlimited (or an older API). */
+    maxFlats?: number | null;
 }
 
 export interface DuesHistoryItem { year: number; month: number; amount?: number | null; paid: boolean; paidAt?: string | null; dueAmount?: number | null; paidAmount?: number | null }

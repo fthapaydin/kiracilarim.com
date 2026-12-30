@@ -72,6 +72,8 @@ export default function DuesPage() {
     const label = monthLabel(ym.year, ym.month);
     // Cash and collections came to the API together with unpaidMonths.
     const cashSupported = properties.some(p => p.apartments.some(a => a.unpaidMonths));
+    const maxFlats = data?.maxFlats ?? null;
+    const limitReached = maxFlats != null && (data?.trackedFlats ?? 0) >= maxFlats;
     const view = (cashSupported && VIEWS.find(v => v.key === params.get('view'))?.key) || 'dues';
 
     return (
@@ -141,6 +143,13 @@ export default function DuesPage() {
                 </section>
             )}
 
+            {data && maxFlats != null && (
+                <Link to={PATHS.SUBSCRIPTION} className={cn(cardBase, 'mx-2 px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px]', limitReached && 'border-amber-500/40 dark:border-amber-500/40 bg-amber-500/10 dark:bg-amber-500/10')}>
+                    <span>{limitReached ? 'Aidat daire limitiniz doldu' : 'Aidatı takip edilen daire'}: {data.trackedFlats ?? 0} / {maxFlats}</span>
+                    <span className="font-medium text-app-primary">{limitReached ? 'Paketi yükselt' : 'Paketler'}</span>
+                </Link>
+            )}
+
             {data && apartmentCount === 0 && (
                 <div className={cn(cardBase, 'mx-2')}>
                     <EmptyState icon={Building2} title="Önce bina ve dairelerinizi ekleyin" text="Aidatlar, mülklerinizdeki daireler üzerinden takip edilir. Ev sahibi modülündeki mülkleriniz burada da görünür.">
@@ -208,6 +217,7 @@ export default function DuesPage() {
                 propertyName={selectedProperty?.propertyName ?? ''}
                 year={ym.year}
                 month={ym.month}
+                limit={limitReached ? maxFlats : null}
                 onClose={() => setSelected(null)}
             />
             </>}

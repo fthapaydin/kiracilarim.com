@@ -1,16 +1,18 @@
 // One apartment's dues. Spec: docs/specs/panel-mulk-gider-aidat.md §4.3
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, MessageCircle, Receipt } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Crown, Loader2, MessageCircle, Receipt } from 'lucide-react';
 import { cn, formatPhoneNumber } from '@/lib/utils';
 import { formatCurrency, formatNumericInput, parseNumericInput } from '@/utils/format';
 import { useToast } from '@/components/Toast';
-import { Field, FormDrawer, PrimaryButton, SecondaryButton, apiError, inputBase, mutedText } from '@/components/shared/PanelKit';
+import { EmptyState, Field, FormDrawer, PrimaryButton, SecondaryButton, apiError, inputBase, mutedText } from '@/components/shared/PanelKit';
 import { DuesApartment, duesService, unitName } from '@/features/dues/service';
 import { duesReceipt, duesReminderText, monthLabel } from '@/features/dues/messages';
 import { ReceiptSheet } from '@/components/ReceiptSheet';
 import { openWhatsApp } from '@/lib/whatsapp';
 import { useAppSelector } from '@/hooks';
+import { PATHS } from '@/routes/paths';
 
 const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
@@ -27,8 +29,10 @@ function effectiveOptions(a: DuesApartment) {
 }
 const thisMonth = () => { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}`; };
 
-export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, month, onClose }: {
+export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, month, limit, onClose }: {
     open: boolean; apartment?: DuesApartment; propertyName: string; year: number; month: number; onClose: () => void;
+    /** The plan's flat limit once it is full, else null. */
+    limit?: number | null;
 }) {
     const queryClient = useQueryClient();
     const { showToast } = useToast();
@@ -107,7 +111,9 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
     };
 
     const title = a ? (a.residentName ? `${a.residentName} · ${unitName(a.doorNumber)}` : unitName(a.doorNumber)) : '';
-    const showForm = !tracked || editing;
+    // Dues set to start later already count, so they can still be changed.
+    const blocked = limit != null && !tracked && !(a && (a.nextAmount ?? 0) > 0);
+    const showForm = !blocked && (!tracked || editing);
     const label = monthLabel(year, month);
     const receipt = a && showReceipt ? duesReceipt(a, propertyName, year, month, user ? `${user.name} ${user.surname}`.trim() : '') : null;
 
@@ -141,7 +147,13 @@ export function ApartmentDuesDrawer({ open, apartment: a, propertyName, year, mo
                 </form>
             )}
 
-            {a && !showForm && (
+            {a && blocked && (
+                <EmptyState icon={Crown} title="Aidat daire limitiniz doldu" text={`Paketinizle en fazla ${limit} dairenin aidatını takip edebilirsiniz. Tam Paket'te daire sınırı yok. Aidatını girdiğiniz daireler çalışmaya devam eder.`}>
+                    <Link to={PATHS.SUBSCRIPTION} className="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-app-primary hover:bg-app-primary/90">Paketleri gör</Link>
+                </EmptyState>
+            )}
+
+            {a && !showForm && !blocked && (
                 <div className="space-y-6">
                     <div className="space-y-3">
                         {collected > 0 && !a.paid && (
